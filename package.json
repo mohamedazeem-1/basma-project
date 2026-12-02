@@ -1,0 +1,17 @@
+{
+  "name": "basma-project",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Basma — HR, payroll and attendance for Egyptian companies",
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "npm run test --workspace=libs/payroll-eg",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit"
+  }
+}

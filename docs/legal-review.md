@@ -1,0 +1,19 @@
+# Legal and accounting review before launch
+
+Every figure below lives in `libs/payroll-eg/src/rules/egypt.ts`. A labour lawyer and a payroll
+accountant must confirm each one. Entries marked `needsReview: true` in the code are the open ones.
+
+| Rule | Value in code | Source | Open question |
+|---|---|---|---|
+| Private-sector minimum wage | 7,000 EGP; 8,500 EGP from 1 Jan 2027 | National Wages Council | — |
+| Insurable wage limits | 2,700 – 16,700 EGP from 1 Jan 2026 | NOSI, Law 148/2019 | Confirm the 2027 limits when announced |
+| Social insurance rates | 11% employee, 18.75% employer | Law 148/2019 | — |
+| Salary tax brackets | 0% to 40k, 10%, 15%, 20%, 22.5%, 25%, 27.5% | Law 91/2005 as amended | Start date; rules that remove lower brackets for high incomes |
+| Personal exemption | 20,000 EGP / year | Law 91/2005 as amended | — |
+| Martyrs Fund | 0.05% of monthly salary | Law 4/2021 | Which salary items it applies to |
+| Overtime | +35% day, +70% night, +100% rest day | Labour Law 14/2025 art. 121 | Some reports say +25% for day |
+| Annual raise | ≥ 3% of insurable wage | Labour Law 14/2025 | — |
+| Annual leave | 15 / 21 / 30 days; 45 with disability; +7 hazardous | Labour Law 14/2025 | Age condition for 30 days |
+| Economic-termination severance | 1 month/year for 5 years, then 1.5 | Labour Law 14/2025 art. 241 | Basis wage (basic vs. total) |
+| Daily wage | Monthly ÷ 30 (company can choose 26) | Company setting | Default to use |
+| Monthly tax method | Annualised month | Standard practice | Year-to-date correction when salary changes |

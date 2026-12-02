@@ -1,0 +1,47 @@
+# بصمة — Basma
+
+نظام موارد بشرية ورواتب وحضور للشركات المصرية، من التوظيف لحد إنهاء الخدمة.
+HR, payroll and attendance platform for Egyptian companies — from hiring to offboarding.
+
+## Structure
+
+```
+basma-project/
+├── apps/
+│   ├── web/        Angular — company dashboard, Basma admin panel, public careers page
+│   ├── api/        Node.js (NestJS) — REST API, multi-tenant, background jobs
+│   └── mobile/     React Native — employee and manager app
+├── libs/
+│   └── payroll-eg/ Egypt rules engine: social insurance, salary tax, Martyrs Fund,
+│                   minimum wage, overtime, annual raise, end-of-service settlement
+└── docs/           Specs and decisions
+```
+
+All three apps and the shared libraries are TypeScript.
+
+## Status
+
+| Part | Status |
+|---|---|
+| `libs/payroll-eg` | Working, with unit tests (`npm test`) |
+| `apps/api` | Next: NestJS skeleton, auth, multi-tenant, employees |
+| `apps/web` | After the API skeleton |
+| `apps/mobile` | After the API skeleton |
+
+## Run the payroll engine tests
+
+Requires Node.js 22.6 or newer (runs TypeScript directly).
+
+```bash
+npm test
+```
+
+## Key rule: laws are data, not code
+
+Every legal number (minimum wage, insurable wage limits, tax brackets, rates) lives in a
+rule pack with an **effective date** (`libs/payroll-eg/src/rules/egypt.ts`). Changing a number
+for a new year means adding a dated entry, not changing the calculation code. In production
+these packs are stored in the database and edited from the Basma admin panel.
+
+> The legal figures were collected in December 2026 and **must be reviewed by an Egyptian
+> labour lawyer and a payroll accountant before launch**. See `docs/legal-review.md`.
