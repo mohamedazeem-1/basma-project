@@ -1,0 +1,67 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { ActivityIndicator, AppState, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { I18nProvider, useI18n } from '@/lib/i18n';
+import { syncPunches } from '@/lib/punch';
+import { SessionProvider, useSession } from '@/lib/session';
+import { useColors } from '@/lib/theme';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <I18nProvider>
+        <SessionProvider>
+          <Navigator />
+        </SessionProvider>
+      </I18nProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function Navigator() {
+  const { status } = useSession();
+  const { rtl, t } = useI18n();
+  const c = useColors();
+
+  // Punches saved while offline go out when the app comes back to the foreground.
+  useEffect(() => {
+    if (status !== 'signedIn') return;
+    void syncPunches().catch(() => undefined);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && void syncPunches().catch(() => undefined));
+    return () => sub.remove();
+  }, [status]);
+
+  if (status === 'loading') {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page }}>
+        <ActivityIndicator color={c.accent} />
+      </View>
+    );
+  }
+  const signedIn = status === 'signedIn';
+  return (
+    // Layout direction follows the chosen language without restarting the app.
+    <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.page }}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.page } }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen
+            name="leave-new"
+            options={{ presentation: 'modal', headerShown: true, title: t('طلب إجازة', 'Leave request'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }}
+          />
+          <Stack.Screen
+            name="language"
+            options={{ headerShown: true, title: t('اللغة', 'Language'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+      </Stack>
+    </View>
+  );
+}

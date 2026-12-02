@@ -1,0 +1,223 @@
+import { Link, router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Platform, Pressable, View } from 'react-native';
+import { Icon } from '@/components/icon';
+import { Badge, Button, Card, Empty, Notice, Row, Screen, Text, useLoad } from '@/components/ui';
+import { api } from '@/lib/api';
+import { cairoToday, hhmm } from '@/lib/dates';
+import { errorText } from '@/lib/errors';
+import { LEAVE_STATUS, LEAVE_TYPE, useI18n } from '@/lib/i18n';
+import type { AttendanceRecord, LeaveBalance, LeaveRequest, Payslip } from '@/lib/models';
+import { currentPosition, pendingPunches, punch, syncPunches } from '@/lib/punch';
+import { useSession } from '@/lib/session';
+import { radius, space, useColors } from '@/lib/theme';
+
+interface HomeData {
+  today: AttendanceRecord | null;
+  balance: LeaveBalance | null;
+  slip: Payslip | null;
+  requests: LeaveRequest[];
+  queued: number;
+  team: { present: number; total: number; late: number; onLeave: number } | null;
+}
+
+/** Screen 04-mobile-employee/02-home. */
+export default function Home() {
+  const { user, company, employee, hasRole } = useSession();
+  const { t, lang, date, time, money } = useI18n();
+  const c = useColors();
+  const [now, setNow] = useState(new Date());
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'success' | 'danger' | 'warning'; text: string } | null>(null);
+  const isEmployee = !!user?.employeeId;
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const { data, reload } = useLoad<HomeData>(async () => {
+    await syncPunches().catch(() => undefined);
+    const day = cairoToday();
+    const [records, balance, slips, requests, team] = await Promise.all([
+      isEmployee ? api.get<AttendanceRecord[]>(`/attendance?from=${day}&to=${day}`) : Promise.resolve([]),
+      isEmployee ? api.get<LeaveBalance>('/leave/balance/me').catch(() => null) : Promise.resolve(null),
+      isEmployee ? api.get<Payslip[]>('/payroll/payslips/me').catch(() => []) : Promise.resolve([]),
+      isEmployee ? api.get<LeaveRequest[]>(`/leave/requests?employeeId=${user?.employeeId}`).catch(() => []) : Promise.resolve([]),
+      hasRole('owner', 'hr', 'manager') ? api.get<HomeData['team']>('/attendance/today').catch(() => null) : Promise.resolve(null),
+    ]);
+    return { today: records.find((r) => r.employeeId === user?.employeeId) ?? null, balance, slip: slips[0] ?? null, requests: requests.slice(0, 3), queued: await pendingPunches(), team };
+  });
+
+  const today = data?.today ?? null;
+  const kind: 'in' | 'out' = today?.checkIn ? 'out' : 'in';
+  const done = !!today?.checkIn && !!today?.checkOut;
+  const settings = company?.settings;
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', hourCycle: 'h23' }).format(now));
+  const firstName = (employee?.fullName ?? user?.fullName ?? '').split(' ')[0];
+
+  async function punchGps() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const pos = await currentPosition();
+      const r = await punch(kind, { method: 'gps', ...pos });
+      if (r.status === 'queued') {
+        setMessage({ tone: 'warning', text: t(`اتسجّلت بصمتك وانت من غير نت (${time(r.at)}). هتتبعت لوحدها أول ما النت يرجع.`, `Saved offline at ${time(r.at)}. It will be sent when you are back online.`) });
+      } else {
+        const outside = r.result.record.withinGeofence === false;
+        setMessage({
+          tone: outside ? 'warning' : 'success',
+          text: outside
+            ? t('اتسجّلت، بس انت برّه مكان المكتب. مديرك هيشوف ده.', 'Recorded, but you are outside the office. Your manager will see this.')
+            : kind === 'in'
+              ? t('اتسجّل حضورك. يومك سعيد!', 'Checked in. Have a good day!')
+              : t('اتسجّل انصرافك. تتعوض!', 'Checked out. See you tomorrow!'),
+        });
+      }
+      await reload();
+    } catch (err) {
+      const text = errorText(err, t);
+      if (Platform.OS !== 'web') Alert.alert(t('البصمة ماتسجلتش', 'Not recorded'), text);
+      setMessage({ tone: 'danger', text });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen onRefresh={reload}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <View>
+          <Text v="caption">{hour < 12 ? t('صباح الخير', 'Good morning') : t('مساء الخير', 'Good evening')}</Text>
+          <Text v="h3">{firstName}</Text>
+        </View>
+        <Text v="caption">{company?.name}</Text>
+      </Row>
+
+      {isEmployee ? (
+        <View style={{ backgroundColor: c.brandBlock, borderRadius: radius.lg, padding: space[4], gap: space[3] }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View>
+              <Text v="caption" style={{ color: '#C9D3E3' }}>
+                {date(now.toISOString(), 'long')}
+              </Text>
+              <Text v="h1" style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>
+                {time(now.toISOString())}
+              </Text>
+            </View>
+            {today?.checkIn ? <Badge tone="accent" label={`${t('دخول', 'In')} ${time(today.checkIn)}`} /> : null}
+          </Row>
+          {done ? (
+            <Notice tone="success" text={t(`خلّصت يومك: ${time(today?.checkIn)} – ${time(today?.checkOut)}`, `Day done: ${time(today?.checkIn)} – ${time(today?.checkOut)}`)} />
+          ) : (
+            <Button
+              kind="accent"
+              busy={busy}
+              onPress={punchGps}
+              icon={<Icon name="fingerprint" color={c.brandNavy} />}
+              title={kind === 'in' ? t('سجّل حضورك', 'Check in') : t('سجّل انصرافك', 'Check out')}
+            />
+          )}
+          <Row style={{ justifyContent: 'space-between' }}>
+            {settings ? (
+              <Text v="caption" style={{ color: '#C9D3E3' }}>
+                {t(`الدوام من ${hhmm(settings.workStart, lang)} لـ ${hhmm(settings.workEnd, lang)}`, `Hours ${hhmm(settings.workStart, lang)} – ${hhmm(settings.workEnd, lang)}`)}
+              </Text>
+            ) : null}
+            {!done ? (
+              <Link href={{ pathname: '/scan', params: { kind } }} asChild>
+                <Pressable accessibilityRole="link">
+                  <Text v="label" style={{ color: '#5EEAD4', textDecorationLine: 'underline' }}>
+                    {t('مفيش GPS؟ امسح QR', 'No GPS? Scan QR')}
+                  </Text>
+                </Pressable>
+              </Link>
+            ) : null}
+          </Row>
+        </View>
+      ) : null}
+
+      {message ? <Notice tone={message.tone} text={message.text} /> : null}
+      {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
+
+      {data?.team ? (
+        <Card>
+          <Text v="label" color="muted">
+            {t('فريقك النهارده', 'Your team today')}
+          </Text>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Stat label={t('حاضر', 'Present')} value={`${data.team.present}/${data.team.total}`} />
+            <Stat label={t('متأخر', 'Late')} value={String(data.team.late)} />
+            <Stat label={t('إجازة', 'On leave')} value={String(data.team.onLeave)} />
+          </Row>
+        </Card>
+      ) : null}
+
+      {isEmployee ? (
+        <Row style={{ alignItems: 'stretch' }}>
+          <Pressable style={{ flex: 1 }} onPress={() => router.navigate('/requests')}>
+            <Card style={{ flex: 1 }}>
+              <Text v="caption">{t('رصيد إجازاتك', 'Leave balance')}</Text>
+              <Text v="h2">
+                {data?.balance ? data.balance.available : '—'} <Text v="caption">{t('يوم', 'days')}</Text>
+              </Text>
+            </Card>
+          </Pressable>
+          <Pressable style={{ flex: 1 }} onPress={() => router.navigate('/pay')}>
+            <Card style={{ flex: 1 }}>
+              <Text v="caption">{data?.slip ? t(`مرتب ${date(data.slip.period, 'month')}`, `${date(data.slip.period, 'month')} pay`) : t('آخر مرتب', 'Last pay')}</Text>
+              <Text v="h2" style={{ fontVariant: ['tabular-nums'] }}>
+                {data?.slip ? money(data.slip.net) : '—'}
+              </Text>
+            </Card>
+          </Pressable>
+        </Row>
+      ) : null}
+
+      {isEmployee ? (
+        <View style={{ gap: space[2] }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Text v="h3">{t('طلباتك', 'Your requests')}</Text>
+            <Link href="/requests">
+              <Text v="label" color="accent">
+                {t('الكل', 'All')}
+              </Text>
+            </Link>
+          </Row>
+          {data?.requests.length ? (
+            data.requests.map((r) => {
+              const s = LEAVE_STATUS[r.status];
+              return (
+                <Card key={r.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <View style={{ flex: 1 }}>
+                    <Text v="strong">{t(`إجازة ${LEAVE_TYPE[r.type]?.[0] ?? ''}`, `${LEAVE_TYPE[r.type]?.[1] ?? ''} leave`)}</Text>
+                    <Text v="caption">
+                      {date(r.startDate)} · {r.days} {t('يوم', 'days')}
+                    </Text>
+                  </View>
+                  {s ? <Badge tone={s[2]} label={t(s[0], s[1])} /> : null}
+                </Card>
+              );
+            })
+          ) : (
+            <Empty text={t('مفيش طلبات لسه', 'No requests yet')} />
+          )}
+        </View>
+      ) : null}
+    </Screen>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ alignItems: 'center', flex: 1 }}>
+      <Text v="h3" center>
+        {value}
+      </Text>
+      <Text v="caption" center>
+        {label}
+      </Text>
+    </View>
+  );
+}

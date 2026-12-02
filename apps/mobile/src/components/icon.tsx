@@ -1,0 +1,47 @@
+import Svg, { G, Path, Rect } from 'react-native-svg';
+
+/** Same line icons as the web app (24 × 24). */
+const PATHS = {
+  home: 'M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 3',
+  calendar: 'M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M16 3v4M8 3v4M4 11h16',
+  wallet: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  user: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2',
+  check: 'M5 12l5 5L20 7',
+  inbox: 'M4 13h4l2 3h4l2-3h4M4 13l2-8h12l2 8v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18',
+  logout: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h12',
+  pin: 'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2',
+  fingerprint: 'M12 11v4M8.5 16V11a3.5 3.5 0 0 1 7 0v1M5 15v-4a7 7 0 0 1 14 0v2',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  plus: 'M12 5v14M5 12h14',
+  close: 'M6 6l12 12M18 6L6 18',
+  wifiOff: 'M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.4-1.7M2 9.5a15 15 0 0 1 4.4-2.8M22 9.5A15 15 0 0 0 11 5.1M12 20h.01',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 22, color, weight = 1.75 }: { name: IconName; size?: number; color: string; weight?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={PATHS[name]} />
+    </Svg>
+  );
+}
+
+export function Logo({ size = 64 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Rect width={64} height={64} rx={14} fill="#26395F" />
+      <G fill="none" stroke="#2DD4BF" strokeWidth={3.2} strokeLinecap="round">
+        <Path d="M32 40 V50" />
+        <Path d="M26 47 V40 A6 6 0 0 1 38 40 V43" />
+        <Path d="M20 50 V40 A12 12 0 0 1 44 40 V42" />
+        <Path d="M14 46 V40 A18 18 0 0 1 50 40" />
+      </G>
+      <Path d="M36 48 L41.5 53.5 L50 42" fill="none" stroke="#F59E0B" strokeWidth={3.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

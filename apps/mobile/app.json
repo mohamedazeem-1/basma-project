@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "بصمة",
+    "slug": "basma",
+    "scheme": "basma",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.basma.mobile",
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.basma.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#1B2A4A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-localization", { "supportedLocales": { "ios": ["ar", "en"], "android": ["ar", "en"] } }],
+      ["expo-camera", { "cameraPermission": "بصمة بتستخدم الكاميرا عشان تمسح كود الحضور في الفرع.", "recordAudioAndroid": false, "barcodeScannerEnabled": true }],
+      ["expo-location", { "locationWhenInUsePermission": "بصمة بتشوف موقعك لحظة البصمة بس، عشان تتأكد إنك في المكتب." }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

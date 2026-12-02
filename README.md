@@ -26,7 +26,7 @@ All three apps and the shared libraries are TypeScript.
 | `libs/payroll-eg` | Working, with unit tests (`npm test`) |
 | `apps/api` | Auth (JWT + 2FA), companies, employees, attendance, leave, payroll — PostgreSQL with RLS, integration tests (`npm run test:api`) |
 | `apps/web` | Company dashboard: sign-up, employees, attendance (QR), leave, payroll runs and payslips, offboarding, company settings — Arabic/English, light/dark (`npm run start -w @basma/web`) |
-| `apps/mobile` | After the API skeleton |
+| `apps/mobile` | Expo app: check-in by GPS or QR (works offline), attendance history, leave requests and balances, payslips, manager leave approvals, Arabic/English (`npm run start -w @basma/mobile`) |
 
 ## Run the API
 
