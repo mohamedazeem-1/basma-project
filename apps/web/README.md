@@ -1,59 +1,44 @@
-# Web
+# Basma Web (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.0.
+The company dashboard for HR, accountants, managers and owners. Arabic (RTL) is the default;
+English (LTR) is switchable per user and remembered in the browser. Font: Readex Pro.
+Colours and spacing come from `docs/design/tokens.json` (light and dark), as CSS variables in
+`src/styles.scss`.
 
-## Development server
+## Run it locally
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Start the API first (see [`apps/api/README.md`](../api/README.md)), then from the repo root:
 
 ```bash
-ng generate component component-name
+npm run start -w @basma/web   # http://localhost:4200, proxies /api to localhost:3000
+npm run build -w @basma/web   # production build in apps/web/dist
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Sign up a company at `/signup`, or sign in at `/login`.
 
-```bash
-ng generate --help
-```
+## Screens
 
-## Building
+| Route | Screen (docs/design/screens) | Roles |
+|---|---|---|
+| `/login`, `/signup` | 02-web-hr/01-login | — |
+| `/app` | 02-web-hr/03-dashboard | everyone |
+| `/app/employees`, `/new`, `/:id`, `/:id/edit` | 02-web-hr/04–07 (Egypt fields from 01-web-hr-egypt-new) | list and profile: everyone the API allows; edit: owner, hr |
+| `/app/employees/:id/offboarding` | end of service and final settlement | owner, hr |
+| `/app/attendance`, `/app/attendance/qr` | 02-web-hr/08–09 | QR screen: owner, hr, manager |
+| `/app/leave`, `/app/leave/balances` | 02-web-hr/11–12 | balances: owner, hr, accountant, manager |
+| `/app/payroll`, `/:id`, `/:runId/employees/:employeeId` | 02-web-hr/15–17 | owner, hr, accountant (approve: owner, accountant) |
+| `/app/settings` | 01-web-hr-egypt-new/09-company-settings-egypt | owner, hr |
 
-To build the project run:
+The API enforces every role check again; the route guards only keep people off pages they
+can't use.
 
-```bash
-ng build
-```
+## How it's built
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Angular 22, standalone components, zoneless, signals and `resource()` for data, OnPush.
+- `src/app/core`: API client, session (`Auth`) and guards, models, labels, i18n pipes
+  (`{{ 'عربي' | t: 'English' }}`, `money`, `egp`, `d`).
+- Rates, limits and the minimum wage on screen come from `/api/v1/rules/EG`, never hard-coded.
+- Payroll adjustments (overtime hours, bonus, deductions) are saved with the run; recalculating
+  keeps them until the run is approved.
+- The attendance QR encodes `basma:attendance:<token>`. The mobile app strips the prefix and
+  sends the token as `qrToken`.

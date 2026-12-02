@@ -35,18 +35,25 @@ export class Auth {
   readonly signedIn = computed(() => !!this.token());
 
   /** Loads the user and company for a stored token. Returns false if the token is no longer valid. */
-  async restore(): Promise<boolean> {
-    if (!this.token()) return false;
-    if (this.user()) return true;
-    try {
-      const [user, company] = await Promise.all([this.api.get<SessionUser>('/auth/me'), this.api.get<Company>('/company')]);
-      this.user.set(user);
-      this.company.set(company);
-      return true;
-    } catch {
-      this.clear();
-      return false;
-    }
+  private restoring: Promise<boolean> | null = null;
+
+  restore(): Promise<boolean> {
+    if (!this.token()) return Promise.resolve(false);
+    if (this.user()) return Promise.resolve(true);
+    this.restoring ??= (async () => {
+      try {
+        const [user, company] = await Promise.all([this.api.get<SessionUser>('/auth/me'), this.api.get<Company>('/company')]);
+        this.user.set(user);
+        this.company.set(company);
+        return true;
+      } catch {
+        this.clear();
+        return false;
+      } finally {
+        this.restoring = null;
+      }
+    })();
+    return this.restoring;
   }
 
   async login(email: string, password: string, totpCode?: string): Promise<'ok' | 'totp'> {
@@ -104,15 +111,24 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 export const authGuard: CanActivateFn = async () => {
+  // inject() only works before the first await.
   const auth = inject(Auth);
-  return (await auth.restore()) || inject(Router).parseUrl('/login');
+  const router = inject(Router);
+  return (await auth.restore()) || router.parseUrl('/login');
 };
 
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(Auth);
-  return !(await auth.restore()) || inject(Router).parseUrl('/app');
+  const router = inject(Router);
+  return !(await auth.restore()) || router.parseUrl('/app');
 };
 
+/** Waits for the session too, since guards on the same route run side by side. */
 export function roleGuard(...roles: Role[]): CanActivateFn {
-  return () => inject(Auth).hasRole(...roles) || inject(Router).parseUrl('/app');
+  return async () => {
+    const auth = inject(Auth);
+    const router = inject(Router);
+    await auth.restore();
+    return auth.hasRole(...roles) || router.parseUrl('/app');
+  };
 }

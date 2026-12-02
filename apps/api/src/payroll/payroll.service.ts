@@ -89,6 +89,7 @@ function toRun(r: Record<string, any>) {
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     approvedAt: r.approved_at,
+    adjustments: r.adjustments as PayrollAdjustmentDto[],
   };
 }
 
@@ -138,14 +139,14 @@ export class PayrollService {
       const run = existing
         ? (
             await tx.query(
-              `update payroll_runs set totals = $2, rules_snapshot = $3, updated_at = now(), created_by = $4 where id = $1 returning *`,
-              [existing.id, totals, rules, user.userId],
+              `update payroll_runs set totals = $2, rules_snapshot = $3, adjustments = $5, updated_at = now(), created_by = $4 where id = $1 returning *`,
+              [existing.id, totals, rules, user.userId, JSON.stringify(dto.adjustments ?? [])],
             )
           ).rows[0]
         : (
             await tx.query(
-              `insert into payroll_runs (company_id, period, totals, rules_snapshot, created_by) values ($1, $2, $3, $4, $5) returning *`,
-              [user.companyId, dto.period, totals, rules, user.userId],
+              `insert into payroll_runs (company_id, period, totals, rules_snapshot, created_by, adjustments) values ($1, $2, $3, $4, $5, $6) returning *`,
+              [user.companyId, dto.period, totals, rules, user.userId, JSON.stringify(dto.adjustments ?? [])],
             )
           ).rows[0];
 

@@ -178,7 +178,18 @@ export interface PayrollRun {
   createdAt: string;
   updatedAt: string;
   approvedAt: string | null;
+  adjustments: PayrollAdjustment[];
   lines?: PayrollLine[];
+}
+
+/** One-off inputs for one employee in one month. */
+export interface PayrollAdjustment {
+  employeeId: string;
+  overtimeDayHours?: number;
+  overtimeNightHours?: number;
+  overtimeRestDayHours?: number;
+  bonus?: number;
+  otherDeductions?: number;
 }
 
 export type TerminationType = 'resignation' | 'fixed_term_ended' | 'economic' | 'court_dismissal' | 'retirement' | 'death_or_disability';

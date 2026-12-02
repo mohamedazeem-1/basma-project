@@ -327,6 +327,7 @@ describe('payroll — November 2026 reference run (design W-PayrollEG)', () => {
     assert.equal(line.overtime, 478.13);
     assert.equal(line.gross, 8978.13);
     assert.equal(line.otherDeductions, 500);
+    assert.deepEqual(r.body.adjustments, [{ employeeId: p6.employeeId, overtimeDayHours: 10, otherDeductions: 500 }]);
   });
 
   test('approval locks the run; employee sees the payslip; bank file exports', async () => {

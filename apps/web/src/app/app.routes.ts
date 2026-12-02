@@ -1,13 +1,44 @@
 import type { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth';
+import { authGuard, guestGuard, roleGuard } from './core/auth';
+
+const HR = roleGuard('owner', 'hr');
+const PAYROLL = roleGuard('owner', 'hr', 'accountant');
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
+  { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
+  {
+    path: 'app/attendance/qr',
+    canActivate: [authGuard, roleGuard('owner', 'hr', 'manager')],
+    loadComponent: () => import('./attendance/qr-screen').then((m) => m.QrScreen),
+  },
   {
     path: 'app',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
-    children: [{ path: '', loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard) }],
+    children: [
+      { path: '', loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard) },
+      { path: 'employees', loadComponent: () => import('./employees/employee-list').then((m) => m.EmployeeList) },
+      { path: 'employees/new', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
+      { path: 'employees/:id', loadComponent: () => import('./employees/employee-profile').then((m) => m.EmployeeProfile) },
+      { path: 'employees/:id/edit', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
+      { path: 'employees/:id/offboarding', canActivate: [HR], loadComponent: () => import('./employees/offboarding').then((m) => m.Offboarding) },
+      { path: 'attendance', loadComponent: () => import('./attendance/attendance').then((m) => m.Attendance) },
+      { path: 'leave', loadComponent: () => import('./leave/leave-requests').then((m) => m.LeaveRequests) },
+      {
+        path: 'leave/balances',
+        canActivate: [roleGuard('owner', 'hr', 'accountant', 'manager')],
+        loadComponent: () => import('./leave/leave-balances').then((m) => m.LeaveBalances),
+      },
+      { path: 'payroll', canActivate: [PAYROLL], loadComponent: () => import('./payroll/payroll-runs').then((m) => m.PayrollRuns) },
+      { path: 'payroll/:id', canActivate: [PAYROLL], loadComponent: () => import('./payroll/payroll-run').then((m) => m.PayrollRunPage) },
+      {
+        path: 'payroll/:runId/employees/:employeeId',
+        canActivate: [PAYROLL],
+        loadComponent: () => import('./payroll/payslip').then((m) => m.Payslip),
+      },
+      { path: 'settings', canActivate: [HR], loadComponent: () => import('./settings/company-settings').then((m) => m.CompanySettings) },
+    ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'app' },
   { path: '**', redirectTo: 'app' },
