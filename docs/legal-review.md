@@ -17,3 +17,6 @@ accountant must confirm each one. Entries marked `needsReview: true` in the code
 | Economic-termination severance | 1 month/year for 5 years, then 1.5 | Labour Law 14/2025 art. 241 | Basis wage (basic vs. total) |
 | Daily wage | Monthly ÷ 30 (company can choose 26) | Company setting | Default to use |
 | Monthly tax method | Annualised month | Standard practice | Year-to-date correction when salary changes |
+| Casual leave | 6 days / year, taken from the annual balance | Company setting `casualLeaveDaysPerYear` (not in the rule pack yet) | Confirm the figure and per-request limit under Law 14/2025 |
+| Overtime wage basis | Hourly wage of basic + allowances | API payroll (`payroll.service.ts`) | Basic only, or the full wage? |
+| Unpaid leave and partial months | Calendar days × monthly ÷ divisor | API payroll | Calendar vs. working days |

@@ -4,8 +4,23 @@
   "private": true,
   "description": "Egypt payroll and labour-law rules engine for Basma",
   "type": "module",
-  "main": "src/index.ts",
+  "main": "dist/index.js",
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts"
+  },
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "devDependencies": {
+    "typescript": "~5.9.3"
   }
 }

@@ -1,0 +1,51 @@
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsLatitude,
+  IsLongitude,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export class GeofenceDto {
+  @IsLatitude() lat: number;
+  @IsLongitude() lng: number;
+  @IsInt() @Min(20) @Max(5000) radiusM: number;
+}
+
+export class CompanySettingsDto {
+  @IsOptional() @IsIn([26, 30]) dailyDivisor?: number;
+  @IsOptional() @IsInt() @Min(1) @Max(12) hoursPerDay?: number;
+  @IsOptional() @Matches(HHMM) workStart?: string;
+  @IsOptional() @Matches(HHMM) workEnd?: string;
+  @IsOptional() @IsInt() @Min(0) @Max(120) graceMinutes?: number;
+  @IsOptional() @IsArray() @ArrayMaxSize(6) @IsInt({ each: true }) @Min(0, { each: true }) @Max(6, { each: true }) weekendDays?: number[];
+  @IsOptional() @ValidateNested() @Type(() => GeofenceDto) geofence?: GeofenceDto | null;
+  @IsOptional() @IsBoolean() requireGeofence?: boolean;
+  @IsOptional() @IsInt() @Min(0) @Max(30) casualLeaveDaysPerYear?: number;
+}
+
+export class UpdateCompanyDto {
+  @IsOptional() @IsString() @Length(2, 200) name?: string;
+  @IsOptional() @IsString() @MaxLength(200) nameEn?: string;
+  @IsOptional() @IsString() @MaxLength(50) commercialRegister?: string;
+  @IsOptional() @IsString() @MaxLength(50) taxCardNumber?: string;
+  @IsOptional() @IsString() @MaxLength(50) insuranceNumber?: string;
+  @IsOptional() @ValidateNested() @Type(() => CompanySettingsDto) settings?: CompanySettingsDto;
+}
+
+export class CreateDepartmentDto {
+  @IsString() @Length(1, 120) name: string;
+}

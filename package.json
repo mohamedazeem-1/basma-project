@@ -12,6 +12,10 @@
   },
   "scripts": {
     "test": "npm run test --workspace=libs/payroll-eg",
+    "test:api": "npm test --workspace=@basma/api",
+    "test:all": "npm test && npm run test:api",
+    "build": "npm run build --workspaces --if-present",
+    "db:up": "docker compose up -d",
     "typecheck": "tsc -p tsconfig.base.json --noEmit"
   }
 }

@@ -24,9 +24,13 @@ All three apps and the shared libraries are TypeScript.
 | Part | Status |
 |---|---|
 | `libs/payroll-eg` | Working, with unit tests (`npm test`) |
-| `apps/api` | Next: NestJS skeleton, auth, multi-tenant, employees |
+| `apps/api` | Auth (JWT + 2FA), companies, employees, attendance, leave, payroll — PostgreSQL with RLS, integration tests (`npm run test:api`) |
 | `apps/web` | After the API skeleton |
 | `apps/mobile` | After the API skeleton |
+
+## Run the API
+
+See [`apps/api/README.md`](apps/api/README.md). In short: `npm run db:up`, copy `apps/api/.env.example` to `apps/api/.env`, then build, migrate, seed and start.
 
 ## Run the payroll engine tests
 

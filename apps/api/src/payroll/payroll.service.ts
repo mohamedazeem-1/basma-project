@@ -1,0 +1,341 @@
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  calculateMonthlyPayroll,
+  calculateSettlement,
+  dailyWage,
+  overtimePay,
+  round2,
+  type CountryRulePack,
+  type SettlementResult,
+  type Warning,
+} from '@basma/payroll-eg';
+import { DbService, type Tx } from '../db/db.service.js';
+import { CompaniesService } from '../companies/companies.service.js';
+import { EmployeesService } from '../employees/employees.service.js';
+import { RulesService } from '../rules/rules.service.js';
+import { LeaveService } from '../leave/leave.service.js';
+import type { AuthUser } from '../common/auth-user.js';
+import { eachDay, maxDate, minDate, periodBounds } from '../common/dates.js';
+import type { CompanySettings } from '../companies/company-settings.js';
+import type { CreatePayrollRunDto, PayrollAdjustmentDto, SettlementDto } from './payroll.dto.js';
+
+export interface PayrollLine {
+  employeeId: string;
+  employeeCode?: string;
+  employeeName?: string;
+  paidDays: number;
+  fixedPay: number;
+  unpaidLeaveDays: number;
+  unpaidLeaveDeduction: number;
+  overtime: number;
+  bonus: number;
+  gross: number;
+  insurableWage: number;
+  employeeInsurance: number;
+  employerInsurance: number;
+  incomeTax: number;
+  martyrsFund: number;
+  otherDeductions: number;
+  totalDeductions: number;
+  net: number;
+  costToCompany: number;
+  warnings: Warning[];
+}
+
+export interface PayrollTotals {
+  employees: number;
+  gross: number;
+  employeeInsurance: number;
+  employerInsurance: number;
+  incomeTax: number;
+  martyrsFund: number;
+  otherDeductions: number;
+  net: number;
+  costToCompany: number;
+  warnings: number;
+}
+
+const LINE_COLUMNS: Array<[keyof PayrollLine, string]> = [
+  ['paidDays', 'paid_days'],
+  ['fixedPay', 'fixed_pay'],
+  ['unpaidLeaveDays', 'unpaid_leave_days'],
+  ['unpaidLeaveDeduction', 'unpaid_leave_deduction'],
+  ['overtime', 'overtime'],
+  ['bonus', 'bonus'],
+  ['gross', 'gross'],
+  ['insurableWage', 'insurable_wage'],
+  ['employeeInsurance', 'employee_insurance'],
+  ['employerInsurance', 'employer_insurance'],
+  ['incomeTax', 'income_tax'],
+  ['martyrsFund', 'martyrs_fund'],
+  ['otherDeductions', 'other_deductions'],
+  ['totalDeductions', 'total_deductions'],
+  ['net', 'net'],
+  ['costToCompany', 'cost_to_company'],
+];
+
+function toLine(r: Record<string, any>): PayrollLine {
+  const line = { employeeId: r.employee_id, employeeCode: r.code, employeeName: r.full_name, warnings: r.warnings } as PayrollLine;
+  for (const [k, col] of LINE_COLUMNS) (line as unknown as Record<string, number>)[k] = r[col];
+  return line;
+}
+
+function toRun(r: Record<string, any>) {
+  return {
+    id: r.id,
+    period: r.period,
+    status: r.status,
+    totals: r.totals as PayrollTotals,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+    approvedAt: r.approved_at,
+  };
+}
+
+@Injectable()
+export class PayrollService {
+  constructor(
+    private readonly db: DbService,
+    private readonly companies: CompaniesService,
+    private readonly employees: EmployeesService,
+    private readonly rules: RulesService,
+    private readonly leave: LeaveService,
+  ) {}
+
+  /** Calculates (or recalculates) the draft run for a month. Approved runs are locked. */
+  run(user: AuthUser, dto: CreatePayrollRunDto) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const existing = (await tx.query('select * from payroll_runs where period = $1 for update', [dto.period])).rows[0];
+      if (existing?.status === 'approved') throw new ConflictException(`Payroll for ${dto.period} is already approved.`);
+
+      const rules = await this.rules.pack(tx);
+      const settings = await this.companies.settings(tx);
+      const { start, end } = periodBounds(dto.period);
+
+      const emps = (
+        await tx.query(
+          `select * from employees where hire_date <= $2 and (termination_date is null or termination_date >= $1) order by code`,
+          [start, end],
+        )
+      ).rows;
+      const adjustments = new Map((dto.adjustments ?? []).map((a) => [a.employeeId, a]));
+      for (const id of adjustments.keys()) {
+        if (!emps.some((e) => e.id === id)) throw new BadRequestException(`Adjustment for an employee not paid in ${dto.period}: ${id}`);
+      }
+      const unpaid = (
+        await tx.query(
+          `select employee_id, start_date, end_date from leave_requests
+           where status = 'approved' and type = 'unpaid' and start_date <= $2 and end_date >= $1`,
+          [start, end],
+        )
+      ).rows;
+
+      const lines = emps.map((e) =>
+        this.calculateLine(e, dto.period, rules, settings, adjustments.get(e.id), unpaid.filter((u) => u.employee_id === e.id)),
+      );
+      const totals = this.totals(lines);
+
+      const run = existing
+        ? (
+            await tx.query(
+              `update payroll_runs set totals = $2, rules_snapshot = $3, updated_at = now(), created_by = $4 where id = $1 returning *`,
+              [existing.id, totals, rules, user.userId],
+            )
+          ).rows[0]
+        : (
+            await tx.query(
+              `insert into payroll_runs (company_id, period, totals, rules_snapshot, created_by) values ($1, $2, $3, $4, $5) returning *`,
+              [user.companyId, dto.period, totals, rules, user.userId],
+            )
+          ).rows[0];
+
+      await tx.query('delete from payroll_lines where run_id = $1', [run.id]);
+      for (const l of lines) {
+        const cols = LINE_COLUMNS.map(([, c]) => c);
+        await tx.query(
+          `insert into payroll_lines (company_id, run_id, employee_id, warnings, ${cols.join(', ')})
+           values ($1, $2, $3, $4, ${cols.map((_, i) => `$${i + 5}`).join(', ')})`,
+          [user.companyId, run.id, l.employeeId, JSON.stringify(l.warnings), ...LINE_COLUMNS.map(([k]) => l[k])],
+        );
+      }
+      return this.loadRun(tx, run.id);
+    });
+  }
+
+  approve(user: AuthUser, id: string) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const run = (await tx.query('select * from payroll_runs where id = $1 for update', [id])).rows[0];
+      if (!run) throw new NotFoundException('Payroll run not found.');
+      if (run.status === 'approved') throw new ConflictException('Already approved.');
+      await tx.query(`update payroll_runs set status = 'approved', approved_by = $2, approved_at = now(), updated_at = now() where id = $1`, [id, user.userId]);
+      return this.loadRun(tx, id);
+    });
+  }
+
+  list(user: AuthUser) {
+    return this.db.tenant(user.companyId, async (tx) => (await tx.query('select * from payroll_runs order by period desc')).rows.map(toRun));
+  }
+
+  get(user: AuthUser, id: string) {
+    return this.db.tenant(user.companyId, (tx) => this.loadRun(tx, id));
+  }
+
+  /** The signed-in employee's payslips from approved runs. */
+  myPayslips(user: AuthUser) {
+    if (!user.employeeId) throw new ForbiddenException('Your account is not linked to an employee record.');
+    return this.db.tenant(user.companyId, async (tx) => {
+      const r = await tx.query(
+        `select l.*, e.code, e.full_name, r.period, r.id as run_id from payroll_lines l
+         join payroll_runs r on r.id = l.run_id join employees e on e.id = l.employee_id
+         where l.employee_id = $1 and r.status = 'approved' order by r.period desc`,
+        [user.employeeId],
+      );
+      return r.rows.map((x) => ({ runId: x.run_id, period: x.period, ...toLine(x) }));
+    });
+  }
+
+  /** CSV for the bank transfer of an approved run (UTF-8 with BOM so Excel shows Arabic). */
+  bankFile(user: AuthUser, id: string): Promise<{ filename: string; csv: string }> {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const run = (await tx.query('select * from payroll_runs where id = $1', [id])).rows[0];
+      if (!run) throw new NotFoundException('Payroll run not found.');
+      if (run.status !== 'approved') throw new ConflictException('Approve the payroll before exporting the bank file.');
+      const r = await tx.query(
+        `select e.code, e.full_name, e.national_id, e.bank_name, e.bank_account, l.net
+         from payroll_lines l join employees e on e.id = l.employee_id where l.run_id = $1 order by e.code`,
+        [id],
+      );
+      const esc = (v: unknown) => {
+        const s = v === null || v === undefined ? '' : String(v);
+        // Quote every field; neutralise spreadsheet formulas.
+        return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+      };
+      const rows = [['code', 'name', 'national_id', 'bank', 'account', 'net'], ...r.rows.map((x) => [x.code, x.full_name, x.national_id, x.bank_name, x.bank_account, x.net.toFixed(2)])];
+      return { filename: `basma-payroll-${run.period}-bank.csv`, csv: '﻿' + rows.map((row) => row.map(esc).join(',')).join('\r\n') + '\r\n' };
+    });
+  }
+
+  /** End-of-service settlement preview (offboarding). Nothing is saved. */
+  settlement(user: AuthUser, employeeId: string, dto: SettlementDto): Promise<SettlementResult & { employeeId: string; unusedLeaveDays: number }> {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const emp = await this.employees.findRow(tx, employeeId);
+      if (dto.lastDay < emp.hire_date) throw new BadRequestException('Last day is before the hire date.');
+      const rules = await this.rules.pack(tx);
+      const settings = await this.companies.settings(tx);
+      const unusedLeaveDays =
+        dto.unusedLeaveDays ?? Math.max(0, (await this.leave.computeBalance(tx, emp, Number(dto.lastDay.slice(0, 4)), rules, settings)).available);
+      const result = calculateSettlement({
+        terminationType: dto.terminationType,
+        serviceStart: emp.hire_date,
+        lastDay: dto.lastDay,
+        monthlyWage: emp.basic_salary + emp.allowances,
+        finalMonthDaysWorked: dto.finalMonthDaysWorked ?? Math.min(Number(dto.lastDay.slice(8, 10)), settings.dailyDivisor),
+        unusedLeaveDays,
+        outstandingAdvances: dto.outstandingAdvances ?? 0,
+        dailyDivisor: settings.dailyDivisor,
+        rules,
+      });
+      return { employeeId, unusedLeaveDays, ...result };
+    });
+  }
+
+  /**
+   * One employee's month.
+   *  - Fixed pay = basic + allowances; a partial month (joined / left during it) is paid
+   *    per calendar day at the daily wage (monthly ÷ company divisor).
+   *  - Approved unpaid leave is deducted per calendar day at the daily wage.
+   *  - Overtime uses the rule pack premiums on the hourly wage of basic + allowances.
+   */
+  private calculateLine(
+    e: Record<string, any>,
+    period: string,
+    rules: CountryRulePack,
+    settings: CompanySettings,
+    adj: PayrollAdjustmentDto | undefined,
+    unpaidLeaves: Array<{ start_date: string; end_date: string }>,
+  ): PayrollLine {
+    const { start, end } = periodBounds(period);
+    const monthly = e.basic_salary + e.allowances;
+    const basis = { monthlyWage: monthly, dailyDivisor: settings.dailyDivisor, hoursPerDay: settings.hoursPerDay };
+    const day = dailyWage(basis);
+
+    const from = maxDate(start, e.hire_date);
+    const to = e.termination_date ? minDate(end, e.termination_date) : end;
+    const fullMonth = from === start && to === end;
+    const calendarDays = eachDay(from, to).length;
+    const paidDays = fullMonth ? settings.dailyDivisor : Math.min(calendarDays, settings.dailyDivisor);
+    const fixedPay = fullMonth ? monthly : round2(Math.min(monthly, day * paidDays));
+
+    let unpaidLeaveDays = 0;
+    for (const l of unpaidLeaves) {
+      const a = maxDate(l.start_date, from);
+      const b = minDate(l.end_date, to);
+      if (a <= b) unpaidLeaveDays += eachDay(a, b).length;
+    }
+    unpaidLeaveDays = Math.min(unpaidLeaveDays, paidDays);
+    const unpaidLeaveDeduction = round2(Math.min(fixedPay, day * unpaidLeaveDays));
+
+    const overtime = round2(
+      overtimePay(adj?.overtimeDayHours ?? 0, 'day', basis, end, rules) +
+        overtimePay(adj?.overtimeNightHours ?? 0, 'night', basis, end, rules) +
+        overtimePay(adj?.overtimeRestDayHours ?? 0, 'restDay', basis, end, rules),
+    );
+    const bonus = round2(adj?.bonus ?? 0);
+    const gross = round2(fixedPay - unpaidLeaveDeduction + overtime + bonus);
+
+    const fullInsurable = e.insurable_wage ?? monthly;
+    const insurable = fullMonth ? fullInsurable : round2(fullInsurable * Math.min(1, paidDays / settings.dailyDivisor));
+    const r = calculateMonthlyPayroll({ date: end, gross, insurableWage: insurable, otherDeductions: adj?.otherDeductions ?? 0, rules });
+    // A partial month is naturally below the minimum wage and insurable minimum.
+    const warnings = fullMonth ? r.warnings : r.warnings.filter((w) => w.code !== 'BELOW_MINIMUM_WAGE' && w.code !== 'INSURABLE_WAGE_RAISED_TO_MINIMUM');
+
+    return {
+      employeeId: e.id,
+      paidDays,
+      fixedPay,
+      unpaidLeaveDays,
+      unpaidLeaveDeduction,
+      overtime,
+      bonus,
+      gross: r.gross,
+      insurableWage: r.insurableWage,
+      employeeInsurance: r.employeeInsurance,
+      employerInsurance: r.employerInsurance,
+      incomeTax: r.incomeTax,
+      martyrsFund: r.martyrsFund,
+      otherDeductions: r.otherDeductions,
+      totalDeductions: r.totalDeductions,
+      net: r.net,
+      costToCompany: r.costToCompany,
+      warnings,
+    };
+  }
+
+  private totals(lines: PayrollLine[]): PayrollTotals {
+    const sum = (k: keyof PayrollLine) => round2(lines.reduce((s, l) => s + (l[k] as number), 0));
+    return {
+      employees: lines.length,
+      gross: sum('gross'),
+      employeeInsurance: sum('employeeInsurance'),
+      employerInsurance: sum('employerInsurance'),
+      incomeTax: sum('incomeTax'),
+      martyrsFund: sum('martyrsFund'),
+      otherDeductions: sum('otherDeductions'),
+      net: sum('net'),
+      costToCompany: sum('costToCompany'),
+      warnings: lines.reduce((s, l) => s + l.warnings.filter((w) => w.code !== 'RULE_NEEDS_REVIEW').length, 0),
+    };
+  }
+
+  private async loadRun(tx: Tx, id: string) {
+    const run = (await tx.query('select * from payroll_runs where id = $1', [id])).rows[0];
+    if (!run) throw new NotFoundException('Payroll run not found.');
+    const lines = (
+      await tx.query(
+        `select l.*, e.code, e.full_name from payroll_lines l join employees e on e.id = l.employee_id where l.run_id = $1 order by e.code`,
+        [id],
+      )
+    ).rows.map(toLine);
+    return { ...toRun(run), lines };
+  }
+}

@@ -1,0 +1,41 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { config } from './config.js';
+import { DbModule } from './db/db.module.js';
+import { AuthGuard } from './common/auth.guard.js';
+import { AuthModule } from './auth/auth.module.js';
+import { CompaniesModule } from './companies/companies.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
+import { RulesModule } from './rules/rules.module.js';
+import { AttendanceModule } from './attendance/attendance.module.js';
+import { LeaveModule } from './leave/leave.module.js';
+import { PayrollModule } from './payroll/payroll.module.js';
+import { HealthController } from './health.controller.js';
+
+@Module({
+  imports: [
+    JwtModule.register({
+      global: true,
+      secret: config.jwtSecret,
+      signOptions: { expiresIn: config.jwtExpiresIn as `${number}h`, issuer: 'basma', audience: 'basma-api' },
+      verifyOptions: { issuer: 'basma', audience: 'basma-api', algorithms: ['HS256'] },
+    }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: Number(process.env.RATE_LIMIT_PER_MINUTE ?? 300) }]),
+    DbModule,
+    RulesModule,
+    CompaniesModule,
+    EmployeesModule,
+    AuthModule,
+    AttendanceModule,
+    LeaveModule,
+    PayrollModule,
+  ],
+  controllers: [HealthController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
+})
+export class AppModule {}

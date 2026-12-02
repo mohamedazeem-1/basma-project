@@ -1,0 +1,58 @@
+/**
+ * Applies apps/api/migrations/*.sql in name order, once each, as the table owner.
+ * Also makes sure the basma_app role exists (password from APP_DB_PASSWORD).
+ */
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pg } from './pg-types.js';
+import { config, isMain } from '../config.js';
+
+const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '../../migrations');
+
+export async function migrate(connectionString = config.migrationDatabaseUrl, log = console.log): Promise<void> {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    await ensureAppRole(client);
+    await client.query(
+      `create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`,
+    );
+    const applied = new Set((await client.query<{ name: string }>('select name from schema_migrations')).rows.map((r) => r.name));
+    const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
+    for (const file of files) {
+      if (applied.has(file)) continue;
+      const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      await client.query('begin');
+      try {
+        await client.query(sql);
+        await client.query('insert into schema_migrations (name) values ($1)', [file]);
+        await client.query('commit');
+        log(`applied ${file}`);
+      } catch (err) {
+        await client.query('rollback');
+        throw new Error(`Migration ${file} failed: ${(err as Error).message}`);
+      }
+    }
+  } finally {
+    await client.end();
+  }
+}
+
+/** The API role: can log in, but is not a superuser and cannot bypass row-level security. */
+async function ensureAppRole(client: pg.Client): Promise<void> {
+  const password = process.env.APP_DB_PASSWORD;
+  const exists = (await client.query(`select 1 from pg_roles where rolname = 'basma_app'`)).rowCount;
+  const pw = password ? `login password ${client.escapeLiteral(password)}` : 'nologin';
+  if (!exists) await client.query(`create role basma_app nosuperuser nobypassrls ${pw}`);
+  else if (password) await client.query(`alter role basma_app nosuperuser nobypassrls ${pw}`);
+}
+
+if (isMain(import.meta.filename)) {
+  migrate().then(
+    () => console.log('migrations up to date'),
+    (err: unknown) => {
+      console.error(err);
+      process.exit(1);
+    },
+  );
+}

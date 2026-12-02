@@ -1,17 +1,72 @@
 # Basma API (Node.js · NestJS)
 
-Next step: generate the NestJS app here (`npx @nestjs/cli new api`) and add these modules:
+REST API for Basma: multi-tenant, PostgreSQL with row-level security, payroll through
+`@basma/payroll-eg`.
 
-- `auth` — login, 2FA for admin roles, JWT
-- `tenants` — company accounts; every table carries `company_id` with PostgreSQL row-level security
-- `employees`, `contracts`, `documents`, `assets`
-- `recruitment` — jobs, candidates, pipeline stages, offers
-- `onboarding`, `offboarding`
-- `attendance` — GPS / QR / offline sync, shifts
-- `leave`
-- `payroll` — uses `@basma/payroll-eg`; runs as a BullMQ job; exports bank, insurance and tax files
-- `performance`, `training` (release 2)
-- `billing` — plans, Paymob / Fawry, ETA e-invoices
-- `rules` — dated country rule packs, edited from the Basma admin panel
+## Run it locally
 
-Database: PostgreSQL. Queue: Redis + BullMQ. Files: S3-compatible storage.
+Requires Node.js 22.6+ and Docker.
+
+```bash
+# from the repo root
+docker compose up -d              # PostgreSQL 17 on localhost:5433 (+ basma_test database)
+cp apps/api/.env.example apps/api/.env   # then fill JWT_SECRET and the passwords
+npm install
+npm run build -w @basma/api
+npm run db:migrate -w @basma/api  # creates the basma_app role and the schema
+npm run db:seed -w @basma/api     # loads the Egypt rule pack into rule_entries
+npm run start -w @basma/api       # http://localhost:3000/api/v1
+```
+
+`npm run dev -w @basma/api` recompiles and restarts on change.
+`npm test -w @basma/api` builds, then runs unit and integration tests against the `basma_test` database.
+
+## How multi-tenancy works
+
+- Every company table has `company_id` and a policy `company_id = app_company_id()`.
+- The API connects as `basma_app`: not a superuser, no `BYPASSRLS`, not the table owner. The
+  policies always apply to it.
+- `DbService.tenant(companyId, fn)` opens a transaction and runs
+  `set_config('app.company_id', …, true)` first. All service code goes through it, so a bug in a
+  `where` clause cannot leak another company's rows.
+- Sign-in, which happens before the company is known, goes through the narrow
+  `auth_user_by_email()` security-definer function.
+- The integration tests check this at the database level (`test/api.test.ts`, "row-level security").
+
+## Laws are data
+
+The figures used by payroll and leave (minimum wage, insurance limits and rates, tax brackets,
+Martyrs Fund, overtime premiums, leave days, severance) live in the `rule_entries` table, one
+dated row per entry. `npm run db:seed` loads the pack shipped in `libs/payroll-eg`; it never edits
+existing rows. Each payroll run stores the exact pack it used in `payroll_runs.rules_snapshot`.
+
+## Modules and endpoints (`/api/v1`)
+
+| Area | Endpoints | Who |
+|---|---|---|
+| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
+| company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence), `GET·POST company/departments` | owner, hr edit |
+| employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate` | hr edits; managers see their team without pay; employees see themselves |
+| attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
+| leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
+| payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
+| rules | `GET rules/:country` | signed in (read only) |
+| health | `GET /health` | public |
+
+Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
+
+## Payroll calculation notes
+
+- Fixed pay = basic + allowances. A month the employee joined or left in is paid per calendar
+  day at the daily wage (monthly ÷ company divisor, 30 by default).
+- Approved unpaid leave is deducted per calendar day at the daily wage.
+- Overtime: hours × hourly wage of basic + allowances × (1 + premium from the rule pack).
+- Insurance, salary tax, Martyrs Fund and net come from `calculateMonthlyPayroll`.
+- Approving a run locks it; the bank file can only be exported from an approved run.
+
+## Not built yet
+
+From the original plan: recruitment, onboarding / offboarding workflows, documents and assets,
+BullMQ background payroll and the insurance / tax export files, performance and training,
+billing (Paymob / Fawry, ETA e-invoices), the Basma admin panel's rule editing, public holidays,
+token revocation (a deactivated user's token stays valid until it expires).

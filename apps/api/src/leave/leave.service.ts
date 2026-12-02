@@ -1,0 +1,192 @@
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { annualLeaveDays, type CountryRulePack } from '@basma/payroll-eg';
+import { DbService, type Tx } from '../db/db.service.js';
+import { CompaniesService } from '../companies/companies.service.js';
+import { EmployeesService } from '../employees/employees.service.js';
+import { RulesService } from '../rules/rules.service.js';
+import { isHr, type AuthUser } from '../common/auth-user.js';
+import { completedYears, maxDate, minDate, todayInCairo, workingDays } from '../common/dates.js';
+import type { CompanySettings } from '../companies/company-settings.js';
+import type { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto.js';
+
+export interface LeaveBalance {
+  employeeId: string;
+  year: number;
+  /** Annual paid leave days for this year (Labour Law, from the rule pack). */
+  entitlement: number;
+  /** Approved annual + casual days. */
+  used: number;
+  /** Annual + casual days waiting for approval. */
+  pending: number;
+  available: number;
+  casualLimit: number;
+  casualUsed: number;
+}
+
+const BALANCE_TYPES = ['annual', 'casual'];
+
+function toLeave(r: Record<string, any>) {
+  return {
+    id: r.id,
+    employeeId: r.employee_id,
+    employeeName: r.employee_name,
+    type: r.type,
+    startDate: r.start_date,
+    endDate: r.end_date,
+    days: r.days,
+    reason: r.reason,
+    status: r.status,
+    decidedBy: r.decided_by,
+    decidedAt: r.decided_at,
+    decisionNote: r.decision_note,
+    createdAt: r.created_at,
+  };
+}
+
+@Injectable()
+export class LeaveService {
+  constructor(
+    private readonly db: DbService,
+    private readonly companies: CompaniesService,
+    private readonly employees: EmployeesService,
+    private readonly rules: RulesService,
+  ) {}
+
+  balance(user: AuthUser, employeeId: string, year?: number): Promise<LeaveBalance> {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const emp = await this.employees.findRow(tx, employeeId);
+      if (!this.employees.canSee(user, emp)) throw new NotFoundException('Employee not found.');
+      return this.computeBalance(tx, emp, year ?? Number(todayInCairo().slice(0, 4)), await this.rules.pack(tx), await this.companies.settings(tx));
+    });
+  }
+
+  /** Balance inside an open tenant transaction. */
+  async computeBalance(tx: Tx, emp: Record<string, any>, year: number, rules: CountryRulePack, settings: CompanySettings, excludeRequestId?: string): Promise<LeaveBalance> {
+    const refDate = maxDate(minDate(todayInCairo(), `${year}-12-31`), emp.hire_date);
+    const entitlement = annualLeaveDays(
+      {
+        date: refDate,
+        completedYears: completedYears(emp.hire_date, refDate),
+        ...(emp.birth_date ? { age: completedYears(emp.birth_date, refDate) } : {}),
+        hasDisability: emp.has_disability,
+        hazardous: emp.hazardous_work,
+      },
+      rules,
+    );
+    const r = await tx.query(
+      `select type, status, sum(days)::float as days from leave_requests
+       where employee_id = $1 and type = any($2) and status in ('approved', 'pending')
+         and extract(year from start_date) = $3 and ($4::uuid is null or id <> $4)
+       group by type, status`,
+      [emp.id, BALANCE_TYPES, year, excludeRequestId ?? null],
+    );
+    const sum = (pred: (x: { type: string; status: string }) => boolean) => r.rows.filter(pred).reduce((s, x) => s + x.days, 0);
+    const used = sum((x) => x.status === 'approved');
+    const pending = sum((x) => x.status === 'pending');
+    return {
+      employeeId: emp.id,
+      year,
+      entitlement,
+      used,
+      pending,
+      available: entitlement - used - pending,
+      casualLimit: settings.casualLeaveDaysPerYear,
+      casualUsed: sum((x) => x.type === 'casual'),
+    };
+  }
+
+  list(user: AuthUser, q: LeaveQuery) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const params: unknown[] = [];
+      const where: string[] = [];
+      if (q.status) where.push(`l.status = $${params.push(q.status)}`);
+      if (q.employeeId) where.push(`l.employee_id = $${params.push(q.employeeId)}`);
+      if (user.role === 'manager') where.push(`(e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`);
+      else if (!isHr(user) && user.role !== 'accountant') where.push(`e.id = $${params.push(user.employeeId)}`);
+      const r = await tx.query(
+        `select l.*, e.full_name as employee_name from leave_requests l join employees e on e.id = l.employee_id
+         ${where.length ? 'where ' + where.join(' and ') : ''} order by l.start_date desc`,
+        params,
+      );
+      return r.rows.map(toLeave);
+    });
+  }
+
+  create(user: AuthUser, dto: CreateLeaveDto) {
+    const employeeId = dto.employeeId && isHr(user) ? dto.employeeId : user.employeeId;
+    if (!employeeId) throw new ForbiddenException('Your account is not linked to an employee record.');
+    if (dto.endDate < dto.startDate) throw new BadRequestException('End date is before start date.');
+    if (dto.startDate.slice(0, 4) !== dto.endDate.slice(0, 4)) throw new BadRequestException('Split leave that crosses the new year into two requests.');
+
+    return this.db.tenant(user.companyId, async (tx) => {
+      const emp = await this.employees.findRow(tx, employeeId);
+      if (emp.status !== 'active') throw new BadRequestException('Employee is not active.');
+      const settings = await this.companies.settings(tx);
+      const days = workingDays(dto.startDate, dto.endDate, settings.weekendDays);
+      if (days === 0) throw new BadRequestException('The selected dates are all rest days.');
+
+      const overlap = await tx.query(
+        `select 1 from leave_requests where employee_id = $1 and status in ('pending', 'approved')
+         and start_date <= $3 and end_date >= $2`,
+        [employeeId, dto.startDate, dto.endDate],
+      );
+      if (overlap.rowCount) throw new ConflictException('Overlaps another leave request.');
+
+      if (BALANCE_TYPES.includes(dto.type)) {
+        const bal = await this.computeBalance(tx, emp, Number(dto.startDate.slice(0, 4)), await this.rules.pack(tx), settings);
+        this.assertFits(bal, dto.type, days);
+      }
+      const r = await tx.query(
+        `insert into leave_requests (company_id, employee_id, type, start_date, end_date, days, reason)
+         values ($1, $2, $3, $4, $5, $6, $7) returning *`,
+        [user.companyId, employeeId, dto.type, dto.startDate, dto.endDate, days, dto.reason ?? null],
+      );
+      return toLeave({ ...r.rows[0], employee_name: emp.full_name });
+    });
+  }
+
+  decide(user: AuthUser, id: string, decision: 'approved' | 'rejected', dto: DecideLeaveDto) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const req = await this.findForUpdate(tx, id);
+      const emp = await this.employees.findRow(tx, req.employee_id);
+      const isManager = user.role === 'manager' && !!user.employeeId && emp.manager_id === user.employeeId;
+      if (!isHr(user) && !isManager) throw new ForbiddenException('Only HR or the direct manager can decide.');
+      if (emp.id === user.employeeId && user.role !== 'owner') throw new ForbiddenException('You cannot decide your own request.');
+      if (req.status !== 'pending') throw new ConflictException(`Request is already ${req.status}.`);
+
+      if (decision === 'approved' && BALANCE_TYPES.includes(req.type)) {
+        const bal = await this.computeBalance(tx, emp, Number(req.start_date.slice(0, 4)), await this.rules.pack(tx), await this.companies.settings(tx), id);
+        this.assertFits(bal, req.type, req.days);
+      }
+      const r = await tx.query(
+        `update leave_requests set status = $2, decided_by = $3, decided_at = now(), decision_note = $4 where id = $1 returning *`,
+        [id, decision, user.userId, dto.note ?? null],
+      );
+      return toLeave({ ...r.rows[0], employee_name: emp.full_name });
+    });
+  }
+
+  cancel(user: AuthUser, id: string) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const req = await this.findForUpdate(tx, id);
+      const own = req.employee_id === user.employeeId;
+      if (!own && !isHr(user)) throw new ForbiddenException();
+      if (req.status !== 'pending' && !(isHr(user) && req.status === 'approved')) throw new ConflictException(`Request is already ${req.status}.`);
+      const r = await tx.query(`update leave_requests set status = 'cancelled', decided_by = $2, decided_at = now() where id = $1 returning *`, [id, user.userId]);
+      return toLeave(r.rows[0]);
+    });
+  }
+
+  private async findForUpdate(tx: Tx, id: string): Promise<Record<string, any>> {
+    const r = await tx.query('select * from leave_requests where id = $1 for update', [id]);
+    if (!r.rows[0]) throw new NotFoundException('Leave request not found.');
+    return r.rows[0];
+  }
+
+  private assertFits(bal: LeaveBalance, type: string, days: number): void {
+    if (days > bal.available) throw new UnprocessableEntityException(`Not enough leave balance: ${bal.available} day(s) available.`);
+    if (type === 'casual' && bal.casualUsed + days > bal.casualLimit) {
+      throw new UnprocessableEntityException(`Casual leave is limited to ${bal.casualLimit} day(s) a year.`);
+    }
+  }
+}
