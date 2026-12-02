@@ -1,0 +1,49 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+/** Line icons from the design (24 × 24, stroke = currentColor). */
+const PATHS = {
+  home: 'M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
+  users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 3',
+  calendar: 'M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M16 3v4M8 3v4M4 11h16',
+  wallet: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5',
+  logout: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h12',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  check: 'M5 12l5 5L20 7',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+@Component({
+  selector: 'app-icon',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    [attr.stroke-width]="weight()" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="d()" /></svg>`,
+  styles: ':host{display:inline-flex;flex-shrink:0}',
+})
+export class Icon {
+  readonly name = input.required<IconName>();
+  readonly size = input(19);
+  readonly weight = input(1.75);
+  protected readonly d = computed(() => PATHS[this.name()]);
+}
+
+@Component({
+  selector: 'app-logo',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="14" fill="#26395F" />
+    <g fill="none" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round">
+      <path d="M32 40 V50" /><path d="M26 47 V40 A6 6 0 0 1 38 40 V43" /><path d="M20 50 V40 A12 12 0 0 1 44 40 V42" /><path d="M14 46 V40 A18 18 0 0 1 50 40" />
+    </g>
+    <path d="M36 48 L41.5 53.5 L50 42" fill="none" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>`,
+  styles: ':host{display:inline-flex}',
+})
+export class Logo {
+  readonly size = input(36);
+}

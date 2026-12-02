@@ -1,5 +1,5 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import { CurrentUser, type AuthUser } from '../common/auth-user.js';
+import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 import { LeaveService } from './leave.service.js';
 import { BalanceQuery, CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto.js';
 
@@ -33,6 +33,12 @@ export class LeaveController {
   @Post('requests/:id/cancel')
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.leave.cancel(user, id);
+  }
+
+  @Roles('owner', 'hr', 'accountant', 'manager')
+  @Get('balances')
+  balances(@CurrentUser() user: AuthUser, @Query() q: BalanceQuery) {
+    return this.leave.balances(user, q.year);
   }
 
   @Get('balance/me')

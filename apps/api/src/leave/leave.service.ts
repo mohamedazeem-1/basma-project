@@ -60,6 +60,28 @@ export class LeaveService {
     });
   }
 
+  /** Balances of every active employee the user can see (HR: everyone, manager: team). */
+  balances(user: AuthUser, year?: number): Promise<Array<LeaveBalance & { employeeName: string; employeeCode: string; jobTitle: string | null; sickDaysUsed: number }>> {
+    const y = year ?? Number(todayInCairo().slice(0, 4));
+    return this.db.tenant(user.companyId, async (tx) => {
+      const rules = await this.rules.pack(tx);
+      const settings = await this.companies.settings(tx);
+      const emps = (await tx.query(`select * from employees where status = 'active' order by code`)).rows.filter((e) => this.employees.canSee(user, e));
+      const sick = await tx.query(
+        `select employee_id, sum(days)::float as days from leave_requests
+         where type = 'sick' and status = 'approved' and extract(year from start_date) = $1 group by employee_id`,
+        [y],
+      );
+      const sickBy = new Map(sick.rows.map((r) => [r.employee_id as string, r.days as number]));
+      const out = [];
+      for (const e of emps) {
+        const b = await this.computeBalance(tx, e, y, rules, settings);
+        out.push({ ...b, employeeName: e.full_name, employeeCode: e.code, jobTitle: e.job_title, sickDaysUsed: sickBy.get(e.id) ?? 0 });
+      }
+      return out;
+    });
+  }
+
   /** Balance inside an open tenant transaction. */
   async computeBalance(tx: Tx, emp: Record<string, any>, year: number, rules: CountryRulePack, settings: CompanySettings, excludeRequestId?: string): Promise<LeaveBalance> {
     const refDate = maxDate(minDate(todayInCairo(), `${year}-12-31`), emp.hire_date);

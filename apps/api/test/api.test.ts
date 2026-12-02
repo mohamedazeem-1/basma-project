@@ -260,6 +260,14 @@ describe('leave', () => {
     assert.equal(b.body.available, 16);
   });
 
+  test('HR sees everyone’s balances; employees cannot', async () => {
+    const all = await api.call('GET', '/leave/balances?year=2026', { token: hr });
+    assert.equal(all.status, 200, all.text);
+    assert.deepEqual(all.body.map((b: { employeeCode: string }) => b.employeeCode), ['D-1', 'D-2']);
+    assert.equal(all.body.find((b: { employeeCode: string }) => b.employeeCode === 'D-1').entitlement, 30, '10+ years of service');
+    assert.equal((await api.call('GET', '/leave/balances', { token: emp })).status, 403);
+  });
+
   test('more than the balance is refused', async () => {
     const r = await api.call('POST', '/leave/requests', { token: emp, body: { type: 'annual', startDate: '2026-01-04', endDate: '2026-02-26' } });
     assert.equal(r.status, 422);
