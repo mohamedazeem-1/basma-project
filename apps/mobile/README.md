@@ -31,7 +31,7 @@ If Metro runs out of memory on a small machine, add `--max-workers 2`.
 
 | Route | Design (docs/design/screens) | Who |
 |---|---|---|
-| `/login` | 04-mobile-employee/01-login | everyone |
+| `/login` | 04-mobile-employee/01-login: mobile number + SMS code, or email and password | everyone |
 | `/` (Home) | 04-mobile-employee/02-home | everyone; check-in card for employees, team today for managers |
 | `/consent` | 04-mobile-employee/03-consent (before the first GPS check-in; also from Account) | employees |
 | `/selfie` | GPS check-in with a front-camera selfie | employees who agreed |

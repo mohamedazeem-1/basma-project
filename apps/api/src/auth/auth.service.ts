@@ -82,6 +82,11 @@ export class AuthService {
     return this.session(row.company_id, row.id);
   }
 
+  /** Session for a user whose identity was proven another way (phone code). */
+  signIn(companyId: string, userId: string): Promise<{ accessToken: string; user: SessionUser }> {
+    return this.session(companyId, userId);
+  }
+
   async me(user: AuthUser): Promise<SessionUser> {
     return this.db.tenant(user.companyId, (tx) => this.loadUser(tx, user.userId));
   }

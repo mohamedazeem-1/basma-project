@@ -1,12 +1,16 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public, type AuthUser } from '../common/auth-user.js';
-import { AuthService } from './auth.service.js';
-import { ChangePasswordDto, LoginDto, RegisterCompanyDto, TotpCodeDto } from './auth.dto.js';
+import { AuthService, type LoginResult } from './auth.service.js';
+import { PhoneLoginService } from './phone-login.service.js';
+import { ChangePasswordDto, LoginDto, PhoneCodeRequestDto, PhoneLoginDto, RegisterCompanyDto, TotpCodeDto } from './auth.dto.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly phone: PhoneLoginService,
+  ) {}
 
   /** Sign-up: a new company with its owner account. */
   @Public()
@@ -22,6 +26,30 @@ export class AuthController {
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  /** Which sign-in methods this server offers (the app hides phone sign-in without SMS). */
+  @Public()
+  @Get('methods')
+  methods() {
+    return { email: true, phone: this.phone.enabled };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: () => Number(process.env.LOGIN_RATE_LIMIT ?? 10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('phone/request')
+  requestPhoneCode(@Body() dto: PhoneCodeRequestDto) {
+    return this.phone.request(dto.phone, dto.lang ?? 'ar');
+  }
+
+  @Public()
+  @Throttle({ default: { limit: () => Number(process.env.LOGIN_RATE_LIMIT ?? 10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('phone/verify')
+  async phoneLogin(@Body() dto: PhoneLoginDto): Promise<LoginResult> {
+    const r = await this.phone.verify(dto.phone, dto.code, dto.totpCode);
+    return 'twoFactorRequired' in r ? r : this.auth.signIn(r.companyId, r.userId);
   }
 
   @Get('me')

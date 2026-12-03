@@ -12,6 +12,8 @@ interface Session {
   employee: Employee | null;
   /** Returns 'totp' when the account needs a 2FA code. */
   login: (email: string, password: string, totpCode?: string) => Promise<'ok' | 'totp'>;
+  /** Sign in with the SMS code sent to `phone`. */
+  loginWithPhone: (phone: string, code: string, totpCode?: string) => Promise<'ok' | 'totp'>;
   logout: () => Promise<void>;
   hasRole: (...roles: Role[]) => boolean;
 }
@@ -60,9 +62,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })();
   }, [clear, load]);
 
-  const login = useCallback(
-    async (email: string, password: string, totpCode?: string) => {
-      const r = await api.post<LoginResponse>('/auth/login', { email: email.trim(), password, ...(totpCode ? { totpCode } : {}) });
+  const finish = useCallback(
+    async (r: LoginResponse) => {
       if ('twoFactorRequired' in r) return 'totp' as const;
       setToken(r.accessToken);
       await secure.set(TOKEN_KEY, r.accessToken);
@@ -72,9 +73,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [load],
   );
 
+  const login = useCallback(
+    async (email: string, password: string, totpCode?: string) =>
+      finish(await api.post<LoginResponse>('/auth/login', { email: email.trim(), password, ...(totpCode ? { totpCode } : {}) })),
+    [finish],
+  );
+
+  const loginWithPhone = useCallback(
+    async (phone: string, code: string, totpCode?: string) =>
+      finish(await api.post<LoginResponse>('/auth/phone/verify', { phone, code, ...(totpCode ? { totpCode } : {}) })),
+    [finish],
+  );
+
   const value = useMemo<Session>(
-    () => ({ status, user, company, employee, login, logout: clear, hasRole: (...roles) => !!user && roles.includes(user.role) }),
-    [status, user, company, employee, login, clear],
+    () => ({ status, user, company, employee, login, loginWithPhone, logout: clear, hasRole: (...roles) => !!user && roles.includes(user.role) }),
+    [status, user, company, employee, login, loginWithPhone, clear],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

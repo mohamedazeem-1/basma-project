@@ -56,7 +56,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 
 | Area | Endpoints | Who |
 |---|---|---|
-| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
+| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
 | company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence), `GET·POST company/departments` | owner, hr edit |
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate` | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
@@ -73,6 +73,21 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | health | `GET /health` | public |
 
 Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
+
+## Sign-in by mobile number
+
+Employees can sign in with the mobile number HR saved on their record and a 6-digit code by SMS.
+
+- `SMS_PROVIDER` picks the gateway: `console` (default outside production) writes the message
+  to the API log, `twilio` sends real SMS (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
+  `TWILIO_FROM`). With none set in production, phone sign-in is off and `GET auth/methods`
+  says so. Another gateway is a class in `src/sms/sms.ts`.
+- A code lasts 5 minutes, works once, and locks after 5 wrong tries. A number gets at most 3
+  codes per 15 minutes, on top of the per-IP limit. Only a keyed hash of the code is stored.
+- The request answers the same for unknown numbers and sends nothing, so it can't be used to
+  find out who works where or to send texts to random numbers.
+- Someone with an authenticator app still enters its code. A number saved on two accounts
+  (two companies) has to use email.
 
 ## Payroll calculation notes
 

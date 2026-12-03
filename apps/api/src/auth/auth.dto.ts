@@ -15,6 +15,17 @@ export class LoginDto {
   @IsOptional() @Matches(/^\d{6}$/) totpCode?: string;
 }
 
+export class PhoneCodeRequestDto {
+  @IsString() @MaxLength(30) phone: string;
+  @IsOptional() @IsIn(['ar', 'en']) lang?: 'ar' | 'en';
+}
+
+export class PhoneLoginDto {
+  @IsString() @MaxLength(30) phone: string;
+  @Matches(/^\d{6}$/) code: string;
+  @IsOptional() @Matches(/^\d{6}$/) totpCode?: string;
+}
+
 export class TotpCodeDto {
   @Matches(/^\d{6}$/) code: string;
 }

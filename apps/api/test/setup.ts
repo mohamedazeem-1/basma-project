@@ -19,6 +19,7 @@ process.env.RATE_LIMIT_PER_MINUTE = '100000';
 process.env.LOGIN_RATE_LIMIT = '100000';
 process.env.REGISTER_RATE_LIMIT = '100000';
 process.env.APPLY_RATE_LIMIT = '100000';
+process.env.SMS_PROVIDER = 'memory';
 
 const { migrate } = await import('../dist/db/migrate.js');
 const { seedRules } = await import('../dist/db/seed.js');
