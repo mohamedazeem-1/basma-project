@@ -25,6 +25,11 @@ export class GeofenceDto {
   @IsInt() @Min(20) @Max(5000) radiusM: number;
 }
 
+export class CareersTextDto {
+  @IsString() @MaxLength(2000) aboutAr: string;
+  @IsString() @MaxLength(2000) aboutEn: string;
+}
+
 export class CompanySettingsDto {
   @IsOptional() @IsIn([26, 30]) dailyDivisor?: number;
   @IsOptional() @IsInt() @Min(1) @Max(12) hoursPerDay?: number;
@@ -35,6 +40,7 @@ export class CompanySettingsDto {
   @IsOptional() @ValidateNested() @Type(() => GeofenceDto) geofence?: GeofenceDto | null;
   @IsOptional() @IsBoolean() requireGeofence?: boolean;
   @IsOptional() @IsInt() @Min(0) @Max(30) casualLeaveDaysPerYear?: number;
+  @IsOptional() @ValidateNested() @Type(() => CareersTextDto) careers?: CareersTextDto;
 }
 
 export class UpdateCompanyDto {
@@ -43,6 +49,8 @@ export class UpdateCompanyDto {
   @IsOptional() @IsString() @MaxLength(50) commercialRegister?: string;
   @IsOptional() @IsString() @MaxLength(50) taxCardNumber?: string;
   @IsOptional() @IsString() @MaxLength(50) insuranceNumber?: string;
+  /** Address of the public careers page; null turns the page off. */
+  @IsOptional() @Matches(/^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$/, { message: 'slug must be 3–40 lowercase letters, digits or dashes' }) slug?: string | null;
   @IsOptional() @ValidateNested() @Type(() => CompanySettingsDto) settings?: CompanySettingsDto;
 }
 

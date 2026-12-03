@@ -11,6 +11,7 @@ export interface Company {
   taxCardNumber: string | null;
   insuranceNumber: string | null;
   country: string;
+  slug: string | null;
   settings: CompanySettings;
   createdAt: string;
 }
@@ -36,6 +37,7 @@ export class CompaniesService {
       taxCardNumber: c.tax_card_number,
       insuranceNumber: c.insurance_number,
       country: c.country,
+      slug: c.slug,
       settings: withDefaults(c.settings),
       createdAt: c.created_at,
     };
@@ -59,6 +61,7 @@ export class CompaniesService {
          where id = app_company_id()`,
         [dto.name, dto.nameEn, dto.commercialRegister, dto.taxCardNumber, dto.insuranceNumber, JSON.stringify(settings)],
       );
+      if (dto.slug !== undefined) await tx.query('update companies set slug = $1 where id = app_company_id()', [dto.slug]);
       return this.load(tx);
     });
   }

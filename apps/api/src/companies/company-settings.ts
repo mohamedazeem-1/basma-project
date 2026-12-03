@@ -19,6 +19,8 @@ export interface CompanySettings {
    * Company setting until the legal review confirms the figure (see docs/legal-review.md).
    */
   casualLeaveDaysPerYear: number;
+  /** Text for the public careers page (shown only when the company has a slug). */
+  careers: { aboutAr: string; aboutEn: string };
 }
 
 export const DEFAULT_SETTINGS: CompanySettings = {
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   geofence: null,
   requireGeofence: false,
   casualLeaveDaysPerYear: 6,
+  careers: { aboutAr: '', aboutEn: '' },
 };
 
 export function withDefaults(stored: Partial<CompanySettings> | null | undefined): CompanySettings {

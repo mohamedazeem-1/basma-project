@@ -18,6 +18,7 @@ process.env.JWT_SECRET ??= 'test-only-secret-0123456789abcdefghijklmnopqrstuvwxy
 process.env.RATE_LIMIT_PER_MINUTE = '100000';
 process.env.LOGIN_RATE_LIMIT = '100000';
 process.env.REGISTER_RATE_LIMIT = '100000';
+process.env.APPLY_RATE_LIMIT = '100000';
 
 const { migrate } = await import('../dist/db/migrate.js');
 const { seedRules } = await import('../dist/db/seed.js');

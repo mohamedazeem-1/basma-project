@@ -135,8 +135,13 @@ export class EmployeesService {
   }
 
   create(user: AuthUser, dto: CreateEmployeeDto): Promise<Employee> {
+    return this.db.tenant(user.companyId, (tx) => this.createInTx(tx, user, dto));
+  }
+
+  /** Creates the employee (and optional sign-in) inside a tenant transaction that is already open. */
+  async createInTx(tx: Tx, user: AuthUser, dto: CreateEmployeeDto): Promise<Employee> {
     const values = this.normalise(dto);
-    return this.db.tenant(user.companyId, async (tx) => {
+    {
       let userId: string | null = null;
       if (dto.login) {
         const u = await tx.query<{ id: string }>(
@@ -152,7 +157,7 @@ export class EmployeesService {
         [user.companyId, userId, ...Object.values(values)],
       );
       return toEmployee(await this.findRow(tx, r.rows[0]!.id), true);
-    });
+    }
   }
 
   update(user: AuthUser, id: string, dto: UpdateEmployeeDto): Promise<Employee> {
