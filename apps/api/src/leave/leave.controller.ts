@@ -12,6 +12,11 @@ export class LeaveController {
     return this.leave.list(user, q);
   }
 
+  @Get('requests/:id')
+  detail(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.leave.detail(user, id);
+  }
+
   @Post('requests')
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateLeaveDto) {
     return this.leave.create(user, dto);

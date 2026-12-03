@@ -39,6 +39,9 @@ If Metro runs out of memory on a small machine, add `--max-workers 2`.
 | `/attendance` | 04-mobile-employee/07-attendance-history | employees |
 | `/requests`, `/leave-new` | 04-mobile-employee/08-leave-request, 09-balances, 11-requests | employees |
 | `/approvals` | 05-mobile-manager/01-approvals (leave) | owner, hr, manager |
+| `/leave-request/[id]` | 05-mobile-manager/02-request-detail: balance after, who else is off, comment | owner, hr, manager (the employee sees it read-only) |
+| `/team` | 05-mobile-manager/06-team-attendance, any past day; call an absent person | owner, hr (everyone), manager (direct reports) |
+| `/team-leaves` | 05-mobile-manager/07-team-leaves: this week and next, with a warning when 40% are off | owner, hr, manager |
 | `/pay` | 04-mobile-employee/10-payslip, with a PDF to share or save | employees (approved months only) |
 | `/notifications` | 04-mobile-employee/13-notifications (bell on Home with the unread count) | everyone |
 | `/onboarding` | 04-mobile-employee/06-onboarding: upload documents, first-week steps | new hires (card on Home while tasks are open) |

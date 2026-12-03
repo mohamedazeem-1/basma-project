@@ -58,6 +58,9 @@ function Navigator() {
           <Stack.Screen name="notifications" options={{ headerShown: true, title: t('الإشعارات', 'Notifications'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="onboarding" options={{ headerShown: true, title: t('أول أسبوع', 'Your first week'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="documents" options={{ headerShown: true, title: t('مستنداتي', 'My documents'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="team" options={{ headerShown: true, title: t('حضور الفريق', 'Team attendance'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="team-leaves" options={{ headerShown: true, title: t('إجازات الفريق', 'Team leave'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="leave-request/[id]" options={{ headerShown: true, title: t('تفاصيل الطلب', 'Request details'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="resign" options={{ headerShown: true, title: t('تقديم استقالة', 'Resignation'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen
             name="language"

@@ -50,6 +50,10 @@ export class AttendanceQuery {
   @IsOptional() @IsUUID() employeeId?: string;
 }
 
+export class TeamQuery {
+  @IsOptional() @IsISO8601({ strict: true }) date?: string;
+}
+
 export class ManualAttendanceDto {
   @IsUUID() employeeId: string;
   @IsIn(['in', 'out']) kind: 'in' | 'out';

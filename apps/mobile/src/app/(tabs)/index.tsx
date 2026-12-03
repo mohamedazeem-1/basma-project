@@ -213,16 +213,21 @@ export default function Home() {
       {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
 
       {data?.team ? (
-        <Card>
-          <Text v="label" color="muted">
-            {t('فريقك النهارده', 'Your team today')}
-          </Text>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Stat label={t('حاضر', 'Present')} value={`${data.team.present}/${data.team.total}`} />
-            <Stat label={t('متأخر', 'Late')} value={String(data.team.late)} />
-            <Stat label={t('إجازة', 'On leave')} value={String(data.team.onLeave)} />
-          </Row>
-        </Card>
+        <PressScale onPress={() => router.push('/team')} accessibilityRole="button" accessibilityLabel={t('حضور الفريق', 'Team attendance')}>
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text v="label" color="muted">
+                {t('فريقك النهارده', 'Your team today')}
+              </Text>
+              <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} color={c.muted} />
+            </Row>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Stat label={t('حاضر', 'Present')} value={`${data.team.present}/${data.team.total}`} />
+              <Stat label={t('متأخر', 'Late')} value={String(data.team.late)} />
+              <Stat label={t('إجازة', 'On leave')} value={String(data.team.onLeave)} />
+            </Row>
+          </Card>
+        </PressScale>
       ) : null}
 
       {isEmployee ? (

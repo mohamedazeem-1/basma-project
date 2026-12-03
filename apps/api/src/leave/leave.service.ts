@@ -125,6 +125,8 @@ export class LeaveService {
       const where: string[] = [];
       if (q.status) where.push(`l.status = $${params.push(q.status)}`);
       if (q.employeeId) where.push(`l.employee_id = $${params.push(q.employeeId)}`);
+      if (q.from) where.push(`l.end_date >= $${params.push(q.from)}`);
+      if (q.to) where.push(`l.start_date <= $${params.push(q.to)}`);
       if (user.role === 'manager') where.push(`(e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`);
       else if (!isHr(user) && user.role !== 'accountant') where.push(`e.id = $${params.push(user.employeeId)}`);
       const r = await tx.query(
@@ -133,6 +135,52 @@ export class LeaveService {
         params,
       );
       return r.rows.map(toLeave);
+    });
+  }
+
+  /**
+   * One request with what the approver needs (screen 05-mobile-manager/02-request-detail):
+   * the balance left if it is approved, and teammates off in the same days.
+   */
+  detail(user: AuthUser, id: string) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const r = await tx.query(
+        `select l.*, e.full_name as employee_name from leave_requests l join employees e on e.id = l.employee_id where l.id = $1`,
+        [id],
+      );
+      const req = r.rows[0];
+      if (!req) throw new NotFoundException('Leave request not found.');
+      const emp = await this.employees.findRow(tx, req.employee_id);
+      if (!this.employees.canSee(user, emp)) throw new NotFoundException('Leave request not found.');
+      const dept = emp.department_id ? (await tx.query('select name from departments where id = $1', [emp.department_id])).rows[0]?.name ?? null : null;
+
+      let balanceAfter: number | null = null;
+      if (BALANCE_TYPES.includes(req.type)) {
+        const bal = await this.computeBalance(tx, emp, Number(req.start_date.slice(0, 4)), await this.rules.pack(tx), await this.companies.settings(tx), req.id);
+        balanceAfter = bal.available - req.days;
+      }
+      // Teammates: people with the same manager (and the manager's other reports when the
+      // employee has none), off in any of the same days.
+      const overlaps = await tx.query(
+        `select l.id, l.employee_id, e.full_name, l.start_date, l.end_date, l.status from leave_requests l join employees e on e.id = l.employee_id
+         where l.id <> $1 and l.employee_id <> $2 and l.status in ('approved', 'pending')
+           and l.start_date <= $4 and l.end_date >= $3
+           and e.status = 'active' and e.manager_id is not distinct from $5
+         order by l.start_date`,
+        [req.id, emp.id, req.start_date, req.end_date, emp.manager_id],
+      );
+      const teamSize = (await tx.query(`select count(*)::int as n from employees where status = 'active' and manager_id is not distinct from $1`, [emp.manager_id])).rows[0].n as number;
+      return {
+        request: toLeave(req),
+        employee: { id: emp.id, fullName: emp.full_name, jobTitle: emp.job_title, departmentName: dept },
+        balanceAfter,
+        teamSize,
+        overlaps: overlaps.rows.map((o) => ({ id: o.id, employeeId: o.employee_id, employeeName: o.full_name, startDate: o.start_date, endDate: o.end_date, status: o.status })),
+        canDecide:
+          req.status === 'pending' &&
+          (isHr(user) || (user.role === 'manager' && emp.manager_id === user.employeeId)) &&
+          (emp.id !== user.employeeId || user.role === 'owner'),
+      };
     });
   }
 

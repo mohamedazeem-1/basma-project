@@ -20,6 +20,9 @@ export class DecideLeaveDto {
 export class LeaveQuery {
   @IsOptional() @IsIn(['pending', 'approved', 'rejected', 'cancelled']) status?: string;
   @IsOptional() @IsUUID() employeeId?: string;
+  /** Requests that overlap this range (YYYY-MM-DD). */
+  @IsOptional() @IsISO8601({ strict: true }) from?: string;
+  @IsOptional() @IsISO8601({ strict: true }) to?: string;
 }
 
 export class BalanceQuery {

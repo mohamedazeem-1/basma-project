@@ -1,17 +1,20 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Icon } from '@/components/icon';
 import { Badge, Button, Card, Empty, Loading, Notice, Row, Screen, Text, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/errors';
 import { LEAVE_TYPE, useI18n } from '@/lib/i18n';
 import type { LeaveRequest } from '@/lib/models';
 import { useSession } from '@/lib/session';
-import { space } from '@/lib/theme';
+import { space, useColors } from '@/lib/theme';
 
 /** Screen 05-mobile-manager/01-approvals (leave requests; other request types come later). */
 export default function Approvals() {
   const { user } = useSession();
-  const { t, date } = useI18n();
+  const { t, date, rtl } = useI18n();
+  const c = useColors();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { data, loading, reload } = useLoad(async () => {
@@ -39,6 +42,20 @@ export default function Approvals() {
         <Text v="h2">{t('الموافقات', 'Approvals')}</Text>
         {rows.length ? <Badge tone="warning" label={t(`${rows.length} مستني`, `${rows.length} waiting`)} /> : null}
       </Row>
+      <Row>
+        <Pressable style={{ flex: 1 }} accessibilityRole="button" onPress={() => router.push('/team')}>
+          <Card style={{ alignItems: 'center', gap: 4 }}>
+            <Icon name="clock" color={c.accent} />
+            <Text v="label" center>{t('حضور الفريق', 'Team attendance')}</Text>
+          </Card>
+        </Pressable>
+        <Pressable style={{ flex: 1 }} accessibilityRole="button" onPress={() => router.push('/team-leaves')}>
+          <Card style={{ alignItems: 'center', gap: 4 }}>
+            <Icon name="calendar" color={c.accent} />
+            <Text v="label" center>{t('إجازات الفريق', 'Team leave')}</Text>
+          </Card>
+        </Pressable>
+      </Row>
       {error ? <Notice tone="danger" text={error} /> : null}
       {loading ? <Loading /> : null}
       {data && !rows.length ? <Empty text={t('مفيش حاجة مستنياك. كله تمام.', 'Nothing waiting for you.')} /> : null}
@@ -47,6 +64,7 @@ export default function Approvals() {
         const old = Date.now() - Date.parse(r.createdAt) > 2 * 86_400_000;
         return (
           <Card key={r.id}>
+            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/leave-request/[id]', params: { id: r.id } })}>
             <Row style={{ justifyContent: 'space-between' }}>
               <View style={{ flex: 1 }}>
                 <Text v="strong">{r.employeeName}</Text>
@@ -55,7 +73,9 @@ export default function Approvals() {
                 </Text>
               </View>
               {old ? <Badge tone="danger" label={t('من أكتر من يومين', 'Over 2 days')} /> : null}
+              <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} color={c.muted} />
             </Row>
+            </Pressable>
             {r.reason ? <Text v="caption">{r.reason}</Text> : null}
             <Row style={{ marginTop: space[1] }}>
               <View style={{ flex: 1 }}>

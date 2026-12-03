@@ -3,7 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { UploadedFile as File } from '../documents/documents.service.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 import { AttendanceService, SELFIE_MAX_BYTES } from './attendance.service.js';
-import { AttendanceQuery, ConsentDto, ManualAttendanceDto, PunchDto, SelfieDto, SyncDto } from './attendance.dto.js';
+import { AttendanceQuery, ConsentDto, TeamQuery, ManualAttendanceDto, PunchDto, SelfieDto, SyncDto } from './attendance.dto.js';
 
 @Controller('attendance')
 export class AttendanceController {
@@ -41,6 +41,12 @@ export class AttendanceController {
     const f = await this.attendance.selfie(user, id);
     res.set({ 'Content-Type': f.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
     res.send(f.content);
+  }
+
+  @Roles('owner', 'hr', 'manager')
+  @Get('team')
+  team(@CurrentUser() user: AuthUser, @Query() q: TeamQuery) {
+    return this.attendance.team(user, q.date);
   }
 
   /** The rotating code shown on the office screen. */

@@ -43,7 +43,7 @@ export interface TestApi {
 }
 
 export async function startApi(): Promise<TestApi> {
-  const app = await createApp({ logger: false });
+  const app = await createApp(process.env.TEST_LOGS ? {} : { logger: false });
   await app.listen(0);
   const { port } = app.getHttpServer().address() as AddressInfo;
   const url = `http://127.0.0.1:${port}`;

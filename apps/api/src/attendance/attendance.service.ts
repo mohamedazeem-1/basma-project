@@ -6,7 +6,7 @@ import { CompaniesService } from '../companies/companies.service.js';
 import { EmployeesService } from '../employees/employees.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { config } from '../config.js';
-import { addDays, cairoParts, hhmmToMinutes, todayInCairo } from '../common/dates.js';
+import { addDays, cairoParts, hhmmToMinutes, todayInCairo, weekday } from '../common/dates.js';
 import type { CompanySettings } from '../companies/company-settings.js';
 import { distanceMeters } from './geo.js';
 import { issueQrToken, verifyQrToken } from './qr.js';
@@ -229,6 +229,60 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
         params,
       );
       return r.rows.map(toRecord);
+    });
+  }
+
+  /**
+   * Everyone the user leads (a manager's direct reports; HR and owners: all active staff)
+   * with their day: screen 05-mobile-manager/06-team-attendance.
+   */
+  team(user: AuthUser, date = todayInCairo()) {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const params: unknown[] = [date];
+      let scope = '';
+      if (!isHr(user)) {
+        if (user.role !== 'manager' || !user.employeeId) throw new ForbiddenException();
+        scope = `and e.manager_id = $${params.push(user.employeeId)}`;
+      }
+      const settings = await this.companies.settings(tx);
+      const restDay = settings.weekendDays.includes(weekday(date));
+      const r = await tx.query(
+        `select e.id, e.full_name, e.job_title, e.phone, a.check_in, a.check_out, a.check_in_method, a.within_geofence, a.late_minutes, sf.id as selfie_id,
+                exists (select 1 from leave_requests l where l.employee_id = e.id and l.status = 'approved' and $1 between l.start_date and l.end_date) as on_leave
+         from employees e
+         left join attendance_records a on a.employee_id = e.id and a.work_date = $1
+         left join lateral (
+           select s.id from attendance_events ev join attendance_selfies s on s.event_id = ev.id
+           where ev.employee_id = e.id and ev.kind = 'in' and ev.at = a.check_in limit 1
+         ) sf on true
+         where e.status = 'active' and e.hire_date <= $1 ${scope}
+         order by e.full_name`,
+        params,
+      );
+      const members = r.rows.map((x) => ({
+        employeeId: x.id as string,
+        fullName: x.full_name as string,
+        jobTitle: x.job_title as string | null,
+        phone: x.phone as string | null,
+        checkIn: x.check_in?.toISOString() ?? null,
+        checkOut: x.check_out?.toISOString() ?? null,
+        method: x.check_in_method as string | null,
+        withinGeofence: x.within_geofence as boolean | null,
+        lateMinutes: (x.late_minutes as number | null) ?? 0,
+        selfieId: x.selfie_id as string | null,
+        status: (x.check_in ? (x.late_minutes > 0 ? 'late' : 'onTime') : x.on_leave ? 'leave' : restDay ? 'off' : 'absent') as 'onTime' | 'late' | 'leave' | 'absent' | 'off',
+      }));
+      const count = (s: string) => members.filter((m) => m.status === s).length;
+      return {
+        date,
+        restDay,
+        present: count('onTime') + count('late'),
+        late: count('late'),
+        onLeave: count('leave'),
+        absent: count('absent'),
+        total: members.length,
+        members,
+      };
     });
   }
 
