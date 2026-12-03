@@ -15,6 +15,9 @@ import { PayrollModule } from './payroll/payroll.module.js';
 import { OnboardingModule } from './onboarding/onboarding.module.js';
 import { RecruitingModule } from './recruiting/recruiting.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
+import { ResignationsModule } from './resignations/resignations.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -27,6 +30,7 @@ import { HealthController } from './health.controller.js';
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: Number(process.env.RATE_LIMIT_PER_MINUTE ?? 300) }]),
     DbModule,
+    NotificationsModule,
     RulesModule,
     CompaniesModule,
     EmployeesModule,
@@ -37,6 +41,8 @@ import { HealthController } from './health.controller.js';
     OnboardingModule,
     RecruitingModule,
     AdminModule,
+    DocumentsModule,
+    ResignationsModule,
   ],
   controllers: [HealthController],
   providers: [

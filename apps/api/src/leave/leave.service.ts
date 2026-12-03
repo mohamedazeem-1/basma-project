@@ -4,6 +4,7 @@ import { DbService, type Tx } from '../db/db.service.js';
 import { CompaniesService } from '../companies/companies.service.js';
 import { EmployeesService } from '../employees/employees.service.js';
 import { RulesService } from '../rules/rules.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { completedYears, maxDate, minDate, todayInCairo, workingDays } from '../common/dates.js';
 import type { CompanySettings } from '../companies/company-settings.js';
@@ -50,6 +51,7 @@ export class LeaveService {
     private readonly companies: CompaniesService,
     private readonly employees: EmployeesService,
     private readonly rules: RulesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   balance(user: AuthUser, employeeId: string, year?: number): Promise<LeaveBalance> {
@@ -163,6 +165,16 @@ export class LeaveService {
          values ($1, $2, $3, $4, $5, $6, $7) returning *`,
         [user.companyId, employeeId, dto.type, dto.startDate, dto.endDate, days, dto.reason ?? null],
       );
+      // The direct manager decides; without one, HR does.
+      const approver = await this.notifications.managerOf(tx, employeeId);
+      await this.notifications.notify(tx, user.companyId, approver ? [approver] : await this.notifications.hrUsers(tx), {
+        category: 'requests',
+        titleAr: `طلب إجازة من ${emp.full_name}`,
+        titleEn: `Leave request from ${emp.full_name}`,
+        bodyAr: `${dto.startDate} → ${dto.endDate} · ${days} يوم`,
+        bodyEn: `${dto.startDate} → ${dto.endDate} · ${days} days`,
+        link: 'approvals',
+      }, user.userId);
       return toLeave({ ...r.rows[0], employee_name: emp.full_name });
     });
   }
@@ -184,6 +196,15 @@ export class LeaveService {
         `update leave_requests set status = $2, decided_by = $3, decided_at = now(), decision_note = $4 where id = $1 returning *`,
         [id, decision, user.userId, dto.note ?? null],
       );
+      const ok = decision === 'approved';
+      await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, emp.id)], {
+        category: 'requests',
+        titleAr: ok ? 'إجازتك اتوافق عليها' : 'طلب إجازتك اترفض',
+        titleEn: ok ? 'Your leave was approved' : 'Your leave request was declined',
+        bodyAr: `${req.start_date} → ${req.end_date}${dto.note ? ` · ${dto.note}` : ''}`,
+        bodyEn: `${req.start_date} → ${req.end_date}${dto.note ? ` · ${dto.note}` : ''}`,
+        link: 'requests',
+      }, user.userId);
       return toLeave({ ...r.rows[0], employee_name: emp.full_name });
     });
   }

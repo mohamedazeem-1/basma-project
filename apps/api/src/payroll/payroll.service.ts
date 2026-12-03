@@ -14,6 +14,7 @@ import { CompaniesService } from '../companies/companies.service.js';
 import { EmployeesService } from '../employees/employees.service.js';
 import { RulesService } from '../rules/rules.service.js';
 import { LeaveService } from '../leave/leave.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type { AuthUser } from '../common/auth-user.js';
 import { eachDay, maxDate, minDate, periodBounds } from '../common/dates.js';
 import type { CompanySettings } from '../companies/company-settings.js';
@@ -101,6 +102,7 @@ export class PayrollService {
     private readonly employees: EmployeesService,
     private readonly rules: RulesService,
     private readonly leave: LeaveService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Calculates (or recalculates) the draft run for a month. Approved runs are locked. */
@@ -169,6 +171,22 @@ export class PayrollService {
       if (!run) throw new NotFoundException('Payroll run not found.');
       if (run.status === 'approved') throw new ConflictException('Already approved.');
       await tx.query(`update payroll_runs set status = 'approved', approved_by = $2, approved_at = now(), updated_at = now() where id = $1`, [id, user.userId]);
+      // Each employee with the app hears that their payslip is out, with their own net pay.
+      const lines = await tx.query(
+        `select e.user_id, l.net from payroll_lines l join employees e on e.id = l.employee_id join users u on u.id = e.user_id where l.run_id = $1 and u.is_active`,
+        [id],
+      );
+      for (const l of lines.rows) {
+        const net = Number(l.net).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        await this.notifications.notify(tx, user.companyId, [l.user_id], {
+          category: 'pay',
+          titleAr: `كشف راتب ${run.period} نزل`,
+          titleEn: `Your ${run.period} payslip is ready`,
+          bodyAr: `الصافي ${net} ج.م`,
+          bodyEn: `Net pay EGP ${net}`,
+          link: `payslip:${run.period}`,
+        }, user.userId);
+      }
       return this.loadRun(tx, id);
     });
   }

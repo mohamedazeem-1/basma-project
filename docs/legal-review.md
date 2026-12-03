@@ -23,3 +23,5 @@ accountant must confirm each one. Entries marked `needsReview: true` in the code
 | Probation period | Offer form allows 0–6 months, suggests 3 | Recruiting offer (`recruiting.dto.ts`) | Legal maximum under Law 14/2025; can it be repeated with the same employer? |
 | New-hire documents | ID, education, criminal record, military certificate (men), birth certificate, photos | Onboarding checklist (`onboarding-template.ts`) | Which are legally required vs. customary; deadline for Form 1 insurance registration |
 | Applicant data | Kept with consent; HR can erase on request | Recruiting (`003_recruiting.sql`) | Retention period for rejected applicants under Law 151/2020 |
+| Resignation notice | The employee picks a last day (not in the past); HR confirms it. No minimum notice is enforced | Resignations (`resignations.module.ts`) | Notice period under Law 14/2025 and what happens if it is not served |
+| Employee documents | ID copies and certificates are stored in the database; HR and the employee see them, managers do not | Documents (`005_self_service.sql`) | Retention after the employee leaves; whether ID copies count as sensitive data under Law 151/2020 |

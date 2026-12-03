@@ -66,6 +66,9 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | recruiting | `GET·POST recruiting/jobs`, `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
 | careers | `GET careers/:slug`, `POST careers/:slug/jobs/:jobId/apply` (PDF CV, consent) | public, rate limited |
 | onboarding | `GET onboarding`, `GET onboarding/me`, `GET onboarding/:employeeId`, `POST onboarding/:employeeId/start`, `PATCH onboarding/tasks/:id` | hr; managers and employees tick their own tasks |
+| notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all` | the signed-in user's own |
+| documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
+| resignations | `GET resignations/me`, `POST resignations`, `POST resignations/:id/withdraw`, `GET resignations`, `GET resignations/employee/:id`, `POST resignations/:id/accept` | employee submits; manager and HR see; HR accepts |
 | admin | `POST admin/auth/login`, `GET admin/companies`, `GET admin/rules/:country`, `POST admin/rules/:country/preview`, `POST admin/rules/:country`, `POST admin/rules/:country/:kind/:from/review`, `DELETE admin/rules/:country/:kind/:from` | Basma staff only |
 | health | `GET /health` | public |
 
@@ -82,7 +85,7 @@ Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
 
 ## Not built yet
 
-From the original plan: documents and assets,
+Notifications are in the app only (no push yet). From the original plan: assets,
 BullMQ background payroll and the insurance / tax export files, performance and training,
 billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel, public holidays,
 token revocation (a deactivated user's token stays valid until it expires).
