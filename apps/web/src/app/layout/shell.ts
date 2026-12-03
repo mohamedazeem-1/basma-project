@@ -6,6 +6,7 @@ import { Auth } from '../core/auth';
 import { I18n, InitialsPipe, TPipe, type Lang } from '../core/i18n';
 import type { Role } from '../core/models';
 import { Icon, Logo, type IconName } from '../shared/icon';
+import { NotificationBell } from './notification-bell';
 
 interface NavItem {
   path: string;
@@ -29,7 +30,7 @@ const NAV: NavItem[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, TPipe, InitialsPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, TPipe, InitialsPipe, NotificationBell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="layout" [class.nav-open]="navOpen()">
@@ -52,6 +53,7 @@ const NAV: NavItem[] = [
           </a>
         }
         <div class="grow"></div>
+        <app-notification-bell />
         <div class="lang">
           <label>
             <app-icon name="globe" [size]="18" />

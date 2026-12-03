@@ -1,17 +1,34 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../core/api';
+import { Api, errorMessage } from '../core/api';
+import { EmployeeDocuments } from './employee-documents';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, MoneyPipe, TPipe } from '../core/i18n';
 import { LEAVE_STATUS, LEAVE_TYPE, TERMINATION } from '../core/labels';
 import type { AttendanceRecord, Employee, LeaveBalance, LeaveRequest, TerminationType } from '../core/models';
 
-type Tab = 'overview' | 'attendance' | 'leave';
+type Tab = 'overview' | 'attendance' | 'leave' | 'documents';
+
+interface Resignation {
+  id: string;
+  lastDay: string;
+  reason: string | null;
+  note: string | null;
+  status: 'pending' | 'accepted' | 'withdrawn';
+  createdAt: string;
+}
+
+const REASON: Record<string, [string, string]> = {
+  better_offer: ['فرصة أفضل', 'Better offer'],
+  personal: ['ظروف شخصية', 'Personal'],
+  travel_study: ['سفر أو دراسة', 'Travel or study'],
+  other: ['سبب تاني', 'Other'],
+};
 
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -49,10 +66,37 @@ type Tab = 'overview' | 'attendance' | 'leave';
           }
         </section>
 
+        @if (resignation.value()?.resignation; as r) {
+          <div class="alert" [class.warning]="r.status === 'pending'" [class.info]="r.status === 'accepted'" role="status">
+            <strong>
+              @if (r.status === 'pending') {
+                {{ 'قدّم استقالة' | t: 'Handed in a resignation' }}
+              } @else {
+                {{ 'الاستقالة اتقبلت' | t: 'Resignation accepted' }}
+              }
+              · {{ 'آخر يوم' | t: 'last day' }} {{ r.lastDay | d: 'long' }}
+            </strong>
+            <span>
+              {{ r.createdAt | d }}@if (r.reason) { · {{ reason(r.reason) }} }@if (r.note) { · “{{ r.note }}” }
+            </span>
+            @if (resignError()) { <span>{{ resignError() }}</span> }
+            <div class="alert-actions">
+              @if (r.status === 'pending') {
+                <button class="btn sm primary" type="button" (click)="acceptResignation(r.id)">{{ 'اقبل الاستقالة' | t: 'Accept' }}</button>
+              } @else if (e.status === 'active') {
+                <a class="btn sm" [routerLink]="['/app/employees', e.id, 'offboarding']">{{ 'ابدأ إنهاء الخدمة' | t: 'Start offboarding' }}</a>
+              }
+            </div>
+          </div>
+        }
+
         <nav class="tabs" role="tablist">
           <button role="tab" [attr.aria-selected]="tab() === 'overview'" (click)="tab.set('overview')">{{ 'نظرة عامة' | t: 'Overview' }}</button>
           <button role="tab" [attr.aria-selected]="tab() === 'attendance'" (click)="tab.set('attendance')">{{ 'الحضور' | t: 'Attendance' }}</button>
           <button role="tab" [attr.aria-selected]="tab() === 'leave'" (click)="tab.set('leave')">{{ 'الإجازات' | t: 'Leave' }}</button>
+          @if (isHr()) {
+            <button role="tab" [attr.aria-selected]="tab() === 'documents'" (click)="tab.set('documents')">{{ 'المستندات' | t: 'Documents' }}</button>
+          }
         </nav>
 
         @switch (tab()) {
@@ -135,6 +179,9 @@ type Tab = 'overview' | 'attendance' | 'leave';
               </div>
             </section>
           }
+          @case ('documents') {
+            <app-employee-documents [employeeId]="e.id" />
+          }
           @case ('leave') {
             <section class="card">
               <div class="table-wrap">
@@ -168,6 +215,7 @@ type Tab = 'overview' | 'attendance' | 'leave';
     .hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 16px; }
     .who { display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0; }
     .actions { display: flex; gap: 12px; }
+    .alert-actions { display: flex; gap: 8px; margin-top: 6px; }
   `,
 })
 export class EmployeeProfile {
@@ -190,6 +238,11 @@ export class EmployeeProfile {
     loader: ({ params }) => this.api.get<LeaveRequest[]>('/leave/requests', { employeeId: params }),
   });
 
+  protected readonly resignation = resource({
+    params: () => (this.isHr() ? this.id() : undefined),
+    loader: ({ params }) => this.api.get<{ resignation: Resignation | null }>(`/resignations/employee/${params}`),
+  });
+  protected readonly resignError = signal<string | null>(null);
   protected readonly e = computed(() => this.employee.value());
   protected readonly lastLeave = computed(() => (this.leaves.value() ?? []).find((r) => r.status === 'approved'));
   protected readonly bank = computed(() => {
@@ -208,6 +261,21 @@ export class EmployeeProfile {
       ? `${y ? `${y} سنة ` : ''}${m ? `${y ? 'و' : ''}${m} شهر ` : ''}في الشركة`.trim()
       : `${y ? `${y}y ` : ''}${m}m at the company`;
   });
+
+  protected reason(r: string): string {
+    const l = REASON[r];
+    return l ? this.i18n.t(...l) : r;
+  }
+
+  protected async acceptResignation(id: string): Promise<void> {
+    this.resignError.set(null);
+    try {
+      await this.api.post(`/resignations/${id}/accept`);
+      this.resignation.reload();
+    } catch (err) {
+      this.resignError.set(errorMessage(err));
+    }
+  }
 
   protected hours(minutes: number): string {
     return minutes ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}` : '—';
