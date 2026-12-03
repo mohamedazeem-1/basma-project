@@ -28,7 +28,9 @@ export function payslipHtml(s: Payslip, l: Labels): string {
     row(t('التأمينات الاجتماعية (حصة الموظف)', 'Social insurance (employee share)'), s.employeeInsurance),
     row(t('ضريبة كسب العمل', 'Salary tax'), s.incomeTax),
     row(t('صندوق الشهداء', 'Martyrs Fund'), s.martyrsFund),
-    s.otherDeductions ? row(t('سلف وجزاءات', 'Advances and penalties'), s.otherDeductions) : '',
+    s.loanDeduction ? row(t('قسط سلفة', 'Loan instalment'), s.loanDeduction) : '',
+    s.penaltyDeduction ? row(t('جزاءات', 'Penalties'), s.penaltyDeduction) : '',
+    s.otherDeductions ? row(t('خصومات أخرى', 'Other deductions'), s.otherDeductions) : '',
   ].join('');
   const dir = l.lang === 'ar' ? 'rtl' : 'ltr';
   return `<!doctype html>

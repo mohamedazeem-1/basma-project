@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { EmployeeDocuments } from './employee-documents';
 import { AuditTrail } from '../settings/audit-trail';
+import { EmployeePay } from './employee-pay';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, MoneyPipe, TPipe } from '../core/i18n';
 import { LEAVE_STATUS, LEAVE_TYPE, TERMINATION } from '../core/labels';
 import type { AttendanceRecord, Employee, LeaveBalance, LeaveRequest, TerminationType } from '../core/models';
 
-type Tab = 'overview' | 'attendance' | 'leave' | 'documents' | 'history';
+type Tab = 'overview' | 'attendance' | 'leave' | 'pay' | 'documents' | 'history';
 
 interface Resignation {
   id: string;
@@ -29,7 +30,7 @@ const REASON: Record<string, [string, string]> = {
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -101,6 +102,9 @@ const REASON: Record<string, [string, string]> = {
           <button role="tab" [attr.aria-selected]="tab() === 'overview'" (click)="tab.set('overview')">{{ 'نظرة عامة' | t: 'Overview' }}</button>
           <button role="tab" [attr.aria-selected]="tab() === 'attendance'" (click)="tab.set('attendance')">{{ 'الحضور' | t: 'Attendance' }}</button>
           <button role="tab" [attr.aria-selected]="tab() === 'leave'" (click)="tab.set('leave')">{{ 'الإجازات' | t: 'Leave' }}</button>
+          @if (seesPay()) {
+            <button role="tab" [attr.aria-selected]="tab() === 'pay'" (click)="tab.set('pay')">{{ 'المرتب والسلف' | t: 'Pay and loans' }}</button>
+          }
           @if (isHr()) {
             <button role="tab" [attr.aria-selected]="tab() === 'documents'" (click)="tab.set('documents')">{{ 'المستندات' | t: 'Documents' }}</button>
             <button role="tab" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">{{ 'سجل التغييرات' | t: 'Change history' }}</button>
@@ -111,6 +115,9 @@ const REASON: Record<string, [string, string]> = {
           <div class="alert danger" role="alert">{{ exportError() }}</div>
         }
         @switch (tab()) {
+          @case ('pay') {
+            <app-employee-pay [employeeId]="e.id" />
+          }
           @case ('history') {
             <section class="card">
               <app-audit-trail [filter]="{ entity: 'employee', entityId: e.id }" [showRecord]="false" />
@@ -244,6 +251,7 @@ export class EmployeeProfile {
   protected readonly exporting = signal(false);
   protected readonly exportError = signal<string | null>(null);
   protected readonly isHr = computed(() => this.auth.hasRole('owner', 'hr'));
+  protected readonly seesPay = computed(() => this.auth.hasRole('owner', 'hr', 'accountant'));
 
   protected readonly employee = resource({ params: () => this.id(), loader: ({ params }) => this.api.get<Employee>(`/employees/${params}`) });
   protected readonly balance = resource({ params: () => this.id(), loader: ({ params }) => this.api.get<LeaveBalance>(`/leave/balance/${params}`) });

@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { recordSalaryChange } from '../salaries/salaries.module.js';
 import { DbService, type Tx } from '../db/db.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { hashPassword } from '../auth/password.js';
@@ -35,6 +36,7 @@ export interface Employee {
   basicSalary?: number;
   allowances?: number;
   insurableWage?: number | null;
+  insuranceNumber?: string | null;
   bankName?: string | null;
   bankAccount?: string | null;
   status: 'active' | 'terminated';
@@ -60,6 +62,7 @@ const COLUMNS: Record<string, string> = {
   basicSalary: 'basic_salary',
   allowances: 'allowances',
   insurableWage: 'insurable_wage',
+  insuranceNumber: 'insurance_number',
   bankName: 'bank_name',
 };
 
@@ -109,6 +112,7 @@ function toEmployee(r: Record<string, any>, withPay: boolean): Employee {
     e.basicSalary = r.basic_salary;
     e.allowances = r.allowances;
     e.insurableWage = r.insurable_wage;
+    e.insuranceNumber = r.insurance_number;
     e.bankName = r.bank_name;
     e.bankAccount = openText(r.bank_account_enc);
   }
@@ -208,6 +212,18 @@ export class EmployeesService {
       const after = toEmployee(await this.findRow(tx, id), true);
       // A new shift changes how this month's (and last month's) days are measured.
       if (before.shiftId !== after.shiftId) await this.schedule.recompute(tx, addDays(`${todayInCairo().slice(0, 7)}-01`, -31), todayInCairo(), [id]);
+      // Pay edits go to the salary history too.
+      if (before.basicSalary !== after.basicSalary || before.allowances !== after.allowances || before.insurableWage !== after.insurableWage) {
+        await recordSalaryChange(
+          tx,
+          user,
+          id,
+          'adjustment',
+          todayInCairo(),
+          { basic: before.basicSalary!, allowances: before.allowances!, insurable: before.insurableWage ?? null },
+          { basic: after.basicSalary!, allowances: after.allowances!, insurable: after.insurableWage ?? null },
+        );
+      }
       const changes = diff(before as unknown as Record<string, unknown>, after as unknown as Record<string, unknown>, AUDITED, HIDDEN_IN_LOG);
       if (Object.keys(changes).length) {
         await this.audit.record(tx, user, { action: 'employee.update', entity: 'employee', entityId: id, entityLabel: `${after.code} · ${after.fullName}`, changes });
@@ -258,6 +274,9 @@ export class EmployeesService {
         attendanceDays: await list('select * from attendance_records where employee_id = $1 order by work_date'),
         selfies: await list('select id, event_id, mime, size_bytes, created_at from attendance_selfies where employee_id = $1 order by created_at'),
         leaveRequests: await list('select * from leave_requests where employee_id = $1 order by start_date'),
+        salaryChanges: await list('select * from salary_changes where employee_id = $1 order by effective_date'),
+        loans: await list('select * from employee_loans where employee_id = $1 order by created_at'),
+        penalties: await list('select * from penalties where employee_id = $1 order by incident_date'),
         payslips: await list(
           `select r.period, l.* from payroll_lines l join payroll_runs r on r.id = l.run_id where l.employee_id = $1 and r.status = 'approved' order by r.period`,
         ),

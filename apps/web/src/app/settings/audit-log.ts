@@ -11,6 +11,8 @@ const ENTITIES: Array<{ value: string; ar: string; en: string }> = [
   { value: 'company', ar: 'الإعدادات', en: 'Settings' },
   { value: 'shift', ar: 'الورديات', en: 'Shifts' },
   { value: 'holiday', ar: 'العطلات', en: 'Holidays' },
+  { value: 'loan', ar: 'السلف', en: 'Loans' },
+  { value: 'penalty', ar: 'الجزاءات', en: 'Penalties' },
 ];
 
 /**

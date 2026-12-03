@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { IsInt } from 'class-validator';
 import {
   ArrayMaxSize,
   IsArray,
@@ -31,6 +32,11 @@ export class PayrollAdjustmentDto {
 export class CreatePayrollRunDto {
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'period must be YYYY-MM' }) period: string;
   @IsOptional() @IsArray() @ArrayMaxSize(5000) @ValidateNested({ each: true }) @Type(() => PayrollAdjustmentDto) adjustments?: PayrollAdjustmentDto[];
+}
+
+export class TaxFileQuery {
+  @Type(() => Number) @IsInt() @Min(2024) @Max(2100) year: number;
+  @Type(() => Number) @IsInt() @Min(1) @Max(4) quarter: number;
 }
 
 export class SettlementDto {

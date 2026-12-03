@@ -99,6 +99,9 @@ export interface Payslip {
   incomeTax: number;
   martyrsFund: number;
   otherDeductions: number;
+  loanDeduction?: number;
+  penaltyDays?: number;
+  penaltyDeduction?: number;
   totalDeductions: number;
   net: number;
 }

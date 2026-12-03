@@ -36,6 +36,9 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
             } @else if (canApprove()) {
               <button class="btn primary" (click)="bankFile(r)">{{ 'ملف التحويل البنكي' | t: 'Bank transfer file' }}</button>
             }
+            @if (r.status === 'approved') {
+              <button class="btn" (click)="insuranceFile(r)" [disabled]="busy()">{{ 'ملف التأمينات' | t: 'Insurance file' }}</button>
+            }
           </div>
         </header>
 
@@ -76,7 +79,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
                 <th class="end">{{ 'تأمينات' | t: 'Insurance' }} {{ pct(employeeRate()) }}</th>
                 <th class="end">{{ 'ضريبة كسب العمل' | t: 'Salary tax' }}</th>
                 <th class="end">{{ 'الشهداء' | t: 'Martyrs Fund' }}</th>
-                <th class="end">{{ 'خصومات أخرى' | t: 'Other deductions' }}</th>
+                <th class="end">{{ 'سلف وجزاءات وخصومات' | t: 'Loans, penalties, other' }}</th>
                 <th class="end">{{ 'الصافي' | t: 'Net' }}</th>
                 <th class="end">{{ 'حصة الشركة' | t: 'Employer' }} {{ pct(employerRate()) }}</th>
               </tr></thead>
@@ -96,7 +99,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
                     <td class="end">{{ l.employeeInsurance | money }}</td>
                     <td class="end">{{ l.incomeTax | money }}</td>
                     <td class="end">{{ l.martyrsFund | money }}</td>
-                    <td class="end">{{ l.otherDeductions | money }}</td>
+                    <td class="end">{{ l.otherDeductions + l.loanDeduction + l.penaltyDeduction | money }}</td>
                     <td class="end strong">{{ l.net | money }}</td>
                     <td class="end muted">{{ l.employerInsurance | money }}</td>
                   </tr>
@@ -108,7 +111,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
                   <td class="end">{{ r.totals.employeeInsurance | money }}</td>
                   <td class="end">{{ r.totals.incomeTax | money }}</td>
                   <td class="end">{{ r.totals.martyrsFund | money }}</td>
-                  <td class="end">{{ r.totals.otherDeductions | money }}</td>
+                  <td class="end">{{ otherTotal(r) | money }}</td>
                   <td class="end">{{ r.totals.net | money }}</td>
                   <td class="end">{{ r.totals.employerInsurance | money }}</td>
                 </tr>
@@ -209,6 +212,14 @@ export class PayrollRunPage {
     const msg = this.i18n.t(`اعتماد مسير ${r.period}؟ بعد الاعتماد مش هينفع يتعدّل.`, `Approve payroll ${r.period}? It cannot be changed afterwards.`);
     if (!confirm(msg)) return;
     await this.act(() => this.api.post(`/payroll/runs/${r.id}/approve`));
+  }
+
+  protected otherTotal(r: PayrollRun): number {
+    return Math.round((r.lines ?? []).reduce((s, l) => s + l.otherDeductions + l.loanDeduction + l.penaltyDeduction, 0) * 100) / 100;
+  }
+
+  protected async insuranceFile(r: PayrollRun): Promise<void> {
+    await this.act(() => this.api.download(`/payroll/runs/${r.id}/insurance-file`, `basma-insurance-${r.period}.csv`), false);
   }
 
   protected async bankFile(r: PayrollRun): Promise<void> {

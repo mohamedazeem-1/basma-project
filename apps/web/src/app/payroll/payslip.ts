@@ -70,7 +70,13 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
               <div><span>{{ 'التأمينات الاجتماعية · حصة الموظف' | t: 'Social insurance · employee' }}</span><span>{{ l.employeeInsurance | money }}</span></div>
               <div><span>{{ 'ضريبة كسب العمل' | t: 'Salary tax' }}</span><span>{{ l.incomeTax | money }}</span></div>
               <div><span>{{ 'صندوق الشهداء' | t: 'Martyrs Fund' }}</span><span>{{ l.martyrsFund | money }}</span></div>
-              <div><span>{{ 'سلف وجزاءات' | t: 'Advances and penalties' }}</span><span>{{ l.otherDeductions | money }}</span></div>
+              @if (l.loanDeduction) {
+                <div><span>{{ 'قسط سلفة' | t: 'Loan instalment' }}</span><span>{{ l.loanDeduction | money }}</span></div>
+              }
+              @if (l.penaltyDeduction) {
+                <div><span>{{ 'جزاءات' | t: 'Penalties' }} ({{ l.penaltyDays }} {{ 'يوم' | t: 'days' }})</span><span>{{ l.penaltyDeduction | money }}</span></div>
+              }
+              <div><span>{{ 'خصومات أخرى' | t: 'Other deductions' }}</span><span>{{ l.otherDeductions | money }}</span></div>
               <div class="total"><span>{{ 'الإجمالي' | t: 'Total' }}</span><span>{{ l.totalDeductions | money }}</span></div>
             </div>
           </section>
@@ -101,7 +107,7 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
           <label class="field"><span class="label">{{ 'ساعات إضافية ليلي' | t: 'Night overtime hours' }}</span><input class="input ltr" type="number" min="0" max="200" step="0.5" name="n" [(ngModel)]="adj.overtimeNightHours" /></label>
           <label class="field"><span class="label">{{ 'ساعات يوم راحة / إجازة رسمية' | t: 'Rest day / holiday hours' }}</span><input class="input ltr" type="number" min="0" max="200" step="0.5" name="r" [(ngModel)]="adj.overtimeRestDayHours" /></label>
           <label class="field"><span class="label">{{ 'مكافأة (ج.م)' | t: 'Bonus (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="b" [(ngModel)]="adj.bonus" /></label>
-          <label class="field"><span class="label">{{ 'سلف وجزاءات (ج.م)' | t: 'Advances / penalties (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="o" [(ngModel)]="adj.otherDeductions" /></label>
+          <label class="field"><span class="label">{{ 'خصومات أخرى (ج.م)' | t: 'Other deductions (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="o" [(ngModel)]="adj.otherDeductions" /></label>
         </div>
         <p class="caption">{{ 'نسب الإضافي من حزمة قوانين مصر. المسير هيتحسب تاني بعد الحفظ.' | t: 'Overtime premiums come from the Egypt rule pack. The run is recalculated on save.' }}</p>
         @if (error()) {

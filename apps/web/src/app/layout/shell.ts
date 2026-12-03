@@ -26,6 +26,8 @@ const NAV: NavItem[] = [
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
   { path: '/app/schedule', icon: 'rota', ar: 'الدوام والورديات', en: 'Shifts', roles: ['owner', 'hr', 'manager'] },
   { path: '/app/payroll', icon: 'wallet', ar: 'الرواتب', en: 'Payroll', roles: ['owner', 'hr', 'accountant'] },
+  { path: '/app/deductions', icon: 'coins', ar: 'السلف والجزاءات', en: 'Loans and penalties', roles: ['owner', 'hr', 'accountant'] },
+  { path: '/app/raises', icon: 'trend', ar: 'العلاوة السنوية', en: 'Annual raise', roles: ['owner', 'hr'] },
   { path: '/app/audit', icon: 'shield', ar: 'سجل التغييرات', en: 'Audit log', roles: ['owner', 'hr'] },
   { path: '/app/settings', icon: 'settings', ar: 'الإعدادات', en: 'Settings', roles: ['owner', 'hr'] },
 ];

@@ -20,6 +20,8 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { ResignationsModule } from './resignations/resignations.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { ScheduleModule } from './schedule/schedule.module.js';
+import { DeductionsModule } from './deductions/deductions.module.js';
+import { SalariesModule } from './salaries/salaries.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -34,6 +36,8 @@ import { HealthController } from './health.controller.js';
     DbModule,
     AuditModule,
     ScheduleModule,
+    DeductionsModule,
+    SalariesModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

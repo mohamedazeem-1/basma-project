@@ -76,7 +76,9 @@ export default function Pay() {
             <KV label={t('التأمينات الاجتماعية', 'Social insurance')} value={money(slip.employeeInsurance)} />
             <KV label={t('ضريبة كسب العمل', 'Salary tax')} value={money(slip.incomeTax)} />
             <KV label={t('صندوق الشهداء', 'Martyrs Fund')} value={money(slip.martyrsFund)} />
-            {slip.otherDeductions ? <KV label={t('سلف وجزاءات', 'Advances and penalties')} value={money(slip.otherDeductions)} /> : null}
+            {slip.loanDeduction ? <KV label={t('قسط سلفة', 'Loan instalment')} value={money(slip.loanDeduction)} /> : null}
+            {slip.penaltyDeduction ? <KV label={t(`جزاءات (${slip.penaltyDays} يوم)`, `Penalties (${slip.penaltyDays} days)`)} value={money(slip.penaltyDeduction)} /> : null}
+            {slip.otherDeductions ? <KV label={t('خصومات أخرى', 'Other deductions')} value={money(slip.otherDeductions)} /> : null}
             <KV strong label={t('إجمالي الاستقطاعات', 'Total deductions')} value={money(slip.totalDeductions)} />
           </Card>
 

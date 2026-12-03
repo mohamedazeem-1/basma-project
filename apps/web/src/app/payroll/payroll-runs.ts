@@ -18,6 +18,7 @@ import type { PayrollRun } from '../core/models';
           <span class="caption">{{ 'كل المسيرات الشهرية' | t: 'All monthly payroll runs' }}</span>
         </div>
         <div class="actions">
+          <button class="btn" (click)="openTax()">{{ 'ملف ضريبة كسب العمل' | t: 'Salary tax file' }}</button>
           <button class="btn primary" (click)="openNew()">{{ '+ مسير جديد' | t: '+ New payroll run' }}</button>
         </div>
       </header>
@@ -103,6 +104,33 @@ import type { PayrollRun } from '../core/models';
         </div>
       </form>
     </dialog>
+
+    <dialog #taxDialog class="card dialog">
+      <form (submit)="$event.preventDefault(); taxFile()">
+        <h2 class="h3">{{ 'ملف ضريبة كسب العمل' | t: 'Salary tax file' }}</h2>
+        <p class="caption">{{ 'أرقام الإقرار الربع سنوي (نموذج 4) لكل موظف من المسيرات المعتمدة في الربع.' | t: 'Figures for the quarterly salary tax return (Form 4) per employee, from the approved runs of the quarter.' }}</p>
+        <div class="form-grid">
+          <label class="field"><span class="label">{{ 'السنة' | t: 'Year' }}</span>
+            <select class="input" name="ty" [(ngModel)]="taxYear">@for (y of years(); track y) { <option [value]="y">{{ y }}</option> }</select>
+          </label>
+          <label class="field"><span class="label">{{ 'الربع' | t: 'Quarter' }}</span>
+            <select class="input" name="tq" [(ngModel)]="taxQuarter">
+              <option [value]="1">{{ 'الأول (يناير–مارس)' | t: 'Q1 (Jan–Mar)' }}</option>
+              <option [value]="2">{{ 'التاني (أبريل–يونيو)' | t: 'Q2 (Apr–Jun)' }}</option>
+              <option [value]="3">{{ 'التالت (يوليو–سبتمبر)' | t: 'Q3 (Jul–Sep)' }}</option>
+              <option [value]="4">{{ 'الرابع (أكتوبر–ديسمبر)' | t: 'Q4 (Oct–Dec)' }}</option>
+            </select>
+          </label>
+        </div>
+        @if (error()) {
+          <div class="alert danger" role="alert">{{ error() }}</div>
+        }
+        <div class="form-actions">
+          <button class="btn primary" type="submit" [disabled]="busy()">{{ 'نزّل الملف' | t: 'Download' }}</button>
+          <button class="btn" type="button" (click)="taxDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
+        </div>
+      </form>
+    </dialog>
   `,
   styles: `
     .year { width: auto; }
@@ -127,6 +155,27 @@ export class PayrollRuns {
 
   private readonly newDialog = viewChild.required<ElementRef<HTMLDialogElement>>('newDialog');
   protected period = new Date().toISOString().slice(0, 7);
+  private readonly taxDialog = viewChild.required<ElementRef<HTMLDialogElement>>('taxDialog');
+  protected taxYear = String(new Date().getFullYear());
+  protected taxQuarter = String(Math.floor(new Date().getMonth() / 3) + 1);
+
+  protected openTax(): void {
+    this.error.set(null);
+    this.taxDialog().nativeElement.showModal();
+  }
+
+  protected async taxFile(): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await this.api.download(`/payroll/tax-file?year=${this.taxYear}&quarter=${this.taxQuarter}`, `basma-salary-tax-${this.taxYear}-Q${this.taxQuarter}.csv`);
+      this.taxDialog().nativeElement.close();
+    } catch (err) {
+      this.error.set(errorMessage(err));
+    } finally {
+      this.busy.set(false);
+    }
+  }
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 

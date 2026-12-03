@@ -11,7 +11,7 @@ export interface AuditRow {
   actorName: string | null;
   actorRole: Role | null;
   action: string;
-  entity: 'employee' | 'payroll' | 'company' | 'shift' | 'holiday';
+  entity: 'employee' | 'payroll' | 'company' | 'shift' | 'holiday' | 'loan' | 'penalty';
   entityId: string | null;
   entityLabel: string | null;
   changes: Record<string, unknown> | null;
@@ -33,6 +33,13 @@ const ACTION: Record<string, [string, string]> = {
   'payroll.recalculate': ['أعاد حساب المسير', 'Recalculated payroll'],
   'payroll.approve': ['اعتمد المسير', 'Approved payroll'],
   'payroll.bank_file': ['نزّل ملف البنك', 'Downloaded the bank file'],
+  'payroll.insurance_file': ['نزّل ملف التأمينات', 'Downloaded the insurance file'],
+  'payroll.tax_file': ['نزّل ملف ضريبة كسب العمل', 'Downloaded the salary tax file'],
+  'employee.raise': ['طبّق العلاوة السنوية', 'Applied the annual raise'],
+  'loan.create': ['ضاف سلفة', 'Added a loan'],
+  'loan.cancel': ['وقّف سلفة', 'Stopped a loan'],
+  'penalty.create': ['ضاف جزاء', 'Added a penalty'],
+  'penalty.cancel': ['لغى جزاء', 'Cancelled a penalty'],
   'company.update': ['غيّر إعدادات الشركة', 'Changed company settings'],
   'shift.create': ['عمل وردية', 'Created a shift'],
   'shift.update': ['عدّل وردية', 'Edited a shift'],
@@ -67,6 +74,20 @@ const FIELD: Record<string, [string, string]> = {
   terminationType: ['سبب الإنهاء', 'Reason'],
   employees: ['عدد الموظفين', 'Employees'],
   shiftId: ['الوردية', 'Shift'],
+  effectiveDate: ['من تاريخ', 'Effective'],
+  kind: ['النوع', 'Type'],
+  amount: ['المبلغ', 'Amount'],
+  installment: ['القسط', 'Instalment'],
+  startPeriod: ['أول شهر', 'First month'],
+  paid: ['اتخصم', 'Taken'],
+  remaining: ['الباقي', 'Left'],
+  incidentDate: ['تاريخ المخالفة', 'Incident date'],
+  period: ['شهر المسير', 'Payroll month'],
+  reason: ['السبب', 'Reason'],
+  days: ['أيام', 'Days'],
+  investigated: ['اتسمع', 'Heard'],
+  missingInsuranceNumbers: ['من غير رقم تأميني', 'Missing insurance numbers'],
+  monthsNotApproved: ['شهور مش معتمدة', 'Months not approved'],
   startTime: ['من', 'Starts'],
   endTime: ['لحد', 'Ends'],
   breakMinutes: ['الراحة (دقيقة)', 'Break (min)'],
@@ -88,7 +109,7 @@ const FIELD: Record<string, [string, string]> = {
   nameEn: ['الاسم بالإنجليزي', 'Name (English)'],
   commercialRegister: ['السجل التجاري', 'Commercial register'],
   taxCardNumber: ['التسجيل الضريبي', 'Tax registration'],
-  insuranceNumber: ['رقم المنشأة في التأمينات', 'Insurance employer no.'],
+  insuranceNumber: ['الرقم التأميني', 'Insurance number'],
   slug: ['رابط صفحة الوظايف', 'Careers page address'],
   'settings.dailyDivisor': ['قاسم اليوم', 'Daily divisor'],
   'settings.hoursPerDay': ['ساعات اليوم', 'Hours per day'],
@@ -102,7 +123,7 @@ const FIELD: Record<string, [string, string]> = {
   'settings.careers': ['نبذة صفحة الوظايف', 'Careers page text'],
 };
 
-const MONEY_FIELDS = new Set(['basicSalary', 'allowances', 'insurableWage']);
+const MONEY_FIELDS = new Set(['basicSalary', 'allowances', 'insurableWage', 'amount', 'installment', 'paid', 'remaining']);
 
 interface Change {
   label: string;
@@ -230,6 +251,7 @@ export class AuditTrail {
     if (r.entity === 'payroll') return ['/app/payroll', r.entityId];
     if (r.entity === 'company') return ['/app/settings'];
     if (r.entity === 'shift' || r.entity === 'holiday') return ['/app/schedule'];
+    if (r.entity === 'loan' || r.entity === 'penalty') return ['/app/deductions'];
     return null;
   }
 

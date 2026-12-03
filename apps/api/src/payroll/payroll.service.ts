@@ -20,6 +20,10 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import type { AuthUser } from '../common/auth-user.js';
 import { addDays, eachDay, maxDate, minDate, periodBounds, todayInCairo } from '../common/dates.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
+import { DeductionsService, type DueDeductions } from '../deductions/deductions.service.js';
+import { PENALTY_MAX_DAYS_PER_MONTH } from '../deductions/deduction-rules.js';
+
+type LineWarning = Omit<Warning, 'code'> & { code: Warning['code'] | 'PENALTY_CAPPED' | 'PENALTY_NOT_FULLY_DEDUCTED' | 'LOAN_NOT_FULLY_DEDUCTED' };
 
 interface AttendanceFigures {
   dayHours: number;
@@ -48,6 +52,11 @@ export interface PayrollLine {
   overtime: number;
   bonus: number;
   gross: number;
+  /** Loan and advance instalments, after tax. */
+  loanDeduction: number;
+  /** Disciplinary deductions (days of wage, capped by law), after tax. */
+  penaltyDays: number;
+  penaltyDeduction: number;
   insurableWage: number;
   employeeInsurance: number;
   employerInsurance: number;
@@ -57,7 +66,9 @@ export interface PayrollLine {
   totalDeductions: number;
   net: number;
   costToCompany: number;
-  warnings: Warning[];
+  warnings: LineWarning[];
+  /** Instalment taken from each loan this month (not stored on the line). */
+  loanPayments?: Array<{ loanId: string; amount: number }>;
 }
 
 export interface PayrollTotals {
@@ -91,11 +102,23 @@ const LINE_COLUMNS: Array<[keyof PayrollLine, string]> = [
   ['employerInsurance', 'employer_insurance'],
   ['incomeTax', 'income_tax'],
   ['martyrsFund', 'martyrs_fund'],
+  ['loanDeduction', 'loan_deduction'],
+  ['penaltyDays', 'penalty_days'],
+  ['penaltyDeduction', 'penalty_deduction'],
   ['otherDeductions', 'other_deductions'],
   ['totalDeductions', 'total_deductions'],
   ['net', 'net'],
   ['costToCompany', 'cost_to_company'],
 ];
+
+/** CSV with a BOM so Excel shows Arabic; every field quoted, spreadsheet formulas neutralised. */
+function toCsv(rows: unknown[][]): string {
+  const esc = (v: unknown) => {
+    const s = v === null || v === undefined ? '' : String(v);
+    return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+  };
+  return '\uFEFF' + rows.map((row) => row.map(esc).join(',')).join('\r\n') + '\r\n';
+}
 
 function toLine(r: Record<string, any>): PayrollLine {
   const line = { employeeId: r.employee_id, employeeCode: r.code, employeeName: r.full_name, warnings: r.warnings } as PayrollLine;
@@ -127,6 +150,7 @@ export class PayrollService {
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
     private readonly schedule: ScheduleService,
+    private readonly deductions: DeductionsService,
   ) {}
 
   /** Calculates (or recalculates) the draft run for a month. Approved runs are locked. */
@@ -158,8 +182,9 @@ export class PayrollService {
       ).rows;
 
       const fromAttendance = await this.attendanceFigures(tx, emps, start, end, settings);
+      const due = await this.deductions.dueFor(tx, dto.period, existing?.id ?? null, emps.map((e) => e.id));
       const lines = emps.map((e) =>
-        this.calculateLine(e, dto.period, rules, settings, adjustments.get(e.id), unpaid.filter((u) => u.employee_id === e.id), fromAttendance.get(e.id)),
+        this.calculateLine(e, dto.period, rules, settings, adjustments.get(e.id), unpaid.filter((u) => u.employee_id === e.id), fromAttendance.get(e.id), due.get(e.id)),
       );
       const totals = this.totals(lines);
 
@@ -178,6 +203,12 @@ export class PayrollService {
           ).rows[0];
 
       await tx.query('delete from payroll_lines where run_id = $1', [run.id]);
+      await tx.query('delete from loan_payments where run_id = $1', [run.id]);
+      for (const l of lines) {
+        for (const p of l.loanPayments ?? []) {
+          await tx.query('insert into loan_payments (company_id, loan_id, run_id, period, amount) values ($1, $2, $3, $4, $5)', [user.companyId, p.loanId, run.id, dto.period, p.amount]);
+        }
+      }
       for (const l of lines) {
         const cols = LINE_COLUMNS.map(([, c]) => c);
         await tx.query(
@@ -257,15 +288,89 @@ export class PayrollService {
          from payroll_lines l join employees e on e.id = l.employee_id where l.run_id = $1 order by e.code`,
         [id],
       );
-      const esc = (v: unknown) => {
-        const s = v === null || v === undefined ? '' : String(v);
-        // Quote every field; neutralise spreadsheet formulas.
-        return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-      };
       const rows = [['code', 'name', 'national_id', 'bank', 'account', 'net'], ...r.rows.map((x) => [x.code, x.full_name, openText(x.national_id_enc), x.bank_name, openText(x.bank_account_enc), x.net.toFixed(2)])];
       await this.audit.record(tx, user, { action: 'payroll.bank_file', entity: 'payroll', entityId: id, entityLabel: run.period, changes: { employees: r.rows.length } });
-      return { filename: `basma-payroll-${run.period}-bank.csv`, csv: '﻿' + rows.map((row) => row.map(esc).join(',')).join('\r\n') + '\r\n' };
+      return { filename: `basma-payroll-${run.period}-bank.csv`, csv: toCsv(rows) };
     });
+  }
+
+  /**
+   * Monthly social insurance file for an approved run: each employee's insurance number,
+   * insurable wage and both shares, for the NOSI portal (Form 2 figures).
+   */
+  insuranceFile(user: AuthUser, id: string): Promise<{ filename: string; csv: string }> {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const run = await this.approvedRun(tx, id);
+      const company = (await tx.query('select insurance_number from companies where id = app_company_id()')).rows[0];
+      const r = await tx.query(
+        `select e.code, e.full_name, e.national_id_enc, e.insurance_number, l.insurable_wage, l.employee_insurance, l.employer_insurance
+         from payroll_lines l join employees e on e.id = l.employee_id where l.run_id = $1 order by e.code`,
+        [id],
+      );
+      const rows: unknown[][] = [['employer_insurance_no', 'period', 'code', 'name', 'national_id', 'insurance_no', 'insurable_wage', 'employee_share', 'employer_share', 'total', 'note']];
+      let missing = 0;
+      for (const x of r.rows) {
+        if (!x.insurance_number) missing++;
+        rows.push([
+          company?.insurance_number ?? '',
+          run.period,
+          x.code,
+          x.full_name,
+          openText(x.national_id_enc),
+          x.insurance_number ?? '',
+          x.insurable_wage.toFixed(2),
+          x.employee_insurance.toFixed(2),
+          x.employer_insurance.toFixed(2),
+          round2(x.employee_insurance + x.employer_insurance).toFixed(2),
+          x.insurance_number ? '' : 'missing insurance number',
+        ]);
+      }
+      await this.audit.record(tx, user, { action: 'payroll.insurance_file', entity: 'payroll', entityId: id, entityLabel: run.period, changes: { employees: r.rows.length, missingInsuranceNumbers: missing } });
+      return { filename: `basma-insurance-${run.period}.csv`, csv: toCsv(rows) };
+    });
+  }
+
+  /**
+   * Salary tax for a quarter (the figures for the Tax Authority's quarterly salary return, Form 4),
+   * per employee from the approved runs of its three months.
+   */
+  taxFile(user: AuthUser, year: number, quarter: number): Promise<{ filename: string; csv: string }> {
+    const periods = [1, 2, 3].map((m) => `${year}-${String((quarter - 1) * 3 + m).padStart(2, '0')}`);
+    return this.db.tenant(user.companyId, async (tx) => {
+      const runs = (await tx.query(`select id, period, status from payroll_runs where period = any($1)`, [periods])).rows;
+      const notApproved = periods.filter((p) => !runs.some((r) => r.period === p && r.status === 'approved'));
+      if (notApproved.length === 3) throw new ConflictException('No approved payroll in this quarter.');
+      const company = (await tx.query('select tax_card_number from companies where id = app_company_id()')).rows[0];
+      const r = await tx.query(
+        `select e.code, e.full_name, e.national_id_enc, count(*)::int as months,
+           sum(l.gross)::float8 as gross, sum(l.employee_insurance)::float8 as insurance, sum(l.income_tax)::float8 as tax, sum(l.martyrs_fund)::float8 as martyrs
+         from payroll_lines l join payroll_runs r on r.id = l.run_id join employees e on e.id = l.employee_id
+         where r.status = 'approved' and r.period = any($1)
+         group by e.id, e.code, e.full_name, e.national_id_enc order by e.code`,
+        [periods],
+      );
+      const rows: unknown[][] = [['tax_registration_no', 'year', 'quarter', 'code', 'name', 'national_id', 'months', 'gross', 'employee_insurance', 'taxable', 'salary_tax', 'martyrs_fund']];
+      const sum = { gross: 0, insurance: 0, tax: 0, martyrs: 0 };
+      for (const x of r.rows) {
+        sum.gross += x.gross; sum.insurance += x.insurance; sum.tax += x.tax; sum.martyrs += x.martyrs;
+        rows.push([company?.tax_card_number ?? '', year, quarter, x.code, x.full_name, openText(x.national_id_enc), x.months, x.gross.toFixed(2), x.insurance.toFixed(2), round2(x.gross - x.insurance).toFixed(2), x.tax.toFixed(2), x.martyrs.toFixed(2)]);
+      }
+      rows.push(['', year, quarter, '', 'TOTAL', '', '', round2(sum.gross).toFixed(2), round2(sum.insurance).toFixed(2), round2(sum.gross - sum.insurance).toFixed(2), round2(sum.tax).toFixed(2), round2(sum.martyrs).toFixed(2)]);
+      await this.audit.record(tx, user, {
+        action: 'payroll.tax_file',
+        entity: 'payroll',
+        entityLabel: `${year} Q${quarter}`,
+        changes: { employees: r.rows.length, monthsNotApproved: notApproved },
+      });
+      return { filename: `basma-salary-tax-${year}-Q${quarter}.csv`, csv: toCsv(rows) };
+    });
+  }
+
+  private async approvedRun(tx: Tx, id: string): Promise<Record<string, any>> {
+    const run = (await tx.query('select * from payroll_runs where id = $1', [id])).rows[0];
+    if (!run) throw new NotFoundException('Payroll run not found.');
+    if (run.status !== 'approved') throw new ConflictException('Approve the payroll before exporting files.');
+    return run;
   }
 
   /** End-of-service settlement preview (offboarding). Nothing is saved. */
@@ -354,6 +459,7 @@ export class PayrollService {
     adj: PayrollAdjustmentDto | undefined,
     unpaidLeaves: Array<{ start_date: string; end_date: string }>,
     fromAttendance?: AttendanceFigures,
+    due?: DueDeductions,
   ): PayrollLine {
     const { start, end } = periodBounds(period);
     const monthly = e.basic_salary + e.allowances;
@@ -394,9 +500,36 @@ export class PayrollService {
 
     const fullInsurable = e.insurable_wage ?? monthly;
     const insurable = fullMonth ? fullInsurable : round2(fullInsurable * Math.min(1, paidDays / settings.dailyDivisor));
-    const r = calculateMonthlyPayroll({ date: end, gross, insurableWage: insurable, otherDeductions: adj?.otherDeductions ?? 0, rules });
+    const manual = adj?.otherDeductions ?? 0;
+    const base = calculateMonthlyPayroll({ date: end, gross, insurableWage: insurable, otherDeductions: manual, rules });
     // A partial month is naturally below the minimum wage and insurable minimum.
-    const warnings = fullMonth ? r.warnings : r.warnings.filter((w) => w.code !== 'BELOW_MINIMUM_WAGE' && w.code !== 'INSURABLE_WAGE_RAISED_TO_MINIMUM');
+    const warnings: LineWarning[] = fullMonth ? base.warnings : base.warnings.filter((w) => w.code !== 'BELOW_MINIMUM_WAGE' && w.code !== 'INSURABLE_WAGE_RAISED_TO_MINIMUM');
+
+    // Penalties, then loans, out of what is left of the net: never below zero.
+    let room = Math.max(0, base.net);
+    const penaltyWanted = (due?.penaltyDays ?? 0) * day + (due?.penaltyAmount ?? 0);
+    const penaltyCap = PENALTY_MAX_DAYS_PER_MONTH * day;
+    const penaltyDeduction = round2(Math.min(penaltyWanted, penaltyCap, room));
+    const penaltyDays = day > 0 ? Math.round((penaltyDeduction / day) * 10) / 10 : 0;
+    if (penaltyWanted > penaltyCap + 0.005) {
+      warnings.push({ code: 'PENALTY_CAPPED', message: `Penalties capped at ${PENALTY_MAX_DAYS_PER_MONTH} days' wage for the month.` });
+    }
+    room = round2(room - penaltyDeduction);
+    const loanPayments: Array<{ loanId: string; amount: number }> = [];
+    for (const l of due?.loans ?? []) {
+      const amount = round2(Math.min(l.due, room));
+      if (amount > 0) loanPayments.push({ loanId: l.loanId, amount });
+      room = round2(room - amount);
+    }
+    const loanDeduction = round2(loanPayments.reduce((s, p) => s + p.amount, 0));
+    const loanDue = round2((due?.loans ?? []).reduce((s, l) => s + l.due, 0));
+    if (loanDeduction + 0.005 < loanDue) {
+      warnings.push({ code: 'LOAN_NOT_FULLY_DEDUCTED', message: `Only ${loanDeduction} of ${loanDue} EGP loan instalments fit in the net pay; the rest stays on the loan.` });
+    }
+    if (penaltyWanted > 0 && penaltyDeduction + 0.005 < Math.min(penaltyWanted, penaltyCap)) {
+      warnings.push({ code: 'PENALTY_NOT_FULLY_DEDUCTED', message: 'The net pay was too small for the whole penalty.' });
+    }
+    const r = calculateMonthlyPayroll({ date: end, gross, insurableWage: insurable, otherDeductions: round2(manual + penaltyDeduction + loanDeduction), rules });
 
     return {
       employeeId: e.id,
@@ -412,16 +545,20 @@ export class PayrollService {
       overtime,
       bonus,
       gross: r.gross,
+      loanDeduction,
+      penaltyDays,
+      penaltyDeduction,
       insurableWage: r.insurableWage,
       employeeInsurance: r.employeeInsurance,
       employerInsurance: r.employerInsurance,
       incomeTax: r.incomeTax,
       martyrsFund: r.martyrsFund,
-      otherDeductions: r.otherDeductions,
+      otherDeductions: round2(manual),
       totalDeductions: r.totalDeductions,
       net: r.net,
       costToCompany: r.costToCompany,
       warnings,
+      loanPayments,
     };
   }
 

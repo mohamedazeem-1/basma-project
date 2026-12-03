@@ -59,6 +59,8 @@ export const routes: Routes = [
         canActivate: [PAYROLL],
         loadComponent: () => import('./payroll/payslip').then((m) => m.Payslip),
       },
+      { path: 'deductions', canActivate: [PAYROLL], loadComponent: () => import('./payroll/deductions').then((m) => m.Deductions) },
+      { path: 'raises', canActivate: [HR], loadComponent: () => import('./payroll/raises').then((m) => m.Raises) },
       { path: 'schedule', canActivate: [MANAGERS], loadComponent: () => import('./settings/schedule').then((m) => m.Schedule) },
       { path: 'audit', canActivate: [HR], loadComponent: () => import('./settings/audit-log').then((m) => m.AuditLog) },
       { path: 'settings', canActivate: [HR], loadComponent: () => import('./settings/company-settings').then((m) => m.CompanySettings) },

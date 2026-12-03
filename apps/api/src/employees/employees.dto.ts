@@ -42,6 +42,8 @@ export class CreateEmployeeDto {
   @IsOptional() @IsString() @MaxLength(120) jobTitle?: string;
   /** Usual shift; null = the company's working hours. */
   @IsOptional() @IsUUID() shiftId?: string | null;
+  /** Social insurance number (for the monthly insurance file). */
+  @IsOptional() @Matches(/^\d{4,20}$/, { message: 'insuranceNumber must be digits' }) insuranceNumber?: string | null;
   @IsISO8601({ strict: true }) hireDate: string;
   @IsNumber(MONEY) @Min(0) basicSalary: number;
   @IsOptional() @IsNumber(MONEY) @Min(0) allowances?: number;

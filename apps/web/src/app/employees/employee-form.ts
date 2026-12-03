@@ -25,6 +25,7 @@ interface Model {
   basicSalary: number | null;
   allowances: number | null;
   insurableWage: number | null;
+  insuranceNumber: string;
   bankName: string;
   bankAccount: string;
   createLogin: boolean;
@@ -36,7 +37,7 @@ interface Model {
 const EMPTY: Model = {
   code: '', fullName: '', fullNameEn: '', nationalId: '', birthDate: '', gender: '', phone: '', email: '',
   hasDisability: false, hazardousWork: false, jobTitle: '', departmentId: '', managerId: '', shiftId: '',
-  hireDate: new Date().toISOString().slice(0, 10), basicSalary: null, allowances: 0, insurableWage: null,
+  hireDate: new Date().toISOString().slice(0, 10), basicSalary: null, allowances: 0, insurableWage: null, insuranceNumber: '',
   bankName: '', bankAccount: '', createLogin: true, loginEmail: '', loginPassword: '', loginRole: 'employee',
 };
 
@@ -181,6 +182,11 @@ const NEW_DEPARTMENT = '__new__';
             <span class="hint">{{ 'لو فاضي = الأساسي + البدلات. الحد الأدنى والأقصى بيتطبقوا لوحدهم.' | t: 'Empty = basic + allowances. Legal limits apply automatically.' }}</span>
           </label>
           <label class="field">
+            <span class="label">{{ 'الرقم التأميني' | t: 'Social insurance number' }}</span>
+            <input class="input ltr" name="insuranceNumber" inputmode="numeric" pattern="\d{4,20}" [(ngModel)]="m().insuranceNumber" />
+            <span class="hint">{{ 'بيطلع في ملف التأمينات الشهري' | t: 'Goes into the monthly insurance file' }}</span>
+          </label>
+          <label class="field">
             <span class="label">{{ 'البنك' | t: 'Bank' }}</span>
             <input class="input" name="bankName" [(ngModel)]="m().bankName" placeholder="CIB, NBE, Banque Misr…" />
           </label>
@@ -271,7 +277,7 @@ export class EmployeeForm {
         birthDate: e.birthDate ?? '', gender: e.gender ?? '', phone: e.phone ?? '', email: e.email ?? '',
         hasDisability: e.hasDisability, hazardousWork: e.hazardousWork, jobTitle: e.jobTitle ?? '',
         departmentId: e.departmentId ?? '', managerId: e.managerId ?? '', shiftId: e.shiftId ?? '', hireDate: e.hireDate,
-        basicSalary: e.basicSalary ?? null, allowances: e.allowances ?? 0, insurableWage: e.insurableWage ?? null,
+        basicSalary: e.basicSalary ?? null, allowances: e.allowances ?? 0, insurableWage: e.insurableWage ?? null, insuranceNumber: e.insuranceNumber ?? '',
         bankName: e.bankName ?? '', bankAccount: e.bankAccount ?? '', createLogin: false,
       });
     });
@@ -310,6 +316,7 @@ export class EmployeeForm {
         basicSalary: Number(m.basicSalary),
         allowances: Number(m.allowances ?? 0),
         insurableWage: m.insurableWage === null || (m.insurableWage as unknown) === '' ? undefined : Number(m.insurableWage),
+        insuranceNumber: m.insuranceNumber.trim() || (this.id() ? null : undefined),
         bankName: opt(m.bankName),
         bankAccount: opt(m.bankAccount.replace(/\s+/g, '')),
       };

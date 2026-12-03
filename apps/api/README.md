@@ -62,7 +62,10 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
 | schedule | `GET shifts`, `POST shifts/check` (Law 14/2025 warnings without saving), `POST·PATCH·DELETE shifts`, `GET·PUT rota?from=&to=` (per-day overrides), `GET holidays?year=`, `GET holidays/suggested`, `POST holidays/import`, `POST·PATCH·DELETE holidays` | owner, hr edit shifts and holidays; managers edit the rota; everyone reads holidays |
 | leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
-| payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
+| payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/runs/:id/insurance-file`, `GET payroll/tax-file?year=&quarter=`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
+| loans | `GET loans[?employeeId=]`, `GET loans/me`, `POST loans` (loan in instalments or one-off advance), `POST loans/:id/cancel` | owner, hr, accountant; employees see their own |
+| penalties | `GET penalties[?employeeId=&period=]`, `GET penalties/me`, `POST penalties` (days of wage or an amount), `POST penalties/:id/cancel` | owner, hr; employees see their own |
+| raises | `GET raises/annual?date=` (who is due and the legal minimum), `POST raises/annual`, `GET employees/:id/salary-history` | owner, hr apply; the employee and accountants read the history |
 | rules | `GET rules/:country` | signed in (read only) |
 | recruiting | `GET·POST recruiting/jobs`, `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
 | careers | `GET careers/:slug`, `POST careers/:slug/jobs/:jobId/apply` (PDF CV, consent) | public, rate limited |
@@ -157,11 +160,30 @@ working hours and rest days from settings.
   into day, night and rest-day hours (see above).
 - Absence (when on): daily wage × absent days.
 - Insurance, salary tax, Martyrs Fund and net come from `calculateMonthlyPayroll`.
-- Approving a run locks it; the bank file can only be exported from an approved run.
+- Loans and penalties are taken after tax, penalties first, then loans, and never take the net
+  below zero. Penalties are capped at 5 days' wage a month (`PENALTY_CAPPED`); an instalment that
+  does not fit stays on the loan (`LOAN_NOT_FULLY_DEDUCTED`). Each run stores the instalment it took
+  per loan (`loan_payments`); recalculating a draft rewrites them, approving makes them final.
+- Approving a run locks it; the bank, insurance and tax files can only be exported from approved runs.
+
+## Annual raise, insurance and tax files
+
+- `GET raises/annual` lists active employees with a year of service on the date and the legal
+  minimum: 3% of the insurable wage within the insurance limits (rule pack `annualRaise`). HR can
+  give more, never less. Applying adds the raise to the basic salary (and to a manually set
+  insurable wage) and writes `salary_changes`. Pay edits on the employee form are recorded there
+  too, as `adjustment`.
+- Insurance file (per approved run): employer number, each employee's national ID, social insurance
+  number (new employee field), insurable wage, employee and employer shares. Rows with no insurance
+  number are marked.
+- Salary tax file (per quarter): per employee gross, employee insurance, taxable amount, salary tax
+  and Martyrs Fund from the quarter's approved runs, with a total row, for the quarterly return.
+- Both are CSV in our own column layout; the NOSI and Tax Authority upload formats still need
+  mapping (see docs/legal-review.md).
 
 ## Not built yet
 
 Notifications are in the app only (no push yet). From the original plan: assets,
-BullMQ background payroll and the insurance / tax export files, performance and training,
+BullMQ background payroll, the official NOSI / ETA upload layouts, performance and training,
 billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

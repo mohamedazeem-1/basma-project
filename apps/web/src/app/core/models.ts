@@ -76,11 +76,81 @@ export interface Employee {
   basicSalary?: number;
   allowances?: number;
   insurableWage?: number | null;
+  insuranceNumber?: string | null;
   bankName?: string | null;
   bankAccount?: string | null;
   status: 'active' | 'terminated';
   terminationDate: string | null;
   terminationType: string | null;
+}
+
+export interface DeductionWarning {
+  code: 'LOAN_OVER_10_PERCENT' | 'NOT_INVESTIGATED' | 'PENALTY_OVER_MONTH_LIMIT';
+  message: string;
+}
+
+export interface Loan {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  kind: 'loan' | 'advance';
+  amount: number;
+  installment: number;
+  startPeriod: string;
+  note: string | null;
+  status: 'active' | 'cancelled';
+  paid: number;
+  pending: number;
+  remaining: number;
+  createdAt: string;
+  warnings?: DeductionWarning[];
+}
+
+export interface Penalty {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  incidentDate: string;
+  period: string;
+  reason: string;
+  days: number | null;
+  amount: number | null;
+  investigated: boolean;
+  status: 'active' | 'cancelled';
+  locked: boolean;
+  createdAt: string;
+  warnings?: DeductionWarning[];
+}
+
+export interface RaiseCandidate {
+  employeeId: string;
+  code: string;
+  fullName: string;
+  hireDate: string;
+  basicSalary: number;
+  allowances: number;
+  insurableWage: number;
+  minimumRaise: number;
+  eligible: boolean;
+  lastRaiseDate: string | null;
+  raisedThisYear: boolean;
+}
+
+export interface SalaryChange {
+  id: string;
+  effectiveDate: string;
+  kind: 'annual_raise' | 'promotion' | 'adjustment';
+  basicBefore: number;
+  basicAfter: number;
+  allowancesBefore: number;
+  allowancesAfter: number;
+  insurableBefore: number | null;
+  insurableAfter: number | null;
+  note: string | null;
+  createdByName: string | null;
+  createdAt: string;
 }
 
 export interface ShiftWarning {
@@ -190,6 +260,9 @@ export interface PayrollLine {
   unpaidLeaveDeduction: number;
   absentDays: number;
   absenceDeduction: number;
+  loanDeduction: number;
+  penaltyDays: number;
+  penaltyDeduction: number;
   overtimeDayHours: number;
   overtimeNightHours: number;
   overtimeRestHours: number;

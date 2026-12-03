@@ -1,8 +1,14 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 import { PayrollService } from './payroll.service.js';
-import { CreatePayrollRunDto, SettlementDto } from './payroll.dto.js';
+import { CreatePayrollRunDto, SettlementDto, TaxFileQuery } from './payroll.dto.js';
+
+function send(res: Response, { filename, csv }: { filename: string; csv: string }): void {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(csv);
+}
 
 @Controller('payroll')
 export class PayrollController {
@@ -38,10 +44,19 @@ export class PayrollController {
   @Roles('owner', 'accountant')
   @Get('runs/:id/bank-file')
   async bankFile(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
-    const { filename, csv } = await this.payroll.bankFile(user, id);
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    res.send(csv);
+    send(res, await this.payroll.bankFile(user, id));
+  }
+
+  @Roles('owner', 'hr', 'accountant')
+  @Get('runs/:id/insurance-file')
+  async insuranceFile(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
+    send(res, await this.payroll.insuranceFile(user, id));
+  }
+
+  @Roles('owner', 'hr', 'accountant')
+  @Get('tax-file')
+  async taxFile(@CurrentUser() user: AuthUser, @Query() q: TaxFileQuery, @Res() res: Response) {
+    send(res, await this.payroll.taxFile(user, q.year, q.quarter));
   }
 
   @Get('payslips/me')
