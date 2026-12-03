@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { cairoToday, hhmm } from '@/lib/dates';
 import { errorText } from '@/lib/errors';
 import { LEAVE_STATUS, LEAVE_TYPE, useI18n } from '@/lib/i18n';
-import type { AttendanceRecord, LeaveBalance, LeaveRequest, Payslip } from '@/lib/models';
+import type { AttendanceRecord, LeaveBalance, LeaveRequest, Onboarding, Payslip } from '@/lib/models';
 import { currentPosition, pendingPunches, punch, syncPunches } from '@/lib/punch';
 import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
@@ -20,12 +20,15 @@ interface HomeData {
   requests: LeaveRequest[];
   queued: number;
   team: { present: number; total: number; late: number; onLeave: number } | null;
+  unread: number;
+  /** Open new-hire checklist (documents and first week), if any. */
+  onboarding: { done: number; total: number } | null;
 }
 
 /** Screen 04-mobile-employee/02-home. */
 export default function Home() {
   const { user, company, employee, hasRole } = useSession();
-  const { t, lang, date, time, money } = useI18n();
+  const { t, lang, date, time, money, rtl } = useI18n();
   const c = useColors();
   const [now, setNow] = useState(new Date());
   const [busy, setBusy] = useState(false);
@@ -40,14 +43,18 @@ export default function Home() {
   const { data, reload } = useLoad<HomeData>(async () => {
     await syncPunches().catch(() => undefined);
     const day = cairoToday();
-    const [records, balance, slips, requests, team] = await Promise.all([
+    const [records, balance, slips, requests, team, unread, onboarding] = await Promise.all([
       isEmployee ? api.get<AttendanceRecord[]>(`/attendance?from=${day}&to=${day}`) : Promise.resolve([]),
       isEmployee ? api.get<LeaveBalance>('/leave/balance/me').catch(() => null) : Promise.resolve(null),
       isEmployee ? api.get<Payslip[]>('/payroll/payslips/me').catch(() => []) : Promise.resolve([]),
       isEmployee ? api.get<LeaveRequest[]>(`/leave/requests?employeeId=${user?.employeeId}`).catch(() => []) : Promise.resolve([]),
       hasRole('owner', 'hr', 'manager') ? api.get<HomeData['team']>('/attendance/today').catch(() => null) : Promise.resolve(null),
+      api.get<{ unread: number }>('/notifications/unread').then((r) => r.unread).catch(() => 0),
+      isEmployee ? api.get<Onboarding>('/onboarding/me').catch(() => null) : Promise.resolve(null),
     ]);
-    return { today: records.find((r) => r.employeeId === user?.employeeId) ?? null, balance, slip: slips[0] ?? null, requests: requests.slice(0, 3), queued: await pendingPunches(), team };
+    const mine = onboarding?.tasks.filter((x) => x.phase !== 'before') ?? [];
+    const ob = mine.length && mine.some((x) => !x.doneAt) ? { done: mine.filter((x) => x.doneAt).length, total: mine.length } : null;
+    return { today: records.find((r) => r.employeeId === user?.employeeId) ?? null, balance, slip: slips[0] ?? null, requests: requests.slice(0, 3), queued: await pendingPunches(), team, unread, onboarding: ob };
   });
 
   const today = data?.today ?? null;
@@ -93,8 +100,28 @@ export default function Home() {
           <Text v="caption">{hour < 12 ? t('صباح الخير', 'Good morning') : t('مساء الخير', 'Good evening')}</Text>
           <Text v="h3">{firstName}</Text>
         </View>
-        <Text v="caption">{company?.name}</Text>
+        <Row>
+          <Text v="caption">{company?.name}</Text>
+          <PressScale
+            accessibilityRole="button"
+            accessibilityLabel={data?.unread ? t(`الإشعارات، ${data.unread} جديدة`, `Notifications, ${data.unread} new`) : t('الإشعارات', 'Notifications')}
+            onPress={() => router.push('/notifications')}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name="bell" color={c.ink} size={20} />
+            {data?.unread ? (
+              <PopIn style={{ position: 'absolute', top: -2, end: -2 }}>
+                <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.danger, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text v="label" style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 14 }}>
+                    {data.unread > 9 ? '9+' : String(data.unread)}
+                  </Text>
+                </View>
+              </PopIn>
+            ) : null}
+          </PressScale>
+        </Row>
       </Row>
+
 
       {isEmployee ? (
         <View style={{ backgroundColor: c.brandBlock, borderRadius: radius.lg, padding: space[4], gap: space[3] }}>
@@ -159,6 +186,18 @@ export default function Home() {
         ) : (
           <Notice tone={message.tone} text={message.text} />
         )
+      ) : null}
+      {data?.onboarding ? (
+        <PressScale onPress={() => router.push('/onboarding')}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Icon name="list" color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <Text v="strong">{t('قايمة أول أسبوع', 'Your first-week checklist')}</Text>
+              <Text v="caption">{t(`خلّصت ${data.onboarding.done} من ${data.onboarding.total}. فيه مستندات محتاجة تترفع.`, `${data.onboarding.done} of ${data.onboarding.total} done. Some documents are still needed.`)}</Text>
+            </View>
+            <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
+          </Card>
+        </PressScale>
       ) : null}
       {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
 

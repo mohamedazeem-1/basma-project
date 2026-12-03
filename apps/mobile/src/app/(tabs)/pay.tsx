@@ -1,22 +1,45 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Card, Chips, Empty, KV, Loading, Notice, Screen, Text, useLoad } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Button, Card, Chips, Empty, KV, Loading, Notice, Screen, Text, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n';
 import type { Payslip } from '@/lib/models';
+import { sharePayslip } from '@/lib/payslip-pdf';
+import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
 
 /** Screen 04-mobile-employee/10-payslip (Egypt): approved months only. */
 export default function Pay() {
-  const { t, date, money } = useI18n();
+  const { t, lang, date, money } = useI18n();
+  const { company, employee } = useSession();
   const c = useColors();
+  const { period } = useLocalSearchParams<{ period?: string }>();
   const { data, loading, error, reload } = useLoad(() => api.get<Payslip[]>('/payroll/payslips/me'));
   const [runId, setRunId] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (data?.length && !data.some((s) => s.runId === runId)) setRunId(data[0]!.runId);
-  }, [data, runId]);
+    // A notification can ask for a given month.
+    const wanted = period ? data?.find((s) => s.period === period) : undefined;
+    if (wanted && wanted.runId !== runId) setRunId(wanted.runId);
+    else if (data?.length && !data.some((s) => s.runId === runId)) setRunId(data[0]!.runId);
+  }, [data, runId, period]);
+
+  async function pdf(s: Payslip) {
+    setPdfBusy(true);
+    setPdfError(null);
+    try {
+      await sharePayslip(s, { lang, t, money: (n) => money(n), month: date(s.period, 'month'), company: company?.name ?? '', code: employee?.code ?? null });
+    } catch (err) {
+      setPdfError(errorText(err, t));
+    } finally {
+      setPdfBusy(false);
+    }
+  }
 
   const slip = data?.find((s) => s.runId === runId) ?? null;
 
@@ -63,6 +86,8 @@ export default function Pay() {
               `Your company also pays ${money(slip.employerInsurance)} EGP social insurance for you on an insurable wage of ${money(slip.insurableWage)} EGP. This is not deducted from your pay.`,
             )}
           />
+          {pdfError ? <Notice tone="danger" text={pdfError} /> : null}
+          <Button kind="secondary" busy={pdfBusy} onPress={() => void pdf(slip)} icon={<Icon name="download" color={c.ink} size={18} />} title={t('نزّل القسيمة PDF', 'Download PDF')} />
         </>
       ) : null}
     </Screen>

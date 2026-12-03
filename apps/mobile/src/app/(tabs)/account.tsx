@@ -65,8 +65,16 @@ export default function Account() {
       <Card style={{ gap: 0, paddingVertical: space[1] }}>
         {employee ? <Item icon="clock" label={t('سجل الحضور', 'Attendance history')} onPress={() => router.navigate('/attendance')} /> : null}
         {employee ? <Item icon="calendar" label={t('أرصدة الإجازات', 'Leave balances')} onPress={() => router.navigate('/requests')} border /> : null}
-        <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border={!!employee} />
+        {employee ? <Item icon="file" label={t('مستنداتي', 'My documents')} onPress={() => router.push('/documents')} border /> : null}
+        <Item icon="bell" label={t('الإشعارات', 'Notifications')} onPress={() => router.push('/notifications')} border={!!employee} />
+        <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border />
       </Card>
+
+      {employee ? (
+        <Card style={{ gap: 0, paddingVertical: space[1] }}>
+          <Item icon="door" label={t('تقديم استقالة', 'Resignation')} onPress={() => router.push('/resign')} />
+        </Card>
+      ) : null}
 
       {employee?.managerName ? (
         <Card>

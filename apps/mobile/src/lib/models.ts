@@ -106,3 +106,63 @@ export interface PunchResult {
   record: AttendanceRecord;
   created: boolean;
 }
+
+export type NotificationCategory = 'requests' | 'pay' | 'onboarding' | 'documents' | 'people';
+
+export interface AppNotification {
+  id: string;
+  category: NotificationCategory;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string | null;
+  bodyEn: string | null;
+  /** Where a tap goes: 'requests', 'approvals', 'payslip:2026-11', 'documents', 'onboarding', 'resign'. */
+  link: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface OnboardingTask {
+  id: string;
+  phase: 'before' | 'documents' | 'first_week';
+  owner: 'hr' | 'manager' | 'employee';
+  code: string;
+  titleAr: string;
+  titleEn: string;
+  dueDate: string | null;
+  doneAt: string | null;
+  doneByName: string | null;
+  note: string | null;
+}
+
+export interface Onboarding {
+  employeeId: string;
+  employeeName: string;
+  hireDate: string;
+  jobTitle: string | null;
+  managerName: string | null;
+  tasks: OnboardingTask[];
+}
+
+export type DocumentKind = 'national_id' | 'qualification' | 'criminal_record' | 'military' | 'birth' | 'photos' | 'bank' | 'contract' | 'other';
+
+export interface EmployeeDocument {
+  id: string;
+  kind: DocumentKind;
+  fileName: string;
+  mime: string;
+  size: number;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewNote: string | null;
+  createdAt: string;
+}
+
+export interface Resignation {
+  id: string;
+  lastDay: string;
+  reason: 'better_offer' | 'personal' | 'travel_study' | 'other' | null;
+  note: string | null;
+  status: 'pending' | 'accepted' | 'withdrawn';
+  decidedAt: string | null;
+  createdAt: string;
+}

@@ -37,7 +37,11 @@ If Metro runs out of memory on a small machine, add `--max-workers 2`.
 | `/attendance` | 04-mobile-employee/07-attendance-history | employees |
 | `/requests`, `/leave-new` | 04-mobile-employee/08-leave-request, 09-balances, 11-requests | employees |
 | `/approvals` | 05-mobile-manager/01-approvals (leave) | owner, hr, manager |
-| `/pay` | 04-mobile-employee/10-payslip | employees (approved months only) |
+| `/pay` | 04-mobile-employee/10-payslip, with a PDF to share or save | employees (approved months only) |
+| `/notifications` | 04-mobile-employee/13-notifications (bell on Home with the unread count) | everyone |
+| `/onboarding` | 04-mobile-employee/06-onboarding: upload documents, first-week steps | new hires (card on Home while tasks are open) |
+| `/documents` | 04-mobile-employee/12-documents | employees |
+| `/resign` | 04-mobile-employee/16-resign | employees |
 | `/account`, `/language` | 04-mobile-employee/14-profile, 05-language | everyone |
 
 Tabs that need an employee record are hidden for accounts without one (for example an owner who
@@ -55,6 +59,11 @@ isn't on the payroll).
   app opens or comes back to the foreground. The `clientRef` makes resending safe, and the
   API checks a QR token against the time of the punch, not the time of the sync.
 
+Documents are picked with `expo-document-picker` (PDF, JPG or PNG, 8 MB) and sent as multipart
+form data; the API checks the file's first bytes. The payslip PDF is built from HTML by
+`expo-print` (the phone's web view shapes the Arabic) and handed to the share sheet
+(`expo-sharing`). In the web preview it opens the browser's print dialog for the payslip only.
+
 The access token is kept in the Keychain / Keystore (`expo-secure-store`). The web preview
 uses `localStorage`, so use it for development only.
 
@@ -62,6 +71,6 @@ uses `localStorage`, so use it for development only.
 
 - Sign-in with phone number + SMS code (needs an SMS provider) and biometric unlock.
 - Selfie with check-in, plus the consent screen (03-consent) that has to come before it.
-- Push notifications (FCM), documents, onboarding tasks, resignation, salary certificates,
-  payslip PDF.
+- Push notifications (FCM / APNs). Notifications are in the app only for now.
+- Salary certificates.
 - Manager screens beyond leave approvals (team attendance, delegation).
