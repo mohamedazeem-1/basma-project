@@ -17,6 +17,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Screens shift slightly when switching tabs.
+        animation: 'shift',
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.muted,
         // The web build has a fixed 48px bar that squeezes the label under the icon.

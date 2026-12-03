@@ -1,8 +1,7 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { Children, useCallback, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   Text as RNText,
@@ -14,6 +13,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeIn, PressScale } from '@/components/motion';
 import { useI18n } from '@/lib/i18n';
 import { radius, space, type, useColors, type Colors } from '@/lib/theme';
 
@@ -71,7 +71,12 @@ export function Screen({ children, onRefresh, scroll = true, padded = true }: { 
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page, direction: rtl ? 'rtl' : 'ltr' }}>
       {scroll ? (
         <ScrollView contentContainerStyle={[pad, { paddingBottom: space[8] }]} refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} /> : undefined}>
-          {children}
+          {/* Sections arrive one after another; only the first few get a delay. */}
+          {Children.toArray(children).map((child, i) => (
+            <FadeIn key={(child as { key?: string }).key ?? i} delay={Math.min(i, 6) * 55}>
+              {child}
+            </FadeIn>
+          ))}
         </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, pad]}>{children}</View>
@@ -125,11 +130,11 @@ export function Button({
   const bg = { primary: c.primary, secondary: 'transparent', accent: c.brandTeal, danger: c.danger }[kind];
   const fg = { primary: c.onPrimary, secondary: c.ink, accent: c.brandNavy, danger: '#FFFFFF' }[kind];
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         minHeight: 48,
         borderRadius: radius.md,
         backgroundColor: bg,
@@ -140,12 +145,12 @@ export function Button({
         flexDirection: 'row',
         gap: space[2],
         paddingHorizontal: space[4],
-        opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-      })}
+        opacity: disabled ? 0.5 : 1,
+      }}
     >
       {busy ? <ActivityIndicator color={fg} /> : icon}
       <RNText style={[type.strong, { color: fg }]}>{title}</RNText>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -193,7 +198,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
       {options.map(([k, label]) => {
         const on = k === value;
         return (
-          <Pressable
+          <PressScale
             key={k}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
@@ -201,7 +206,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
             style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: on ? c.primary : c.line, backgroundColor: on ? c.primary : c.card }}
           >
             <RNText style={[type.label, { color: on ? c.onPrimary : c.ink }]}>{label}</RNText>
-          </Pressable>
+          </PressScale>
         );
       })}
     </Row>

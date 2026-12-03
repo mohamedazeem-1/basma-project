@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { Icon } from '@/components/icon';
+import { GrowBar } from '@/components/motion';
 import { Badge, Button, Card, Empty, Loading, Row, Screen, Text, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/errors';
@@ -109,7 +110,7 @@ function Meter({ label, value, total, unit, color, track }: { label: string; val
         </Text>
       </Row>
       <View style={{ height: 8, borderRadius: radius.full, backgroundColor: track, overflow: 'hidden' }}>
-        <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: color, borderRadius: radius.full }} />
+        <GrowBar fraction={pct} color={color} />
       </View>
     </View>
   );

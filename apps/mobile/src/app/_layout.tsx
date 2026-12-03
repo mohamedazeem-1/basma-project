@@ -45,10 +45,10 @@ function Navigator() {
     // Layout direction follows the chosen language without restarting the app.
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.page }}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.page } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.page }, animation: 'slide_from_right' }}>
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
           <Stack.Screen
             name="leave-new"
             options={{ presentation: 'modal', headerShown: true, title: t('طلب إجازة', 'Leave request'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }}
@@ -59,7 +59,7 @@ function Navigator() {
           />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="login" />
+          <Stack.Screen name="login" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
     </View>

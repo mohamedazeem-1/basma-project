@@ -2,6 +2,7 @@ import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, View } from 'react-native';
 import { Icon } from '@/components/icon';
+import { PopIn, PressScale, Pulse, useCountUp } from '@/components/motion';
 import { Badge, Button, Card, Empty, Notice, Row, Screen, Text, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { cairoToday, hhmm } from '@/lib/dates';
@@ -111,13 +112,16 @@ export default function Home() {
           {done ? (
             <Notice tone="success" text={t(`خلّصت يومك: ${time(today?.checkIn)} – ${time(today?.checkOut)}`, `Day done: ${time(today?.checkIn)} – ${time(today?.checkOut)}`)} />
           ) : (
-            <Button
-              kind="accent"
-              busy={busy}
-              onPress={punchGps}
-              icon={<Icon name="fingerprint" color={c.brandNavy} />}
-              title={kind === 'in' ? t('سجّل حضورك', 'Check in') : t('سجّل انصرافك', 'Check out')}
-            />
+            // The ring invites the first tap of the day; it stops while busy and after check-in.
+            <Pulse color={c.brandTeal} active={kind === 'in' && !busy}>
+              <Button
+                kind="accent"
+                busy={busy}
+                onPress={punchGps}
+                icon={<Icon name="fingerprint" color={c.brandNavy} />}
+                title={kind === 'in' ? t('سجّل حضورك', 'Check in') : t('سجّل انصرافك', 'Check out')}
+              />
+            </Pulse>
           )}
           <Row style={{ justifyContent: 'space-between' }}>
             {settings ? (
@@ -138,7 +142,24 @@ export default function Home() {
         </View>
       ) : null}
 
-      {message ? <Notice tone={message.tone} text={message.text} /> : null}
+      {message ? (
+        message.tone === 'success' ? (
+          <PopIn key={message.text}>
+            <Row style={{ backgroundColor: c.successSoft, borderRadius: radius.md, padding: space[3] }}>
+              <PopIn delay={120}>
+                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.success, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="check" color="#FFFFFF" size={16} weight={2.5} />
+                </View>
+              </PopIn>
+              <Text v="strong" style={{ color: c.success, flex: 1 }}>
+                {message.text}
+              </Text>
+            </Row>
+          </PopIn>
+        ) : (
+          <Notice tone={message.tone} text={message.text} />
+        )
+      ) : null}
       {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
 
       {data?.team ? (
@@ -156,22 +177,22 @@ export default function Home() {
 
       {isEmployee ? (
         <Row style={{ alignItems: 'stretch' }}>
-          <Pressable style={{ flex: 1 }} onPress={() => router.navigate('/requests')}>
+          <PressScale style={{ flex: 1 }} onPress={() => router.navigate('/requests')}>
             <Card style={{ flex: 1 }}>
               <Text v="caption">{t('رصيد إجازاتك', 'Leave balance')}</Text>
               <Text v="h2">
-                {data?.balance ? data.balance.available : '—'} <Text v="caption">{t('يوم', 'days')}</Text>
+                <CountUp value={data?.balance?.available} /> <Text v="caption">{t('يوم', 'days')}</Text>
               </Text>
             </Card>
-          </Pressable>
-          <Pressable style={{ flex: 1 }} onPress={() => router.navigate('/pay')}>
+          </PressScale>
+          <PressScale style={{ flex: 1 }} onPress={() => router.navigate('/pay')}>
             <Card style={{ flex: 1 }}>
               <Text v="caption">{data?.slip ? t(`مرتب ${date(data.slip.period, 'month')}`, `${date(data.slip.period, 'month')} pay`) : t('آخر مرتب', 'Last pay')}</Text>
               <Text v="h2" style={{ fontVariant: ['tabular-nums'] }}>
                 {data?.slip ? money(data.slip.net) : '—'}
               </Text>
             </Card>
-          </Pressable>
+          </PressScale>
         </Row>
       ) : null}
 
@@ -207,6 +228,12 @@ export default function Home() {
       ) : null}
     </Screen>
   );
+}
+
+/** A whole number that counts up when it arrives. */
+function CountUp({ value }: { value: number | null | undefined }) {
+  const n = useCountUp(value);
+  return <>{n == null ? '—' : Number.isInteger(value) ? Math.round(n) : n.toFixed(1)}</>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
