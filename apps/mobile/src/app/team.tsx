@@ -10,7 +10,7 @@ import { errorText } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n';
 import { radius, space, useColors } from '@/lib/theme';
 
-type Status = 'onTime' | 'late' | 'leave' | 'absent' | 'off';
+type Status = 'onTime' | 'late' | 'leave' | 'absent' | 'off' | 'holiday';
 
 interface Member {
   employeeId: string;
@@ -28,6 +28,7 @@ interface Member {
 interface TeamDay {
   date: string;
   restDay: boolean;
+  holiday?: { nameAr: string; nameEn: string } | null;
   present: number;
   late: number;
   onLeave: number;
@@ -53,6 +54,8 @@ export default function Team() {
         return <Badge tone="success" label={t('في الموعد', 'On time')} />;
       case 'late':
         return <Badge tone="warning" label={t(`متأخر ${m.lateMinutes} د`, `${m.lateMinutes} min late`)} />;
+      case 'holiday':
+        return <Badge tone="accent" label={t('إجازة رسمية', 'Public holiday')} />;
       case 'leave':
         return <Badge tone="accent" label={t('إجازة', 'On leave')} />;
       case 'absent':
@@ -63,7 +66,7 @@ export default function Team() {
   };
 
   // Absent people first, then late, so the ones to follow up on are at the top.
-  const order: Record<Status, number> = { absent: 0, late: 1, onTime: 2, leave: 3, off: 4 };
+  const order: Record<Status, number> = { absent: 0, late: 1, onTime: 2, leave: 3, holiday: 4, off: 5 };
   const members = [...(data?.members ?? [])].sort((a, b) => order[a.status] - order[b.status] || a.fullName.localeCompare(b.fullName));
   const prev = rtl ? 'chevronRight' : 'chevronLeft';
   const next = rtl ? 'chevronLeft' : 'chevronRight';
@@ -114,7 +117,8 @@ export default function Team() {
           </Card>
         </FadeIn>
       ) : null}
-      {data?.restDay ? <Notice text={t('اليوم ده إجازة أسبوعية.', 'This is a weekly rest day.')} /> : null}
+      {data?.holiday ? <Notice text={t(`النهارده إجازة رسمية: ${data.holiday.nameAr}`, `Public holiday today: ${data.holiday.nameEn}`)} /> : null}
+      {!data?.holiday && data?.restDay ? <Notice text={t('اليوم ده إجازة أسبوعية.', 'This is a weekly rest day.')} /> : null}
       {data && !members.length ? <Empty text={t('مفيش حد في فريقك لسه.', 'Nobody on your team yet.')} /> : null}
 
       {members.map((m, i) => (

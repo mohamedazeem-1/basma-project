@@ -6,6 +6,7 @@ import { CompaniesService } from '../companies/companies.service.js';
 import { EmployeesService } from '../employees/employees.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { config } from '../config.js';
+import { ScheduleService } from '../schedule/schedule.service.js';
 import { addDays, cairoParts, hhmmToMinutes, todayInCairo, weekday } from '../common/dates.js';
 import type { CompanySettings } from '../companies/company-settings.js';
 import { distanceMeters } from './geo.js';
@@ -41,6 +42,14 @@ export interface AttendanceRecord {
   withinGeofence: boolean | null;
   lateMinutes: number;
   workedMinutes: number;
+  /** Working day, weekly rest day or official holiday, and the shift it was measured against. */
+  dayType: 'work' | 'rest' | 'holiday';
+  shiftId: string | null;
+  scheduledMinutes: number;
+  overtimeDayMinutes: number;
+  overtimeNightMinutes: number;
+  /** Work on a rest day or holiday. */
+  overtimeRestMinutes: number;
   /** The check-in selfie, if one was taken and not yet deleted. */
   selfieId: string | null;
 }
@@ -73,6 +82,12 @@ function toRecord(r: Record<string, any>): AttendanceRecord {
     withinGeofence: r.within_geofence,
     lateMinutes: r.late_minutes,
     workedMinutes: r.worked_minutes,
+    dayType: r.day_type,
+    shiftId: r.shift_id,
+    scheduledMinutes: r.scheduled_minutes,
+    overtimeDayMinutes: r.overtime_day_minutes,
+    overtimeNightMinutes: r.overtime_night_minutes,
+    overtimeRestMinutes: r.overtime_rest_minutes,
     selfieId: r.selfie_id ?? null,
   };
 }
@@ -88,6 +103,7 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     private readonly db: DbService,
     private readonly companies: CompaniesService,
     private readonly employees: EmployeesService,
+    private readonly schedule: ScheduleService,
   ) {}
 
   /** Selfies older than 90 days are deleted: once at start-up, then every hour. */
@@ -245,8 +261,6 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
         if (user.role !== 'manager' || !user.employeeId) throw new ForbiddenException();
         scope = `and e.manager_id = $${params.push(user.employeeId)}`;
       }
-      const settings = await this.companies.settings(tx);
-      const restDay = settings.weekendDays.includes(weekday(date));
       const r = await tx.query(
         `select e.id, e.full_name, e.job_title, e.phone, a.check_in, a.check_out, a.check_in_method, a.within_geofence, a.late_minutes, sf.id as selfie_id,
                 exists (select 1 from leave_requests l where l.employee_id = e.id and l.status = 'approved' and $1 between l.start_date and l.end_date) as on_leave
@@ -260,6 +274,8 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
          order by e.full_name`,
         params,
       );
+      const plans = await this.schedule.plans(tx, date, date, r.rows.map((x) => x.id));
+      const dayOf = (id: string) => plans.get(id)?.get(date)?.dayType ?? 'work';
       const members = r.rows.map((x) => ({
         employeeId: x.id as string,
         fullName: x.full_name as string,
@@ -271,12 +287,20 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
         withinGeofence: x.within_geofence as boolean | null,
         lateMinutes: (x.late_minutes as number | null) ?? 0,
         selfieId: x.selfie_id as string | null,
-        status: (x.check_in ? (x.late_minutes > 0 ? 'late' : 'onTime') : x.on_leave ? 'leave' : restDay ? 'off' : 'absent') as 'onTime' | 'late' | 'leave' | 'absent' | 'off',
+        status: (x.check_in
+          ? x.late_minutes > 0 ? 'late' : 'onTime'
+          : x.on_leave ? 'leave'
+          : dayOf(x.id) === 'holiday' ? 'holiday'
+          : dayOf(x.id) === 'rest' ? 'off'
+          : 'absent') as 'onTime' | 'late' | 'leave' | 'absent' | 'off' | 'holiday',
       }));
       const count = (s: string) => members.filter((m) => m.status === s).length;
+      const holiday = (await tx.query('select name_ar, name_en from public_holidays where date = $1', [date])).rows[0];
       return {
         date,
-        restDay,
+        // Nobody is due in (rest day or holiday for everyone in the list).
+        restDay: members.length > 0 && members.every((m) => dayOf(m.employeeId) !== 'work'),
+        holiday: holiday ? { nameAr: holiday.name_ar as string, nameEn: holiday.name_en as string } : null,
         present: count('onTime') + count('late'),
         late: count('late'),
         onLeave: count('leave'),
@@ -294,22 +318,28 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       let scope = '';
       if (user.role === 'manager') scope = `and (e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`;
       const r = await tx.query(
-        `select count(*)::int as total,
-                count(a.check_in)::int as present,
-                count(*) filter (where a.late_minutes > 0)::int as late,
-                count(*) filter (where a.check_in is not null and a.check_out is null)::int as "stillIn"
+        `select e.id, a.check_in, a.check_out, coalesce(a.late_minutes, 0) as late_minutes,
+                exists (select 1 from leave_requests l where l.employee_id = e.id and l.status = 'approved' and $1 between l.start_date and l.end_date) as on_leave
          from employees e left join attendance_records a on a.employee_id = e.id and a.work_date = $1
          where e.status = 'active' and e.hire_date <= $1 ${scope}`,
         params,
       );
-      const s = r.rows[0];
-      const onLeave = await tx.query(
-        `select count(distinct l.employee_id)::int as n from leave_requests l join employees e on e.id = l.employee_id
-         where l.status = 'approved' and $1 between l.start_date and l.end_date ${scope}`,
-        params,
-      );
-      const leave = onLeave.rows[0].n as number;
-      return { date, ...s, onLeave: leave, absent: Math.max(0, s.total - s.present - leave) };
+      const plans = await this.schedule.plans(tx, date, date, r.rows.map((x) => x.id));
+      const due = (id: string) => (plans.get(id)?.get(date)?.dayType ?? 'work') === 'work';
+      const rows = r.rows;
+      const present = rows.filter((x) => x.check_in).length;
+      const onLeave = rows.filter((x) => !x.check_in && x.on_leave).length;
+      return {
+        date,
+        total: rows.length,
+        present,
+        late: rows.filter((x) => x.late_minutes > 0).length,
+        stillIn: rows.filter((x) => x.check_in && !x.check_out).length,
+        onLeave,
+        // Absent: due in today (not a rest day or holiday for them), no check-in, not on leave.
+        absent: rows.filter((x) => !x.check_in && !x.on_leave && due(x.id)).length,
+        off: rows.filter((x) => !x.check_in && !x.on_leave && !due(x.id)).length,
+      };
     });
   }
 
@@ -352,7 +382,19 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       [companyId, employeeId, ev.kind, ev.at, ev.method, ev.lat ?? null, ev.lng ?? null, withinGeofence, ev.clientRef ?? null],
     );
 
-    const { date: workDate } = cairoParts(ev.at);
+    let { date: workDate } = cairoParts(ev.at);
+    // A night shift's check-out after midnight belongs to the day it started: yesterday's
+    // record is still open, today has no check-in, and the shift is under 16 hours long.
+    if (ev.kind === 'out') {
+      const prev = addDays(workDate, -1);
+      const open = await tx.query(
+        `select y.check_in from attendance_records y
+         where y.employee_id = $1 and y.work_date = $2 and y.check_in is not null and y.check_out is null
+           and not exists (select 1 from attendance_records t where t.employee_id = $1 and t.work_date = $3 and t.check_in is not null)`,
+        [employeeId, prev, workDate],
+      );
+      if (open.rows[0] && ev.at.getTime() - open.rows[0].check_in.getTime() < 16 * 3_600_000) workDate = prev;
+    }
     // Earliest check-in and latest check-out of the day win.
     const upsert =
       ev.kind === 'in'
@@ -373,15 +415,9 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     const params = ev.kind === 'in' ? [companyId, employeeId, workDate, ev.at, ev.method, withinGeofence] : [companyId, employeeId, workDate, ev.at];
     const row = (await tx.query(upsert, params)).rows[0];
 
-    const late = row.check_in ? Math.max(0, cairoParts(row.check_in).minutes - hhmmToMinutes(settings.workStart)) : 0;
-    const lateMinutes = late > settings.graceMinutes ? late : 0;
-    const workedMinutes = row.check_in && row.check_out && row.check_out > row.check_in ? Math.floor((row.check_out - row.check_in) / 60_000) : 0;
-    const updated = await tx.query('update attendance_records set late_minutes = $2, worked_minutes = $3 where id = $1 returning *', [
-      row.id,
-      lateMinutes,
-      workedMinutes,
-    ]);
-    return { record: toRecord(updated.rows[0]), created: true };
+    // Lateness and overtime against the employee's shift that day (or rest day / holiday).
+    const updated = await this.schedule.apply(tx, row, undefined, settings);
+    return { record: toRecord(updated), created: true };
   }
 
   /** Returns whether the punch is inside the office geofence (null when it cannot be told). */

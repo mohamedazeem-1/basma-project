@@ -11,7 +11,7 @@ export interface AuditRow {
   actorName: string | null;
   actorRole: Role | null;
   action: string;
-  entity: 'employee' | 'payroll' | 'company';
+  entity: 'employee' | 'payroll' | 'company' | 'shift' | 'holiday';
   entityId: string | null;
   entityLabel: string | null;
   changes: Record<string, unknown> | null;
@@ -34,6 +34,13 @@ const ACTION: Record<string, [string, string]> = {
   'payroll.approve': ['اعتمد المسير', 'Approved payroll'],
   'payroll.bank_file': ['نزّل ملف البنك', 'Downloaded the bank file'],
   'company.update': ['غيّر إعدادات الشركة', 'Changed company settings'],
+  'shift.create': ['عمل وردية', 'Created a shift'],
+  'shift.update': ['عدّل وردية', 'Edited a shift'],
+  'shift.delete': ['مسح وردية', 'Deleted a shift'],
+  'holiday.import': ['ضاف العطلات الرسمية المقترحة', 'Added the suggested holidays'],
+  'holiday.create': ['ضاف عطلة رسمية', 'Added a holiday'],
+  'holiday.update': ['عدّل عطلة رسمية', 'Edited a holiday'],
+  'holiday.delete': ['مسح عطلة رسمية', 'Deleted a holiday'],
 };
 
 const FIELD: Record<string, [string, string]> = {
@@ -59,6 +66,22 @@ const FIELD: Record<string, [string, string]> = {
   lastDay: ['آخر يوم', 'Last day'],
   terminationType: ['سبب الإنهاء', 'Reason'],
   employees: ['عدد الموظفين', 'Employees'],
+  shiftId: ['الوردية', 'Shift'],
+  startTime: ['من', 'Starts'],
+  endTime: ['لحد', 'Ends'],
+  breakMinutes: ['الراحة (دقيقة)', 'Break (min)'],
+  graceMinutes: ['السماح (دقيقة)', 'Grace (min)'],
+  workDays: ['أيام الشغل', 'Working days'],
+  isActive: ['شغّالة', 'Active'],
+  date: ['التاريخ', 'Date'],
+  nameAr: ['الاسم', 'Name'],
+  tentative: ['تقديري', 'Estimated'],
+  added: ['اتضاف', 'Added'],
+  'settings.overtimeFromAttendance': ['الإضافي من الحضور', 'Overtime from attendance'],
+  'settings.overtimeMinMinutes': ['أقل إضافي (دقيقة)', 'Minimum overtime (min)'],
+  'settings.nightStart': ['بداية الليل', 'Night starts'],
+  'settings.nightEnd': ['نهاية الليل', 'Night ends'],
+  'settings.deductAbsence': ['خصم الغياب', 'Deduct absence'],
   adjustments: ['تعديلات يدوية', 'Manual adjustments'],
   totals: ['الإجمالي', 'Totals'],
   name: ['اسم الشركة', 'Company name'],
@@ -206,6 +229,7 @@ export class AuditTrail {
     if (r.entity === 'employee') return ['/app/employees', r.entityId];
     if (r.entity === 'payroll') return ['/app/payroll', r.entityId];
     if (r.entity === 'company') return ['/app/settings'];
+    if (r.entity === 'shift' || r.entity === 'holiday') return ['/app/schedule'];
     return null;
   }
 

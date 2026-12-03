@@ -19,6 +19,15 @@ export interface CompanySettings {
    * Company setting until the legal review confirms the figure (see docs/legal-review.md).
    */
   casualLeaveDaysPerYear: number;
+  /** Overtime hours in payroll come from attendance (hand-entered hours still override them). */
+  overtimeFromAttendance: boolean;
+  /** Staying less than this after the shift ends is not overtime. */
+  overtimeMinMinutes: number;
+  /** Night overtime window, Cairo time ('HH:mm'); it may wrap past midnight. */
+  nightStart: string;
+  nightEnd: string;
+  /** Deduct a day's wage for each working day with no check-in, no leave and no holiday. */
+  deductAbsence: boolean;
   /** Text for the public careers page (shown only when the company has a slug). */
   careers: { aboutAr: string; aboutEn: string };
 }
@@ -33,6 +42,11 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   geofence: null,
   requireGeofence: false,
   casualLeaveDaysPerYear: 6,
+  overtimeFromAttendance: true,
+  overtimeMinMinutes: 30,
+  nightStart: '19:00',
+  nightEnd: '07:00',
+  deductAbsence: false,
   careers: { aboutAr: '', aboutEn: '' },
 };
 

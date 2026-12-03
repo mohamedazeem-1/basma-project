@@ -7,7 +7,12 @@ import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import type { AttendanceRecord, Employee, LeaveRequest } from '../core/models';
 import { Icon } from '../shared/icon';
 
-type Status = 'onTime' | 'late' | 'leave' | 'absent' | 'off';
+type Status = 'onTime' | 'late' | 'leave' | 'absent' | 'off' | 'holiday';
+
+interface TeamDay {
+  holiday: { nameAr: string; nameEn: string } | null;
+  members: Array<{ employeeId: string; status: Status }>;
+}
 type Filter = 'all' | 'late' | 'absent' | 'leave';
 
 interface Row {
@@ -30,7 +35,10 @@ function cairoToday(): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'الحضور اليومي' | t: 'Daily attendance' }}</h1>
-          <span class="caption">{{ date() | d: 'long' }}</span>
+          <span class="caption">
+            {{ date() | d: 'long' }}
+            @if (team.value()?.holiday; as h) { · <span class="badge accent">{{ i18n.t('إجازة رسمية: ' + h.nameAr, 'Official holiday: ' + h.nameEn) }}</span> }
+          </span>
         </div>
         @if (canQr()) {
           <div class="actions">
@@ -98,6 +106,10 @@ function cairoToday(): string {
                       @case ('leave') { <span class="badge accent">{{ 'إجازة' | t: 'On leave' }}</span> }
                       @case ('absent') { <span class="badge danger">{{ 'غايب' | t: 'Absent' }}</span> }
                       @case ('off') { <span class="badge">{{ 'راحة' | t: 'Rest day' }}</span> }
+                      @case ('holiday') { <span class="badge accent">{{ 'إجازة رسمية' | t: 'Holiday' }}</span> }
+                    }
+                    @if (overtime(r.record); as ot) {
+                      <span class="badge plain" [title]="'ساعات إضافية محسوبة من الوردية' | t: 'Overtime worked out from the shift'">+{{ ot }} {{ 'إضافي' | t: 'overtime' }}</span>
                     }
                   </td>
                   <td>
@@ -178,7 +190,7 @@ function cairoToday(): string {
 export class Attendance {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
-  private readonly i18n = inject(I18n);
+  protected readonly i18n = inject(I18n);
 
   protected readonly today = cairoToday();
   protected readonly date = signal(this.today);
@@ -193,13 +205,19 @@ export class Attendance {
     loader: ({ params }) => this.api.get<AttendanceRecord[]>('/attendance', { from: params, to: params }),
   });
   protected readonly leaves = resource({ loader: () => this.api.get<LeaveRequest[]>('/leave/requests', { status: 'approved' }) });
+  /** Who is due in that day (shifts, rota, holidays), worked out by the API. */
+  protected readonly team = resource({
+    params: () => (this.canQr() ? this.date() : undefined),
+    loader: ({ params }) => this.api.get<TeamDay>('/attendance/team', { date: params }),
+  });
 
-  protected readonly working = computed(() => this.all().filter((r) => r.status !== 'off'));
+  protected readonly working = computed(() => this.all().filter((r) => r.status !== 'off' && r.status !== 'holiday'));
   private readonly all = computed<Row[]>(() => {
     const date = this.date();
     const weekend = this.auth.company()?.settings.weekendDays ?? [5, 6];
     const restDay = weekend.includes(new Date(`${date}T00:00:00Z`).getUTCDay());
     const byEmp = new Map((this.records.value() ?? []).map((r) => [r.employeeId, r]));
+    const planned = new Map((this.team.value()?.members ?? []).map((m) => [m.employeeId, m.status]));
     const onLeave = new Set((this.leaves.value() ?? []).filter((l) => l.startDate <= date && l.endDate >= date).map((l) => l.employeeId));
     return (this.employees.value() ?? [])
       .filter((e) => e.hireDate <= date)
@@ -208,7 +226,8 @@ export class Attendance {
         const status: Status = record?.checkIn
           ? record.lateMinutes > 0 ? 'late' : 'onTime'
           : onLeave.has(employee.id) ? 'leave'
-          : restDay ? 'off'
+          : planned.get(employee.id) === 'holiday' ? 'holiday'
+          : planned.get(employee.id) === 'off' || (!planned.has(employee.id) && restDay) ? 'off'
           : 'absent';
         return { employee, record, status };
       });
@@ -224,6 +243,12 @@ export class Attendance {
 
   protected count(s: Status): number {
     return this.all().filter((r) => r.status === s).length;
+  }
+
+  /** Overtime on the day as h:mm, or null. */
+  protected overtime(r: AttendanceRecord | null): string | null {
+    const m = r ? (r.overtimeDayMinutes ?? 0) + (r.overtimeNightMinutes ?? 0) + (r.overtimeRestMinutes ?? 0) : 0;
+    return m > 0 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : null;
   }
 
   protected method(r: AttendanceRecord | null): string {

@@ -40,6 +40,8 @@ export class CreateEmployeeDto {
   @IsOptional() @IsUUID() departmentId?: string;
   @IsOptional() @IsUUID() managerId?: string;
   @IsOptional() @IsString() @MaxLength(120) jobTitle?: string;
+  /** Usual shift; null = the company's working hours. */
+  @IsOptional() @IsUUID() shiftId?: string | null;
   @IsISO8601({ strict: true }) hireDate: string;
   @IsNumber(MONEY) @Min(0) basicSalary: number;
   @IsOptional() @IsNumber(MONEY) @Min(0) allowances?: number;

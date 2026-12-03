@@ -25,6 +25,11 @@ export interface CompanySettings {
   geofence: { lat: number; lng: number; radiusM: number } | null;
   requireGeofence: boolean;
   casualLeaveDaysPerYear: number;
+  overtimeFromAttendance: boolean;
+  overtimeMinMinutes: number;
+  nightStart: string;
+  nightEnd: string;
+  deductAbsence: boolean;
   careers: { aboutAr: string; aboutEn: string };
 }
 
@@ -65,6 +70,8 @@ export interface Employee {
   managerId: string | null;
   managerName: string | null;
   jobTitle: string | null;
+  shiftId?: string | null;
+  shiftName?: string | null;
   hireDate: string;
   basicSalary?: number;
   allowances?: number;
@@ -74,6 +81,33 @@ export interface Employee {
   status: 'active' | 'terminated';
   terminationDate: string | null;
   terminationType: string | null;
+}
+
+export interface ShiftWarning {
+  code: 'WORK_OVER_8H' | 'PRESENCE_OVER_10H' | 'BREAK_TOO_SHORT' | 'WEEK_OVER_48H' | 'NO_WEEKLY_REST' | 'SEVEN_DAYS_IN_A_ROW';
+  message: string;
+}
+
+export interface Shift {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  breakMinutes: number;
+  graceMinutes: number;
+  workDays: number[];
+  isActive: boolean;
+  workHours: number;
+  employees: number;
+  warnings: ShiftWarning[];
+}
+
+export interface Holiday {
+  id: string;
+  date: string;
+  nameAr: string;
+  nameEn: string;
+  tentative: boolean;
 }
 
 export interface AttendanceRecord {
@@ -87,6 +121,13 @@ export interface AttendanceRecord {
   withinGeofence: boolean | null;
   lateMinutes: number;
   workedMinutes: number;
+  dayType?: 'work' | 'rest' | 'holiday';
+  shiftId?: string | null;
+  scheduledMinutes?: number;
+  overtimeDayMinutes?: number;
+  overtimeNightMinutes?: number;
+  /** Work on a rest day or official holiday. */
+  overtimeRestMinutes?: number;
   /** The check-in selfie (kept 90 days). */
   selfieId?: string | null;
 }
@@ -147,6 +188,11 @@ export interface PayrollLine {
   fixedPay: number;
   unpaidLeaveDays: number;
   unpaidLeaveDeduction: number;
+  absentDays: number;
+  absenceDeduction: number;
+  overtimeDayHours: number;
+  overtimeNightHours: number;
+  overtimeRestHours: number;
   overtime: number;
   bonus: number;
   gross: number;

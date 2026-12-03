@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { I18n, TPipe } from '../core/i18n';
 import { ROLE } from '../core/labels';
-import type { Department, Employee, Role } from '../core/models';
+import type { Department, Employee, Role, Shift } from '../core/models';
 
 interface Model {
   code: string;
@@ -20,6 +20,7 @@ interface Model {
   jobTitle: string;
   departmentId: string;
   managerId: string;
+  shiftId: string;
   hireDate: string;
   basicSalary: number | null;
   allowances: number | null;
@@ -34,7 +35,7 @@ interface Model {
 
 const EMPTY: Model = {
   code: '', fullName: '', fullNameEn: '', nationalId: '', birthDate: '', gender: '', phone: '', email: '',
-  hasDisability: false, hazardousWork: false, jobTitle: '', departmentId: '', managerId: '',
+  hasDisability: false, hazardousWork: false, jobTitle: '', departmentId: '', managerId: '', shiftId: '',
   hireDate: new Date().toISOString().slice(0, 10), basicSalary: null, allowances: 0, insurableWage: null,
   bankName: '', bankAccount: '', createLogin: true, loginEmail: '', loginPassword: '', loginRole: 'employee',
 };
@@ -146,6 +147,17 @@ const NEW_DEPARTMENT = '__new__';
             </select>
           </label>
           <label class="field">
+            <span class="label">{{ 'الوردية' | t: 'Shift' }}</span>
+            <select class="input" name="shiftId" [(ngModel)]="m().shiftId">
+              <option value="">{{ 'مواعيد الشركة العادية' | t: 'Company working hours' }}</option>
+              @for (s of shifts.value() ?? []; track s.id) {
+                @if (s.isActive || s.id === m().shiftId) {
+                  <option [value]="s.id">{{ s.name }} · {{ s.startTime }}–{{ s.endTime }}</option>
+                }
+              }
+            </select>
+          </label>
+          <label class="field">
             <span class="label">{{ 'تاريخ التعيين' | t: 'Hire date' }}</span>
             <input class="input" type="date" name="hireDate" required [(ngModel)]="m().hireDate" />
           </label>
@@ -241,6 +253,7 @@ export class EmployeeForm {
 
   protected readonly departments = resource({ loader: () => this.api.get<Department[]>('/company/departments') });
   protected readonly employees = resource({ loader: () => this.api.get<Employee[]>('/employees') });
+  protected readonly shifts = resource({ loader: () => this.api.get<Shift[]>('/shifts') });
   protected readonly managers = computed(() => (this.employees.value() ?? []).filter((e) => e.id !== this.id()));
 
   private readonly existing = resource({
@@ -257,7 +270,7 @@ export class EmployeeForm {
         code: e.code, fullName: e.fullName, fullNameEn: e.fullNameEn ?? '', nationalId: e.nationalId ?? '',
         birthDate: e.birthDate ?? '', gender: e.gender ?? '', phone: e.phone ?? '', email: e.email ?? '',
         hasDisability: e.hasDisability, hazardousWork: e.hazardousWork, jobTitle: e.jobTitle ?? '',
-        departmentId: e.departmentId ?? '', managerId: e.managerId ?? '', hireDate: e.hireDate,
+        departmentId: e.departmentId ?? '', managerId: e.managerId ?? '', shiftId: e.shiftId ?? '', hireDate: e.hireDate,
         basicSalary: e.basicSalary ?? null, allowances: e.allowances ?? 0, insurableWage: e.insurableWage ?? null,
         bankName: e.bankName ?? '', bankAccount: e.bankAccount ?? '', createLogin: false,
       });
@@ -292,6 +305,7 @@ export class EmployeeForm {
         jobTitle: opt(m.jobTitle),
         departmentId: departmentId || undefined,
         managerId: m.managerId || undefined,
+        shiftId: m.shiftId || null,
         hireDate: m.hireDate,
         basicSalary: Number(m.basicSalary),
         allowances: Number(m.allowances ?? 0),

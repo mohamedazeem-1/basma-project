@@ -59,3 +59,40 @@ test('date helpers (Cairo time, working days, periods)', () => {
   assert.equal(completedYears('2020-03-15', '2026-03-14'), 5);
   assert.equal(completedYears('2020-03-15', '2026-03-15'), 6);
 });
+
+test('shift law checks (Labour Law 14/2025)', async () => {
+  const { shiftWarnings, shiftLength } = await import('../dist/schedule/schedule-rules.js');
+  const codes = (s: object) => shiftWarnings(s).map((w: { code: string }) => w.code);
+  assert.deepEqual(codes({ startTime: '09:00', endTime: '17:00', breakMinutes: 60, workDays: [0, 1, 2, 3, 4] }), []);
+  assert.deepEqual(codes({ startTime: '07:00', endTime: '19:00', breakMinutes: 30, workDays: [0, 1, 2, 3, 4, 6] }), ['WORK_OVER_8H', 'PRESENCE_OVER_10H', 'BREAK_TOO_SHORT', 'WEEK_OVER_48H']);
+  assert.deepEqual(codes({ startTime: '09:00', endTime: '15:00', breakMinutes: 0, workDays: [0, 1, 2, 3, 4, 5, 6] }), ['BREAK_TOO_SHORT', 'NO_WEEKLY_REST']);
+  assert.equal(shiftLength('22:00', '06:00'), 480);
+});
+
+test('lateness and overtime for one day', async () => {
+  const { dayFigures, nightMinutes } = await import('../dist/schedule/schedule-rules.js');
+  const o = { overtimeMinMinutes: 30, nightStart: '19:00', nightEnd: '07:00' };
+  const day = { dayType: 'work', shiftId: 's', startTime: '09:00', endTime: '17:00', breakMinutes: 60, graceMinutes: 15 };
+  // 09:40 → 20:30: 40 late; 17:00–19:00 day overtime, 19:00–20:30 night.
+  assert.deepEqual(dayFigures(day, 580, 1230, o), { lateMinutes: 40, workedMinutes: 650, scheduledMinutes: 420, overtimeDayMinutes: 120, overtimeNightMinutes: 90, overtimeRestMinutes: 0 });
+  // Within grace, and 20 minutes after the end is under the minimum.
+  const short = dayFigures(day, 550, 1040, o);
+  assert.equal(short.lateMinutes, 0);
+  assert.equal(short.overtimeDayMinutes + short.overtimeNightMinutes, 0);
+  // Rest day: all of it is rest-day overtime.
+  assert.equal(dayFigures({ dayType: 'rest', shiftId: null }, 600, 840, o).overtimeRestMinutes, 240);
+  // Night shift 22:00–06:00, out at 07:30 next day: 06:00–07:00 night, 07:00–07:30 day.
+  const night = dayFigures({ dayType: 'work', shiftId: 'n', startTime: '22:00', endTime: '06:00', breakMinutes: 60, graceMinutes: 15 }, 1325, 1890, o);
+  assert.deepEqual([night.lateMinutes, night.overtimeNightMinutes, night.overtimeDayMinutes, night.scheduledMinutes], [0, 60, 30, 420]);
+  assert.equal(nightMinutes(0, 1440, '19:00', '07:00'), 720);
+});
+
+test('Sham El-Nessim follows Coptic Easter', async () => {
+  const { orthodoxEaster, suggestedHolidays } = await import('../dist/schedule/egypt-holidays.js');
+  assert.equal(orthodoxEaster(2025), '2025-04-20');
+  assert.equal(orthodoxEaster(2026), '2026-04-12');
+  assert.equal(orthodoxEaster(2027), '2027-05-02');
+  const h = suggestedHolidays(2027);
+  assert.ok(h.some((x: { date: string; nameEn: string }) => x.date === '2027-05-03' && x.nameEn === 'Sham El-Nessim'));
+  assert.ok(h.filter((x: { tentative: boolean }) => x.tentative).length >= 5);
+});

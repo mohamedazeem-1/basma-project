@@ -50,7 +50,16 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
               @if (l.unpaidLeaveDeduction) {
                 <div><span>{{ 'إجازة بدون راتب' | t: 'Unpaid leave' }} ({{ l.unpaidLeaveDays }} {{ 'يوم' | t: 'days' }})</span><span class="neg">−{{ l.unpaidLeaveDeduction | money }}</span></div>
               }
+              @if (l.absenceDeduction) {
+                <div><span>{{ 'غياب' | t: 'Absence' }} ({{ l.absentDays }} {{ 'يوم' | t: 'days' }})</span><span class="neg">−{{ l.absenceDeduction | money }}</span></div>
+              }
               <div><span>{{ 'ساعات إضافية' | t: 'Overtime' }}@if (overtimeHours()) { ({{ overtimeHours() }} {{ 'ساعة' | t: 'h' }}) }</span><span>{{ l.overtime ? '+' : '' }}{{ l.overtime | money }}</span></div>
+              @if (overtimeHours()) {
+                <div class="sub-kv">
+                  <span>{{ 'نهاري' | t: 'Day' }} {{ l.overtimeDayHours }} · {{ 'ليلي' | t: 'Night' }} {{ l.overtimeNightHours }} · {{ 'راحة وعطلات' | t: 'Rest days and holidays' }} {{ l.overtimeRestHours }}</span>
+                  <span>{{ overtimeSource() }}</span>
+                </div>
+              }
               <div><span>{{ 'مكافأة' | t: 'Bonus' }}</span><span>{{ l.bonus ? '+' : '' }}{{ l.bonus | money }}</span></div>
               <div class="total"><span>{{ 'الإجمالي' | t: 'Gross' }}</span><span>{{ l.gross | money }}</span></div>
             </div>
@@ -106,6 +115,7 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
     </dialog>
   `,
   styles: `
+    .sub-kv { font-size: 13px; color: var(--ink-muted, var(--muted)); display: flex; justify-content: space-between; gap: 8px; margin-top: -6px; }
     .hero { flex-direction: row; align-items: center; flex-wrap: wrap; }
     .grow { flex-grow: 1; }
     .neg { color: var(--danger); }
@@ -132,8 +142,14 @@ export class Payslip {
   protected readonly divisor = computed(() => this.auth.company()?.settings.dailyDivisor ?? 30);
   private readonly savedAdj = computed(() => this.run.value()?.adjustments.find((a) => a.employeeId === this.employeeId()));
   protected readonly overtimeHours = computed(() => {
+    const l = this.line();
+    return l ? Math.round(((l.overtimeDayHours ?? 0) + (l.overtimeNightHours ?? 0) + (l.overtimeRestHours ?? 0)) * 100) / 100 : 0;
+  });
+  /** Hours typed in for this run, or worked out from attendance. */
+  protected readonly overtimeSource = computed(() => {
     const a = this.savedAdj();
-    return a ? (a.overtimeDayHours ?? 0) + (a.overtimeNightHours ?? 0) + (a.overtimeRestDayHours ?? 0) : 0;
+    const manual = a && (a.overtimeDayHours !== undefined || a.overtimeNightHours !== undefined || a.overtimeRestDayHours !== undefined);
+    return manual ? this.i18n.t('متعدّلة يدوي', 'entered by hand') : this.i18n.t('من الحضور', 'from attendance');
   });
 
   private readonly editDialog = viewChild.required<ElementRef<HTMLDialogElement>>('editDialog');

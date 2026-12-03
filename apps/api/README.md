@@ -57,9 +57,10 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | Area | Endpoints | Who |
 |---|---|---|
 | auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
-| company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence), `GET·POST company/departments` | owner, hr edit |
+| company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence, overtime and absence), `GET·POST company/departments` | owner, hr edit |
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
+| schedule | `GET shifts`, `POST shifts/check` (Law 14/2025 warnings without saving), `POST·PATCH·DELETE shifts`, `GET·PUT rota?from=&to=` (per-day overrides), `GET holidays?year=`, `GET holidays/suggested`, `POST holidays/import`, `POST·PATCH·DELETE holidays` | owner, hr edit shifts and holidays; managers edit the rota; everyone reads holidays |
 | leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
 | payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
 | rules | `GET rules/:country` | signed in (read only) |
@@ -123,12 +124,38 @@ other.
 - The web app shows it under "Audit log" (filters by area and date) and on each employee's
   "Change history" tab.
 
+## Shifts, holidays and overtime
+
+What an employee is expected to work on a day comes from, in order: a public holiday, the
+weekly rota (a shift or a day off for that date), the employee's own shift, then the company's
+working hours and rest days from settings.
+
+- A shift has a start, an end (it can pass midnight), a break, a grace period and working days.
+  Saving one returns warnings, not errors: more than 8 working hours, more than 10 hours on site,
+  a break under one hour, more than 48 hours a week, no weekly rest day. The rota also warns on
+  seven working days in a row.
+- Each check-out stores the day type (work, rest, holiday), the scheduled minutes and overtime
+  minutes split into day, night (19:00 to 07:00 by default) and rest-day/holiday. A night-shift
+  check-out is attached to the day before when that day is still open.
+- Overtime under `overtimeMinMinutes` (30 by default) is ignored. Work on a rest day or a public
+  holiday counts in full as rest-day overtime.
+- Payroll sums those minutes for the month when `overtimeFromAttendance` is on. Hours typed into a
+  run's adjustments win over attendance. With `deductAbsence` on, each working day up to
+  yesterday with no check-in and no approved leave is deducted at the daily wage.
+- Changing a shift, an employee's shift or a holiday recomputes attendance from the start of
+  last month. Leave requests count working days from the same plan, so rest days and holidays
+  are not taken from the balance.
+- `GET holidays/suggested` lists Egypt's fixed holidays and estimated Islamic ones for 2026 and
+  2027 (marked tentative). HR confirms or moves them when the official decree is published.
+
 ## Payroll calculation notes
 
 - Fixed pay = basic + allowances. A month the employee joined or left in is paid per calendar
   day at the daily wage (monthly ÷ company divisor, 30 by default).
 - Approved unpaid leave is deducted per calendar day at the daily wage.
-- Overtime: hours × hourly wage of basic + allowances × (1 + premium from the rule pack).
+- Overtime: hours × hourly wage of basic + allowances × (1 + premium from the rule pack), split
+  into day, night and rest-day hours (see above).
+- Absence (when on): daily wage × absent days.
 - Insurance, salary tax, Martyrs Fund and net come from `calculateMonthlyPayroll`.
 - Approving a run locks it; the bank file can only be exported from an approved run.
 
@@ -136,5 +163,5 @@ other.
 
 Notifications are in the app only (no push yet). From the original plan: assets,
 BullMQ background payroll and the insurance / tax export files, performance and training,
-billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel, public holidays,
+billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

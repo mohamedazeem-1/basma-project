@@ -6,7 +6,8 @@ import { EmployeesService } from '../employees/employees.service.js';
 import { RulesService } from '../rules/rules.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
-import { completedYears, maxDate, minDate, todayInCairo, workingDays } from '../common/dates.js';
+import { completedYears, maxDate, minDate, todayInCairo } from '../common/dates.js';
+import { ScheduleService } from '../schedule/schedule.service.js';
 import type { CompanySettings } from '../companies/company-settings.js';
 import type { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto.js';
 
@@ -52,6 +53,7 @@ export class LeaveService {
     private readonly employees: EmployeesService,
     private readonly rules: RulesService,
     private readonly notifications: NotificationsService,
+    private readonly schedule: ScheduleService,
   ) {}
 
   balance(user: AuthUser, employeeId: string, year?: number): Promise<LeaveBalance> {
@@ -194,8 +196,9 @@ export class LeaveService {
       const emp = await this.employees.findRow(tx, employeeId);
       if (emp.status !== 'active') throw new BadRequestException('Employee is not active.');
       const settings = await this.companies.settings(tx);
-      const days = workingDays(dto.startDate, dto.endDate, settings.weekendDays);
-      if (days === 0) throw new BadRequestException('The selected dates are all rest days.');
+      // Rest days of the employee's shift and official holidays don't count.
+      const days = await this.schedule.workingDays(tx, employeeId, dto.startDate, dto.endDate);
+      if (days === 0) throw new BadRequestException('The selected dates are all rest days or holidays.');
 
       const overlap = await tx.query(
         `select 1 from leave_requests where employee_id = $1 and status in ('pending', 'approved')

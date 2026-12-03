@@ -5,6 +5,8 @@ import { hashPassword } from '../auth/password.js';
 import { parseNationalId } from './egypt-id.js';
 import { AuditService, diff } from '../audit/audit.module.js';
 import { blindIndex, openText, sealText } from '../common/crypto.js';
+import { ScheduleService } from '../schedule/schedule.service.js';
+import { addDays, todayInCairo } from '../common/dates.js';
 import type { CreateEmployeeDto, ListEmployeesQuery, TerminateEmployeeDto, UpdateEmployeeDto } from './employees.dto.js';
 
 export interface Employee {
@@ -26,6 +28,8 @@ export interface Employee {
   managerId: string | null;
   managerName: string | null;
   jobTitle: string | null;
+  shiftId: string | null;
+  shiftName: string | null;
   hireDate: string;
   /** Pay fields are left out for managers looking at their team. */
   basicSalary?: number;
@@ -51,6 +55,7 @@ const COLUMNS: Record<string, string> = {
   departmentId: 'department_id',
   managerId: 'manager_id',
   jobTitle: 'job_title',
+  shiftId: 'shift_id',
   hireDate: 'hire_date',
   basicSalary: 'basic_salary',
   allowances: 'allowances',
@@ -63,8 +68,9 @@ const AUDITED = [...Object.keys(COLUMNS), 'nationalId', 'bankAccount'];
 const HIDDEN_IN_LOG = ['nationalId', 'bankAccount'];
 
 const SELECT = `
-  select e.*, d.name as department_name, m.full_name as manager_name
+  select e.*, d.name as department_name, m.full_name as manager_name, sh.name as shift_name
   from employees e
+  left join shifts sh on sh.id = e.shift_id
   left join departments d on d.id = e.department_id
   left join employees m on m.id = e.manager_id`;
 
@@ -92,6 +98,8 @@ function toEmployee(r: Record<string, any>, withPay: boolean): Employee {
     managerId: r.manager_id,
     managerName: r.manager_name,
     jobTitle: r.job_title,
+    shiftId: r.shift_id,
+    shiftName: r.shift_name ?? null,
     hireDate: r.hire_date,
     status: r.status,
     terminationDate: r.termination_date,
@@ -122,6 +130,7 @@ export class EmployeesService {
   constructor(
     private readonly db: DbService,
     private readonly audit: AuditService,
+    private readonly schedule: ScheduleService,
   ) {}
 
   list(user: AuthUser, q: ListEmployeesQuery): Promise<Employee[]> {
@@ -197,6 +206,8 @@ export class EmployeesService {
         await tx.query(`update employees set ${sets.join(', ')}, updated_at = now() where id = $1`, [id, ...Object.values(values)]);
       }
       const after = toEmployee(await this.findRow(tx, id), true);
+      // A new shift changes how this month's (and last month's) days are measured.
+      if (before.shiftId !== after.shiftId) await this.schedule.recompute(tx, addDays(`${todayInCairo().slice(0, 7)}-01`, -31), todayInCairo(), [id]);
       const changes = diff(before as unknown as Record<string, unknown>, after as unknown as Record<string, unknown>, AUDITED, HIDDEN_IN_LOG);
       if (Object.keys(changes).length) {
         await this.audit.record(tx, user, { action: 'employee.update', entity: 'employee', entityId: id, entityLabel: `${after.code} · ${after.fullName}`, changes });

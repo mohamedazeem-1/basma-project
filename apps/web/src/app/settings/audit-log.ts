@@ -9,6 +9,8 @@ const ENTITIES: Array<{ value: string; ar: string; en: string }> = [
   { value: 'employee', ar: 'الموظفين', en: 'Employees' },
   { value: 'payroll', ar: 'الرواتب', en: 'Payroll' },
   { value: 'company', ar: 'الإعدادات', en: 'Settings' },
+  { value: 'shift', ar: 'الورديات', en: 'Shifts' },
+  { value: 'holiday', ar: 'العطلات', en: 'Holidays' },
 ];
 
 /**

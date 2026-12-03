@@ -40,6 +40,11 @@ export class CompanySettingsDto {
   @IsOptional() @ValidateNested() @Type(() => GeofenceDto) geofence?: GeofenceDto | null;
   @IsOptional() @IsBoolean() requireGeofence?: boolean;
   @IsOptional() @IsInt() @Min(0) @Max(30) casualLeaveDaysPerYear?: number;
+  @IsOptional() @IsBoolean() overtimeFromAttendance?: boolean;
+  @IsOptional() @IsInt() @Min(0) @Max(240) overtimeMinMinutes?: number;
+  @IsOptional() @Matches(HHMM) nightStart?: string;
+  @IsOptional() @Matches(HHMM) nightEnd?: string;
+  @IsOptional() @IsBoolean() deductAbsence?: boolean;
   @IsOptional() @ValidateNested() @Type(() => CareersTextDto) careers?: CareersTextDto;
 }
 

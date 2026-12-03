@@ -19,6 +19,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { ResignationsModule } from './resignations/resignations.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { ScheduleModule } from './schedule/schedule.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -32,6 +33,7 @@ import { HealthController } from './health.controller.js';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: Number(process.env.RATE_LIMIT_PER_MINUTE ?? 300) }]),
     DbModule,
     AuditModule,
+    ScheduleModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

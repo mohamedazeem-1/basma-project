@@ -18,7 +18,15 @@ import { RulesService } from '../rules/rules.service.js';
 import { LeaveService } from '../leave/leave.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import type { AuthUser } from '../common/auth-user.js';
-import { eachDay, maxDate, minDate, periodBounds } from '../common/dates.js';
+import { addDays, eachDay, maxDate, minDate, periodBounds, todayInCairo } from '../common/dates.js';
+import { ScheduleService } from '../schedule/schedule.service.js';
+
+interface AttendanceFigures {
+  dayHours: number;
+  nightHours: number;
+  restHours: number;
+  absentDays: number;
+}
 import type { CompanySettings } from '../companies/company-settings.js';
 import type { CreatePayrollRunDto, PayrollAdjustmentDto, SettlementDto } from './payroll.dto.js';
 
@@ -30,6 +38,13 @@ export interface PayrollLine {
   fixedPay: number;
   unpaidLeaveDays: number;
   unpaidLeaveDeduction: number;
+  /** Working days with no check-in, no leave and no holiday (only when the company deducts absence). */
+  absentDays: number;
+  absenceDeduction: number;
+  /** Hours paid as overtime: from attendance, unless entered by hand for this run. */
+  overtimeDayHours: number;
+  overtimeNightHours: number;
+  overtimeRestHours: number;
   overtime: number;
   bonus: number;
   gross: number;
@@ -63,6 +78,11 @@ const LINE_COLUMNS: Array<[keyof PayrollLine, string]> = [
   ['fixedPay', 'fixed_pay'],
   ['unpaidLeaveDays', 'unpaid_leave_days'],
   ['unpaidLeaveDeduction', 'unpaid_leave_deduction'],
+  ['absentDays', 'absent_days'],
+  ['absenceDeduction', 'absence_deduction'],
+  ['overtimeDayHours', 'overtime_day_hours'],
+  ['overtimeNightHours', 'overtime_night_hours'],
+  ['overtimeRestHours', 'overtime_rest_hours'],
   ['overtime', 'overtime'],
   ['bonus', 'bonus'],
   ['gross', 'gross'],
@@ -106,6 +126,7 @@ export class PayrollService {
     private readonly leave: LeaveService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
+    private readonly schedule: ScheduleService,
   ) {}
 
   /** Calculates (or recalculates) the draft run for a month. Approved runs are locked. */
@@ -136,8 +157,9 @@ export class PayrollService {
         )
       ).rows;
 
+      const fromAttendance = await this.attendanceFigures(tx, emps, start, end, settings);
       const lines = emps.map((e) =>
-        this.calculateLine(e, dto.period, rules, settings, adjustments.get(e.id), unpaid.filter((u) => u.employee_id === e.id)),
+        this.calculateLine(e, dto.period, rules, settings, adjustments.get(e.id), unpaid.filter((u) => u.employee_id === e.id), fromAttendance.get(e.id)),
       );
       const totals = this.totals(lines);
 
@@ -271,6 +293,53 @@ export class PayrollService {
   }
 
   /**
+   * Overtime hours and absent days from attendance for the month. Days are measured again first,
+   * so a shift, rota or holiday change since the punches is reflected.
+   */
+  private async attendanceFigures(tx: Tx, emps: Array<Record<string, any>>, start: string, end: string, settings: CompanySettings): Promise<Map<string, AttendanceFigures>> {
+    const out = new Map<string, AttendanceFigures>();
+    if (!emps.length) return out;
+    const ids = emps.map((e) => e.id as string);
+    await this.schedule.recompute(tx, start, end, ids);
+    const sums = await tx.query(
+      `select employee_id, sum(overtime_day_minutes)::int as day, sum(overtime_night_minutes)::int as night, sum(overtime_rest_minutes)::int as rest
+       from attendance_records where work_date between $1 and $2 and employee_id = any($3) group by employee_id`,
+      [start, end, ids],
+    );
+    for (const s of sums.rows) out.set(s.employee_id, { dayHours: round2(s.day / 60), nightHours: round2(s.night / 60), restHours: round2(s.rest / 60), absentDays: 0 });
+
+    if (settings.deductAbsence) {
+      // Only days that are over: today's check-in may still come.
+      const last = minDate(end, addDays(todayInCairo(), -1));
+      if (last >= start) {
+        const plans = await this.schedule.plans(tx, start, last, ids);
+        const present = new Set(
+          (await tx.query('select employee_id, work_date from attendance_records where work_date between $1 and $2 and check_in is not null', [start, last])).rows.map(
+            (r) => `${r.employee_id}|${r.work_date}`,
+          ),
+        );
+        const leaves = (
+          await tx.query(`select employee_id, start_date, end_date from leave_requests where status = 'approved' and start_date <= $2 and end_date >= $1`, [start, last])
+        ).rows;
+        for (const e of emps) {
+          const from = maxDate(start, e.hire_date);
+          const to = e.termination_date ? minDate(last, e.termination_date) : last;
+          let absent = 0;
+          for (const d of from <= to ? eachDay(from, to) : []) {
+            if (plans.get(e.id)?.get(d)?.dayType !== 'work') continue;
+            if (present.has(`${e.id}|${d}`)) continue;
+            if (leaves.some((l) => l.employee_id === e.id && l.start_date <= d && l.end_date >= d)) continue;
+            absent++;
+          }
+          const f = out.get(e.id) ?? { dayHours: 0, nightHours: 0, restHours: 0, absentDays: 0 };
+          out.set(e.id, { ...f, absentDays: absent });
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
    * One employee's month.
    *  - Fixed pay = basic + allowances; a partial month (joined / left during it) is paid
    *    per calendar day at the daily wage (monthly ÷ company divisor).
@@ -284,6 +353,7 @@ export class PayrollService {
     settings: CompanySettings,
     adj: PayrollAdjustmentDto | undefined,
     unpaidLeaves: Array<{ start_date: string; end_date: string }>,
+    fromAttendance?: AttendanceFigures,
   ): PayrollLine {
     const { start, end } = periodBounds(period);
     const monthly = e.basic_salary + e.allowances;
@@ -306,13 +376,21 @@ export class PayrollService {
     unpaidLeaveDays = Math.min(unpaidLeaveDays, paidDays);
     const unpaidLeaveDeduction = round2(Math.min(fixedPay, day * unpaidLeaveDays));
 
+    const absentDays = Math.min(fromAttendance?.absentDays ?? 0, Math.max(0, paidDays - unpaidLeaveDays));
+    const absenceDeduction = round2(Math.min(fixedPay - unpaidLeaveDeduction, day * absentDays));
+
+    // Hours typed in for this run win; otherwise attendance, if the company uses it for overtime.
+    const auto = settings.overtimeFromAttendance ? fromAttendance : undefined;
+    const overtimeDayHours = adj?.overtimeDayHours ?? auto?.dayHours ?? 0;
+    const overtimeNightHours = adj?.overtimeNightHours ?? auto?.nightHours ?? 0;
+    const overtimeRestHours = adj?.overtimeRestDayHours ?? auto?.restHours ?? 0;
     const overtime = round2(
-      overtimePay(adj?.overtimeDayHours ?? 0, 'day', basis, end, rules) +
-        overtimePay(adj?.overtimeNightHours ?? 0, 'night', basis, end, rules) +
-        overtimePay(adj?.overtimeRestDayHours ?? 0, 'restDay', basis, end, rules),
+      overtimePay(overtimeDayHours, 'day', basis, end, rules) +
+        overtimePay(overtimeNightHours, 'night', basis, end, rules) +
+        overtimePay(overtimeRestHours, 'restDay', basis, end, rules),
     );
     const bonus = round2(adj?.bonus ?? 0);
-    const gross = round2(fixedPay - unpaidLeaveDeduction + overtime + bonus);
+    const gross = round2(fixedPay - unpaidLeaveDeduction - absenceDeduction + overtime + bonus);
 
     const fullInsurable = e.insurable_wage ?? monthly;
     const insurable = fullMonth ? fullInsurable : round2(fullInsurable * Math.min(1, paidDays / settings.dailyDivisor));
@@ -326,6 +404,11 @@ export class PayrollService {
       fixedPay,
       unpaidLeaveDays,
       unpaidLeaveDeduction,
+      absentDays,
+      absenceDeduction,
+      overtimeDayHours,
+      overtimeNightHours,
+      overtimeRestHours,
       overtime,
       bonus,
       gross: r.gross,
