@@ -124,8 +124,33 @@ const NAV: NavItem[] = [
       color: var(--nav-ink);
       text-decoration: none;
       font-size: 14px;
+      position: relative;
+      transition:
+        background-color var(--dur) var(--ease-out),
+        color var(--dur) var(--ease-out);
+      app-icon {
+        transition: transform var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+      }
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -14px;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: #2dd4bf;
+        transform: scaleY(0);
+        transition: transform var(--dur) var(--ease-out);
+      }
       &:hover {
         background: rgba(255, 255, 255, 0.05);
+        app-icon {
+          transform: scale(1.08);
+        }
+      }
+      &.active::before {
+        transform: scaleY(1);
       }
       &.active {
         background: var(--nav-item-active);

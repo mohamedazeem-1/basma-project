@@ -4,12 +4,13 @@ import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
+import { CountUp } from '../shared/count-up';
 import type { AttendanceToday, LeaveRequest, PayrollRun } from '../core/models';
 
 /** Screen 02-web-hr/01-dashboard, with the HR modules that exist today. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -28,21 +29,21 @@ import type { AttendanceToday, LeaveRequest, PayrollRun } from '../core/models';
       <div class="stats">
         <div class="stat">
           <div class="label">{{ 'الحاضرين النهارده' | t: 'Present today' }}</div>
-          <div class="value">{{ today.value()?.present ?? '—' }} <span class="of">{{ 'من' | t: 'of' }} {{ today.value()?.total ?? '—' }}</span></div>
+          <div class="value"><span [countUp]="today.value()?.present"></span>&nbsp;<span class="of">{{ 'من' | t: 'of' }} {{ today.value()?.total ?? '—' }}</span></div>
           @if (today.value()?.late) {
             <div class="note late">{{ today.value()!.late }} {{ 'متأخرين عن الدوام' | t: 'late' }}</div>
           }
         </div>
         <div class="stat">
           <div class="label">{{ 'طلبات إجازة مستنية' | t: 'Pending leave requests' }}</div>
-          <div class="value">{{ pending.value()?.length ?? '—' }}</div>
+          <div class="value" [countUp]="pending.value()?.length"></div>
           @if (oldPending() > 0) {
             <div class="note danger">{{ oldPending() }} {{ 'منهم من أكتر من يومين' | t: 'waiting over 2 days' }}</div>
           }
         </div>
         <div class="stat">
           <div class="label">{{ 'في إجازة النهارده' | t: 'On leave today' }}</div>
-          <div class="value">{{ today.value()?.onLeave ?? '—' }}</div>
+          <div class="value" [countUp]="today.value()?.onLeave"></div>
         </div>
         @if (canPayroll()) {
           <div class="stat">

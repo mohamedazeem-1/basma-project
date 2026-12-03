@@ -695,3 +695,240 @@ table.table {
     padding: var(--space-4);
   }
 }
+
+/* ── Motion ───────────────────────────────────────────────────────────────────
+ * Short and calm: things arrive, they don't bounce around. Everything below is turned off
+ * for people who ask the OS for reduced motion (last block of this file).
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* Page sections arrive one after another. */
+.page > * {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+@for $i from 1 through 8 {
+  .page > :nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 45}ms;
+  }
+}
+.stats > *,
+.grid-2 > *,
+.grid-3 > * {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+@for $i from 1 through 6 {
+  .stats > :nth-child(#{$i}),
+  .grid-2 > :nth-child(#{$i}),
+  .grid-3 > :nth-child(#{$i}) {
+    animation-delay: #{80 + ($i - 1) * 50}ms;
+  }
+}
+/* Table rows fade in (only the first rows get a delay so long tables don't drag). */
+table.table tbody tr {
+  animation: fade-in var(--dur) var(--ease-out) both;
+}
+@for $i from 1 through 12 {
+  table.table tbody tr:nth-child(#{$i}) {
+    animation-delay: #{$i * 22}ms;
+  }
+}
+
+/* Cards and stats lift a little under the pointer when they lead somewhere. */
+.stat,
+.card {
+  transition:
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+a.card:hover,
+a.stat:hover,
+.card.hoverable:hover,
+.stat:has(a):hover {
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-2px);
+}
+
+/* Buttons, chips, inputs. */
+.btn,
+.chip,
+.tabs a,
+.tabs button {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.btn:active:not(:disabled),
+.chip:active {
+  transform: scale(0.97);
+}
+.btn.primary:hover:not(:disabled) {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.input,
+.search {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.input:focus,
+.search:focus-within {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 18%, transparent);
+  outline: none;
+}
+table.table tbody tr td {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.badge {
+  animation: pop-in var(--dur) var(--ease-out) both;
+}
+.alert {
+  animation: rise-in var(--dur) var(--ease-out) both;
+}
+
+/* A busy button shows a small spinner: <button class="btn" [class.busy]="saving()">. */
+.btn.busy {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+  &::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-color: var(--on-primary) var(--on-primary) transparent transparent;
+    animation: spin 0.7s linear infinite;
+  }
+  &:not(.primary)::after {
+    border-color: var(--ink) var(--ink) transparent transparent;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Placeholder while data loads: <div class="skeleton" style="height: 20px"></div>. */
+.skeleton {
+  border-radius: var(--radius-md);
+  min-height: 14px;
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--line) 50%, var(--surface-sunken) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+/* Native <dialog>: fades and rises in, the backdrop fades. */
+dialog[open] {
+  animation: pop-in var(--dur) var(--ease-out);
+}
+dialog[open]::backdrop {
+  animation: fade-in var(--dur) var(--ease-out);
+}
+
+/* Bars and meters grow from the start edge. */
+.meter > span,
+.bar > span {
+  animation: grow-x var(--dur-slow) var(--ease-out) both;
+  animation-delay: 150ms;
+}
+[dir='rtl'] .meter > span,
+[dir='rtl'] .bar > span {
+  transform-origin: right;
+}
+[dir='ltr'] .meter > span,
+[dir='ltr'] .bar > span {
+  transform-origin: left;
+}
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  animation: pulse-ring 1.6s var(--ease-out) infinite;
+}
+
+/* Route changes (Router withViewTransitions): only the content area cross-fades. */
+main {
+  view-transition-name: page;
+}
+::view-transition-old(page) {
+  animation: 140ms var(--ease-in-out) both fade-out;
+}
+::view-transition-new(page) {
+  animation: 260ms var(--ease-out) both rise-in;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .skeleton {
+    animation: none;
+  }
+}
