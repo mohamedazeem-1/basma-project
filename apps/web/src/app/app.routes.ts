@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/auth';
+import { adminGuard, adminGuestGuard } from './core/admin-auth';
 
 const HR = roleGuard('owner', 'hr');
 const PAYROLL = roleGuard('owner', 'hr', 'accountant');
@@ -7,6 +8,17 @@ const PAYROLL = roleGuard('owner', 'hr', 'accountant');
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
   { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
+  // Basma's internal admin panel (staff accounts, separate sign-in).
+  { path: 'admin/login', canActivate: [adminGuestGuard], loadComponent: () => import('./admin/admin-login').then((m) => m.AdminLogin) },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/admin-shell').then((m) => m.AdminShell),
+    children: [
+      { path: '', loadComponent: () => import('./admin/admin-companies').then((m) => m.AdminCompanies) },
+      { path: 'rules', loadComponent: () => import('./admin/admin-rules').then((m) => m.AdminRules) },
+    ],
+  },
   // Public: a company's careers page.
   { path: 'careers/:slug', loadComponent: () => import('./careers/careers').then((m) => m.Careers) },
   {

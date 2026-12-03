@@ -93,7 +93,7 @@ export class NumPipe implements PipeTransform {
 @Pipe({ name: 'd', pure: false })
 export class DatePipe implements PipeTransform {
   private readonly i18n = inject(I18n);
-  transform(value: string | null | undefined, style: 'short' | 'day' | 'long' | 'month' | 'time' = 'short'): string {
+  transform(value: string | null | undefined, style: 'short' | 'day' | 'date' | 'long' | 'month' | 'time' = 'short'): string {
     if (!value) return '—';
     const isDateOnly = /^\d{4}-\d{2}(-\d{2})?$/.test(value);
     const d = new Date(isDateOnly ? `${value.length === 7 ? value + '-01' : value}T00:00:00Z` : value);
@@ -101,6 +101,7 @@ export class DatePipe implements PipeTransform {
     const opts: Record<string, Intl.DateTimeFormatOptions> = {
       short: { day: '2-digit', month: '2-digit', year: 'numeric' },
       day: { day: 'numeric', month: 'long' },
+      date: { day: 'numeric', month: 'long', year: 'numeric' },
       long: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
       month: { month: 'long', year: 'numeric' },
       time: { hour: 'numeric', minute: '2-digit', hour12: true },

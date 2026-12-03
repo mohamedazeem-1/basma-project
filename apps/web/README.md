@@ -33,6 +33,7 @@ Sign up a company at `/signup`, or sign in at `/login`.
 | `/app/hiring/candidates/:id` | 01-web-hr-egypt-new/03-candidate-offer, with the hire step | owner, hr |
 | `/app/employees/:id/onboarding` | 01-web-hr-egypt-new/04-new-hire | HR; the manager and the employee for their own tasks |
 | `/careers/:slug` | 06-website/07-careers (public, no sign-in) | anyone |
+| `/admin/login`, `/admin` (companies), `/admin/rules` | 01-web-hr-egypt-new/10-admin-rules | Basma staff (separate accounts, always two-factor) |
 
 The API enforces every role check again; the route guards only keep people off pages they
 can't use.
@@ -50,5 +51,8 @@ can't use.
   `prefers-reduced-motion` turns it all off. `shared/count-up.ts` counts numbers up.
 - The offer form shows the expected net live from `POST /recruiting/estimate` (the same rules
   engine as payroll). Offers are not emailed yet; HR records when one is sent and answered.
+- The admin panel keeps its token in `sessionStorage` (this tab only) and sends it only to
+  `/api/v1/admin/...`; company requests keep the company token. A new rule value is tried on
+  sample salaries first, and can only be saved after that preview.
 - The attendance QR encodes `basma:attendance:<token>`. The mobile app strips the prefix and
   sends the token as `qrToken`.

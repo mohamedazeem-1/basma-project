@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { Api } from './api';
+import { AdminAuth, isAdminRequest } from './admin-auth';
 import type { Company, LoginResponse, Role, SessionUser } from './models';
 
 const TOKEN_KEY = 'basma.token';
@@ -99,6 +100,16 @@ export class Auth {
 
 /** Adds the bearer token; a 401 from the API ends the session. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (isAdminRequest(req.url)) {
+    const admin = inject(AdminAuth);
+    const t = admin.token();
+    return next(t ? req.clone({ setHeaders: { Authorization: `Bearer ${t}` } }) : req).pipe(
+      catchError((err: unknown) => {
+        if (err instanceof HttpErrorResponse && err.status === 401 && t) admin.logout();
+        return throwError(() => err);
+      }),
+    );
+  }
   const auth = inject(Auth);
   const token = auth.token();
   const authed = token && req.url.startsWith('/api/') ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
