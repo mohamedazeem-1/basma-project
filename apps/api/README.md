@@ -15,6 +15,7 @@ npm install
 npm run build -w @basma/api
 npm run db:migrate -w @basma/api  # creates the basma_app role and the schema
 npm run db:seed -w @basma/api     # loads the Egypt rule pack into rule_entries
+npm run admin:create -w @basma/api -- you@basma.app "Full Name"  # a Basma staff account for the admin panel
 npm run start -w @basma/api       # http://localhost:3000/api/v1
 ```
 
@@ -40,6 +41,17 @@ Martyrs Fund, overtime premiums, leave days, severance) live in the `rule_entrie
 dated row per entry. `npm run db:seed` loads the pack shipped in `libs/payroll-eg`; it never edits
 existing rows. Each payroll run stores the exact pack it used in `payroll_runs.rules_snapshot`.
 
+Basma staff change the figures from the admin panel (`/admin/...` below), not by deploying code:
+
+- A new decree is a new dated entry. The figures are checked against tight ranges, then the
+  engine runs on sample salaries with the new pack; the preview shows net pay before and after.
+- An entry that has started applying is frozen by a database trigger: it can only be marked as
+  reviewed. A scheduled entry (starting in the future) can be removed.
+- Every add, review and removal is kept in `rule_changes` with who did it and why.
+- Staff accounts (`platform_admins`) are separate from company users. Two-factor sign-in is
+  always on, tokens last 2 hours, and company tokens are refused on admin routes (and the other
+  way round).
+
 ## Modules and endpoints (`/api/v1`)
 
 | Area | Endpoints | Who |
@@ -51,6 +63,10 @@ existing rows. Each payroll run stores the exact pack it used in `payroll_runs.r
 | leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
 | payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
 | rules | `GET rules/:country` | signed in (read only) |
+| recruiting | `GET·POST recruiting/jobs`, `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
+| careers | `GET careers/:slug`, `POST careers/:slug/jobs/:jobId/apply` (PDF CV, consent) | public, rate limited |
+| onboarding | `GET onboarding`, `GET onboarding/me`, `GET onboarding/:employeeId`, `POST onboarding/:employeeId/start`, `PATCH onboarding/tasks/:id` | hr; managers and employees tick their own tasks |
+| admin | `POST admin/auth/login`, `GET admin/companies`, `GET admin/rules/:country`, `POST admin/rules/:country/preview`, `POST admin/rules/:country`, `POST admin/rules/:country/:kind/:from/review`, `DELETE admin/rules/:country/:kind/:from` | Basma staff only |
 | health | `GET /health` | public |
 
 Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
@@ -66,7 +82,7 @@ Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
 
 ## Not built yet
 
-From the original plan: recruitment, onboarding / offboarding workflows, documents and assets,
+From the original plan: documents and assets,
 BullMQ background payroll and the insurance / tax export files, performance and training,
-billing (Paymob / Fawry, ETA e-invoices), the Basma admin panel's rule editing, public holidays,
+billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel, public holidays,
 token revocation (a deactivated user's token stays valid until it expires).

@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n tsc,api \"tsc -p tsconfig.json --watch --preserveWatchOutput\" \"node --env-file-if-exists=.env --watch-path=dist dist/main.js\"",
     "db:migrate": "node --env-file-if-exists=.env dist/db/migrate.js",
     "db:seed": "node --env-file-if-exists=.env dist/db/seed.js",
+    "admin:create": "node --env-file-if-exists=.env dist/db/create-admin.js",
     "pretest": "npm run build",
     "test": "node --env-file-if-exists=.env --env-file-if-exists=.env.test --experimental-strip-types --no-warnings --test --test-concurrency=1 test/*.test.ts"
   },

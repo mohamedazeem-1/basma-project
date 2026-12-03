@@ -25,6 +25,22 @@ export const ROLES_KEY = 'roles';
 /** Restricts a route to the given roles. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
+export const PLATFORM_ADMIN_KEY = 'platformAdmin';
+/**
+ * Marks a controller or route of the Basma admin panel. Only platform-admin tokens pass, and
+ * company tokens never do (whatever their role).
+ */
+export const PlatformAdmin = () => SetMetadata(PLATFORM_ADMIN_KEY, true);
+
+/** A signed-in member of Basma's own staff. */
+export interface AdminUser {
+  adminId: string;
+}
+
+export const CurrentAdmin = createParamDecorator((_: unknown, ctx: ExecutionContext): AdminUser => {
+  return ctx.switchToHttp().getRequest<{ admin: AdminUser }>().admin;
+});
+
 export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext): AuthUser => {
   return ctx.switchToHttp().getRequest<{ user: AuthUser }>().user;
 });

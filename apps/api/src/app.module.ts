@@ -14,6 +14,7 @@ import { LeaveModule } from './leave/leave.module.js';
 import { PayrollModule } from './payroll/payroll.module.js';
 import { OnboardingModule } from './onboarding/onboarding.module.js';
 import { RecruitingModule } from './recruiting/recruiting.module.js';
+import { AdminModule } from './admin/admin.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -35,6 +36,7 @@ import { HealthController } from './health.controller.js';
     PayrollModule,
     OnboardingModule,
     RecruitingModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [

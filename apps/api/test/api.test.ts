@@ -102,8 +102,9 @@ describe('multi-tenancy and roles', () => {
         (err: { code?: string }) => err.code === '42501',
       );
       await c.query('rollback');
-      // Rule packs are read-only for the API role.
-      await assert.rejects(c.query(`delete from rule_entries`), (err: { code?: string }) => err.code === '42501');
+      // Rule entries in force are frozen, whoever connects (only the admin panel writes new ones).
+      await assert.rejects(c.query(`delete from rule_entries`), (err: { code?: string }) => err.code === '23514');
+      await assert.rejects(c.query(`update rule_changes set note = 'x'`), (err: { code?: string }) => err.code === '42501');
     } finally {
       await c.end();
     }

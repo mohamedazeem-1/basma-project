@@ -31,7 +31,7 @@ export async function resetDatabase(): Promise<void> {
   await migrate(process.env.MIGRATION_DATABASE_URL, () => undefined);
   const c = new pg.Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
   await c.connect();
-  await c.query('truncate companies cascade');
+  await c.query('truncate companies, rule_changes, platform_admins, rule_entries cascade');
   await c.end();
   await seedRules(process.env.MIGRATION_DATABASE_URL);
 }
