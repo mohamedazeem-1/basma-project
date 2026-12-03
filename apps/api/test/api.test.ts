@@ -159,6 +159,7 @@ describe('attendance', () => {
     });
     empId = e.body.id;
     emp = await login('emp@gamma.test');
+    await api.call('POST', '/attendance/consent', { token: emp, body: { granted: true } });
   });
 
   test('GPS check-in inside the geofence; outside is refused when required', async () => {

@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsISO8601,
   IsLatitude,
@@ -13,6 +14,14 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+
+export class ConsentDto {
+  @IsBoolean() granted: boolean;
+}
+
+export class SelfieDto {
+  @IsString() @MaxLength(100) clientRef: string;
+}
 
 export class PunchDto {
   @IsIn(['gps', 'qr']) method: 'gps' | 'qr';

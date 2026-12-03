@@ -1,4 +1,5 @@
-import { BadRequestException, ForbiddenException, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, UnprocessableEntityException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { sniff, type UploadedFile } from '../documents/documents.service.js';
 import { createHmac } from 'node:crypto';
 import { DbService, type Tx } from '../db/db.service.js';
 import { CompaniesService } from '../companies/companies.service.js';
@@ -15,6 +16,19 @@ import type { AttendanceQuery, ManualAttendanceDto, PunchDto, SyncEventDto } fro
 const MAX_OFFLINE_DAYS = 7;
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
 
+/** The wording of the consent screen. Changing it asks every employee again. */
+export const CONSENT_VERSION = '2026-12';
+export const SELFIE_MAX_BYTES = 2 * 1024 * 1024;
+/** A selfie is sent right after its check-in; later than this it is refused. */
+const SELFIE_WINDOW = '15 minutes';
+
+export interface AttendanceConsent {
+  granted: boolean;
+  decidedAt: string;
+  /** False when the employee answered an older wording and should be asked again. */
+  current: boolean;
+}
+
 export interface AttendanceRecord {
   id: string;
   employeeId: string;
@@ -26,6 +40,8 @@ export interface AttendanceRecord {
   withinGeofence: boolean | null;
   lateMinutes: number;
   workedMinutes: number;
+  /** The check-in selfie, if one was taken and not yet deleted. */
+  selfieId: string | null;
 }
 
 export interface PunchResult {
@@ -56,11 +72,14 @@ function toRecord(r: Record<string, any>): AttendanceRecord {
     withinGeofence: r.within_geofence,
     lateMinutes: r.late_minutes,
     workedMinutes: r.worked_minutes,
+    selfieId: r.selfie_id ?? null,
   };
 }
 
 @Injectable()
-export class AttendanceService {
+export class AttendanceService implements OnModuleInit, OnModuleDestroy {
+  private readonly log = new Logger('Attendance');
+  private purgeTimer: NodeJS.Timeout | undefined;
   /** QR codes are signed with a key derived from the JWT secret. */
   private readonly qrSecret = createHmac('sha256', config.jwtSecret).update('attendance-qr').digest('base64url');
 
@@ -69,6 +88,87 @@ export class AttendanceService {
     private readonly companies: CompaniesService,
     private readonly employees: EmployeesService,
   ) {}
+
+  /** Selfies older than 90 days are deleted: once at start-up, then every hour. */
+  onModuleInit(): void {
+    const purge = () =>
+      this.db
+        .transaction((tx) => tx.query('select purge_expired_selfies() as n'))
+        .then((r) => r.rows[0].n > 0 && this.log.log(`Deleted ${r.rows[0].n} expired selfie(s)`))
+        .catch((err) => this.log.warn(`Selfie purge failed: ${err.message}`));
+    void purge();
+    this.purgeTimer = setInterval(purge, 60 * 60 * 1000);
+    this.purgeTimer.unref();
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.purgeTimer);
+  }
+
+  consent(user: AuthUser): Promise<{ consent: AttendanceConsent | null; version: string }> {
+    const employeeId = this.ownEmployee(user);
+    return this.db.tenant(user.companyId, async (tx) => {
+      const r = await tx.query('select granted, policy_version, decided_at from attendance_consents where employee_id = $1', [employeeId]);
+      const row = r.rows[0];
+      return {
+        version: CONSENT_VERSION,
+        consent: row ? { granted: row.granted, decidedAt: row.decided_at.toISOString(), current: row.policy_version === CONSENT_VERSION } : null,
+      };
+    });
+  }
+
+  /** Agree to location + selfie at check-in, or decline and use the office QR code only. */
+  setConsent(user: AuthUser, granted: boolean): Promise<{ consent: AttendanceConsent; version: string }> {
+    const employeeId = this.ownEmployee(user);
+    return this.db.tenant(user.companyId, async (tx) => {
+      const r = await tx.query(
+        `insert into attendance_consents (employee_id, company_id, granted, policy_version) values ($1, $2, $3, $4)
+         on conflict (employee_id) do update set granted = excluded.granted, policy_version = excluded.policy_version, decided_at = now()
+         returning granted, decided_at`,
+        [employeeId, user.companyId, granted, CONSENT_VERSION],
+      );
+      return { version: CONSENT_VERSION, consent: { granted: r.rows[0].granted, decidedAt: r.rows[0].decided_at.toISOString(), current: true } };
+    });
+  }
+
+  /** The selfie for a check-in the phone just sent (matched by its clientRef). */
+  uploadSelfie(user: AuthUser, clientRef: string, file: UploadedFile | undefined): Promise<{ id: string }> {
+    const employeeId = this.ownEmployee(user);
+    if (!file?.buffer?.length) throw new BadRequestException('Attach the photo.');
+    if (file.size > SELFIE_MAX_BYTES) throw new BadRequestException('The photo is larger than 2 MB.');
+    const mime = sniff(file.buffer);
+    if (mime !== 'image/jpeg' && mime !== 'image/png') throw new BadRequestException('Only JPG or PNG photos.');
+    return this.db.tenant(user.companyId, async (tx) => {
+      await this.assertConsent(tx, employeeId);
+      const ev = await tx.query(
+        `select id from attendance_events where employee_id = $1 and client_ref = $2 and kind = 'in' and received_at > now() - interval '${SELFIE_WINDOW}'`,
+        [employeeId, clientRef],
+      );
+      if (!ev.rows[0]) throw new NotFoundException('No recent check-in matches this photo.');
+      const r = await tx.query(
+        `insert into attendance_selfies (company_id, employee_id, event_id, mime, size_bytes, content) values ($1, $2, $3, $4, $5, $6)
+         on conflict (event_id) do update set mime = excluded.mime, size_bytes = excluded.size_bytes, content = excluded.content, created_at = now()
+         returning id`,
+        [user.companyId, employeeId, ev.rows[0].id, mime, file.size, file.buffer],
+      );
+      return { id: r.rows[0].id };
+    });
+  }
+
+  /** The photo itself: for HR, the employee's manager, or the employee. */
+  selfie(user: AuthUser, id: string): Promise<{ mime: string; content: Buffer }> {
+    return this.db.tenant(user.companyId, async (tx) => {
+      const r = await tx.query(
+        'select s.mime, s.content, s.employee_id, e.manager_id from attendance_selfies s join employees e on e.id = s.employee_id where s.id = $1',
+        [id],
+      );
+      const row = r.rows[0];
+      const allowed = row && (isHr(user) || row.employee_id === user.employeeId || (user.role === 'manager' && row.manager_id === user.employeeId));
+      // The same answer whether it is missing or not yours, so ids can't be probed.
+      if (!allowed) throw new NotFoundException('Photo not found.');
+      return { mime: row.mime, content: row.content };
+    });
+  }
 
   qrCode(user: AuthUser) {
     return issueQrToken(this.qrSecret, user.companyId);
@@ -119,7 +219,12 @@ export class AttendanceService {
       if (user.role === 'manager') where.push(`(e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`);
       else if (!isHr(user) && user.role !== 'accountant') where.push(`e.id = $${params.push(user.employeeId)}`);
       const r = await tx.query(
-        `select a.*, e.full_name as employee_name from attendance_records a join employees e on e.id = a.employee_id
+        `select a.*, e.full_name as employee_name, sf.id as selfie_id
+         from attendance_records a join employees e on e.id = a.employee_id
+         left join lateral (
+           select s.id from attendance_events ev join attendance_selfies s on s.event_id = ev.id
+           where ev.employee_id = a.employee_id and ev.kind = 'in' and ev.at = a.check_in limit 1
+         ) sf on true
          where ${where.join(' and ')} order by a.work_date desc, e.code`,
         params,
       );
@@ -153,6 +258,13 @@ export class AttendanceService {
     });
   }
 
+  private async assertConsent(tx: Tx, employeeId: string): Promise<void> {
+    const r = await tx.query('select granted from attendance_consents where employee_id = $1', [employeeId]);
+    if (!r.rows[0]?.granted) {
+      throw new ForbiddenException('Agree to location and selfie at check-in first, or check in with the office QR code.');
+    }
+  }
+
   private ownEmployee(user: AuthUser): string {
     if (!user.employeeId) throw new ForbiddenException('Your account is not linked to an employee record.');
     return user.employeeId;
@@ -166,6 +278,8 @@ export class AttendanceService {
       if (at > now + MAX_CLOCK_SKEW_MS) throw new BadRequestException('Punch time is in the future.');
       if (at < now - MAX_OFFLINE_DAYS * 86_400_000) throw new BadRequestException(`Punches older than ${MAX_OFFLINE_DAYS} days must be added by HR.`);
     }
+    // GPS punches need the employee's consent to location; the QR code does not take any.
+    if (!trusted && ev.method === 'gps') await this.assertConsent(tx, employeeId);
     const settings = await this.companies.settings(tx);
     const withinGeofence = this.checkLocation(companyId, settings, ev);
 

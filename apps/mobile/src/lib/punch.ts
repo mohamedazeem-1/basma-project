@@ -15,7 +15,7 @@ interface QueuedPunch {
   clientRef: string;
 }
 
-export type PunchOutcome = { status: 'sent'; result: PunchResult } | { status: 'queued'; at: string };
+export type PunchOutcome = { status: 'sent'; result: PunchResult; clientRef: string } | { status: 'queued'; at: string };
 
 const QUEUE_KEY = 'punchQueue';
 export const QR_PREFIX = 'basma:attendance:';
@@ -47,7 +47,7 @@ export async function punch(kind: PunchKind, how: { method: 'gps'; lat: number; 
   try {
     const { at: _at, kind: _k, ...body } = ev;
     const result = await api.post<PunchResult>(`/attendance/check-${kind}`, body);
-    return { status: 'sent', result };
+    return { status: 'sent', result, clientRef: ev.clientRef };
   } catch (err) {
     if (!(err instanceof OfflineError)) throw err;
     const queue = await prefs.get<QueuedPunch[]>(QUEUE_KEY, []);

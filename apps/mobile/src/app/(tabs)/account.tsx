@@ -66,6 +66,7 @@ export default function Account() {
         {employee ? <Item icon="clock" label={t('سجل الحضور', 'Attendance history')} onPress={() => router.navigate('/attendance')} /> : null}
         {employee ? <Item icon="calendar" label={t('أرصدة الإجازات', 'Leave balances')} onPress={() => router.navigate('/requests')} border /> : null}
         {employee ? <Item icon="file" label={t('مستنداتي', 'My documents')} onPress={() => router.push('/documents')} border /> : null}
+        {employee ? <Item icon="shield" label={t('الموقع والسيلفي', 'Location and selfie')} onPress={() => router.push('/consent')} border /> : null}
         <Item icon="bell" label={t('الإشعارات', 'Notifications')} onPress={() => router.push('/notifications')} border={!!employee} />
         <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border />
       </Card>

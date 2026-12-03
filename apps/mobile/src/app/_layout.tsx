@@ -49,6 +49,8 @@ function Navigator() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="selfie" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="consent" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen
             name="leave-new"
             options={{ presentation: 'modal', headerShown: true, title: t('طلب إجازة', 'Leave request'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }}

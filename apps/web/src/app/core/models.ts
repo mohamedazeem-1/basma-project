@@ -87,6 +87,8 @@ export interface AttendanceRecord {
   withinGeofence: boolean | null;
   lateMinutes: number;
   workedMinutes: number;
+  /** The check-in selfie (kept 90 days). */
+  selfieId?: string | null;
 }
 
 export interface AttendanceToday {

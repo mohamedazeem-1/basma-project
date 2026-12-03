@@ -12,6 +12,8 @@ export function errorText(err: unknown, t: (ar: string, en: string) => string): 
       'The QR code is not valid or has expired. Scan it again.': 'الكود مش صالح أو انتهى. امسحه تاني.',
       'Your account is not linked to an employee record.': 'حسابك مش مربوط بملف موظف. كلّم الموارد البشرية.',
       'Location is required for GPS check-in.': 'محتاجين موقعك عشان البصمة بالـGPS.',
+      'Agree to location and selfie at check-in first, or check in with the office QR code.': 'لازم توافق على الموقع والسيلفي الأول، أو ابصم بـQR الفرع.',
+      'No recent check-in matches this photo.': 'مفيش بصمة حضور حديثة للصورة دي.',
     };
     return t(known[err.message] ?? err.message, err.message);
   }

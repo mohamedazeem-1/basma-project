@@ -1,7 +1,9 @@
-import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { UploadedFile as File } from '../documents/documents.service.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
-import { AttendanceService } from './attendance.service.js';
-import { AttendanceQuery, ManualAttendanceDto, PunchDto, SyncDto } from './attendance.dto.js';
+import { AttendanceService, SELFIE_MAX_BYTES } from './attendance.service.js';
+import { AttendanceQuery, ConsentDto, ManualAttendanceDto, PunchDto, SelfieDto, SyncDto } from './attendance.dto.js';
 
 @Controller('attendance')
 export class AttendanceController {
@@ -15,6 +17,30 @@ export class AttendanceController {
   @Get('today')
   today(@CurrentUser() user: AuthUser) {
     return this.attendance.today(user);
+  }
+
+  @Get('consent')
+  consent(@CurrentUser() user: AuthUser) {
+    return this.attendance.consent(user);
+  }
+
+  @HttpCode(200)
+  @Post('consent')
+  setConsent(@CurrentUser() user: AuthUser, @Body() dto: ConsentDto) {
+    return this.attendance.setConsent(user, dto.granted);
+  }
+
+  @Post('selfie')
+  @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: SELFIE_MAX_BYTES, files: 1, fields: 3 } }))
+  uploadSelfie(@CurrentUser() user: AuthUser, @Body() dto: SelfieDto, @UploadedFile() file: File | undefined) {
+    return this.attendance.uploadSelfie(user, dto.clientRef, file);
+  }
+
+  @Get('selfies/:id')
+  async selfie(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: any) {
+    const f = await this.attendance.selfie(user, id);
+    res.set({ 'Content-Type': f.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' });
+    res.send(f.content);
   }
 
   /** The rotating code shown on the office screen. */

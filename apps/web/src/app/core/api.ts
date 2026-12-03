@@ -39,6 +39,12 @@ export class Api {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
+  /** A file response as an object URL for <img>; the caller revokes it. */
+  async objectUrl(path: string): Promise<string> {
+    const blob = await firstValueFrom(this.http.get(API_BASE + path, { responseType: 'blob' }));
+    return URL.createObjectURL(blob);
+  }
+
   /** Downloads a file response and hands it to the browser. */
   async download(path: string, fallbackName: string): Promise<void> {
     const res = await firstValueFrom(this.http.get(API_BASE + path, { observe: 'response', responseType: 'blob' }));

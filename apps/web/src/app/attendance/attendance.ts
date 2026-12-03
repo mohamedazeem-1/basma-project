@@ -81,7 +81,16 @@ function cairoToday(): string {
                   </td>
                   <td>{{ r.record?.checkIn ? (r.record!.checkIn | d: 'time') : '—' }}</td>
                   <td>{{ r.record?.checkOut ? (r.record!.checkOut | d: 'time') : '—' }}</td>
-                  <td>{{ method(r.record) }}</td>
+                  <td>
+                    <span class="method">
+                      {{ method(r.record) }}
+                      @if (r.record?.selfieId; as sid) {
+                        <button class="btn ghost icon-btn" type="button" (click)="openSelfie(r, sid)" [attr.aria-label]="('سيلفي الحضور' | t: 'Check-in selfie') + ' · ' + r.employee.fullName">
+                          <app-icon name="camera" [size]="17" />
+                        </button>
+                      }
+                    </span>
+                  </td>
                   <td>
                     @switch (r.status) {
                       @case ('onTime') { <span class="badge success">{{ 'في الموعد' | t: 'On time' }}</span> }
@@ -105,6 +114,23 @@ function cairoToday(): string {
         </div>
       </section>
     </div>
+
+    <dialog #selfieDialog class="card dialog selfie" (close)="closeSelfie()">
+      @if (selfie(); as s) {
+        <h2 class="h3">{{ s.name }}</h2>
+        <p class="caption">{{ 'سيلفي الحضور' | t: 'Check-in selfie' }} · {{ s.at | d: 'time' }} · {{ 'بتتمسح بعد 90 يوم' | t: 'Deleted after 90 days' }}</p>
+        @if (s.url) {
+          <img [src]="s.url" [alt]="('سيلفي الحضور' | t: 'Check-in selfie') + ' · ' + s.name" />
+        } @else if (s.error) {
+          <div class="alert danger">{{ s.error }}</div>
+        } @else {
+          <div class="ph" aria-busy="true"></div>
+        }
+        <div class="form-actions">
+          <button class="btn" type="button" (click)="selfieDialog.close()">{{ 'إغلاق' | t: 'Close' }}</button>
+        </div>
+      }
+    </dialog>
 
     <dialog #fixDialog class="card dialog" (close)="fixFor.set(null)">
       @if (fixFor(); as r) {
@@ -141,6 +167,12 @@ function cairoToday(): string {
     .dialog { border: 1px solid var(--line); box-shadow: var(--shadow-pop); color: var(--ink); width: min(520px, calc(100vw - 32px)); padding: 20px; }
     .dialog::backdrop { background: rgba(14, 22, 38, 0.5); }
     form { display: flex; flex-direction: column; gap: 16px; }
+    .method { display: inline-flex; align-items: center; gap: 6px; }
+    .icon-btn { padding: 4px 6px; min-height: 0; }
+    .selfie { width: min(380px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; }
+    .selfie:not([open]) { display: none; }
+    .selfie img, .selfie .ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-sunken); }
+    .selfie img { animation: fade-in var(--dur) var(--ease-out) both; }
   `,
 })
 export class Attendance {
@@ -200,6 +232,27 @@ export class Attendance {
     if (r.method === 'manual') return this.i18n.t('تسجيل يدوي', 'Manual entry');
     if (r.withinGeofence === false) return this.i18n.t('الموبايل · برّه المكتب', 'Phone · outside office');
     return this.i18n.t('الموبايل · GPS', 'Phone · GPS');
+  }
+
+  // ── Check-in selfie ─────────────────────────────────────────────────────
+  private readonly selfieDialog = viewChild.required<ElementRef<HTMLDialogElement>>('selfieDialog');
+  protected readonly selfie = signal<{ name: string; at: string; url: string | null; error: string | null } | null>(null);
+
+  protected async openSelfie(r: Row, id: string): Promise<void> {
+    this.selfie.set({ name: r.employee.fullName, at: r.record?.checkIn ?? '', url: null, error: null });
+    this.selfieDialog().nativeElement.showModal();
+    try {
+      const url = await this.api.objectUrl(`/attendance/selfies/${id}`);
+      this.selfie.update((s) => (s ? { ...s, url } : (URL.revokeObjectURL(url), s)));
+    } catch (err) {
+      this.selfie.update((s) => s && { ...s, error: errorMessage(err) });
+    }
+  }
+
+  protected closeSelfie(): void {
+    const url = this.selfie()?.url;
+    if (url) URL.revokeObjectURL(url);
+    this.selfie.set(null);
   }
 
   // ── Manual correction ───────────────────────────────────────────────────

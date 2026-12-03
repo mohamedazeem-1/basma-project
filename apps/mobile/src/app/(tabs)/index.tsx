@@ -9,6 +9,7 @@ import { cairoToday, hhmm } from '@/lib/dates';
 import { errorText } from '@/lib/errors';
 import { LEAVE_STATUS, LEAVE_TYPE, useI18n } from '@/lib/i18n';
 import type { AttendanceRecord, LeaveBalance, LeaveRequest, Onboarding, Payslip } from '@/lib/models';
+import { loadConsent } from '@/lib/consent';
 import { currentPosition, pendingPunches, punch, syncPunches } from '@/lib/punch';
 import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
@@ -63,6 +64,16 @@ export default function Home() {
   const settings = company?.settings;
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', hourCycle: 'h23' }).format(now));
   const firstName = (employee?.fullName ?? user?.fullName ?? '').split(' ')[0];
+
+  /** Check-in goes through the consent screen once, then the selfie camera; declining means QR only. */
+  async function onPunch() {
+    setMessage(null);
+    const consent = await loadConsent();
+    if (!consent || !consent.current) return router.push({ pathname: '/consent', params: { next: 'checkin' } });
+    if (!consent.granted) return router.push({ pathname: '/scan', params: { kind } });
+    if (kind === 'in') return router.push('/selfie');
+    await punchGps();
+  }
 
   async function punchGps() {
     setBusy(true);
@@ -144,7 +155,7 @@ export default function Home() {
               <Button
                 kind="accent"
                 busy={busy}
-                onPress={punchGps}
+                onPress={() => void onPunch()}
                 icon={<Icon name="fingerprint" color={c.brandNavy} />}
                 title={kind === 'in' ? t('سجّل حضورك', 'Check in') : t('سجّل انصرافك', 'Check out')}
               />

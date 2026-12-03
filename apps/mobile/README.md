@@ -33,6 +33,8 @@ If Metro runs out of memory on a small machine, add `--max-workers 2`.
 |---|---|---|
 | `/login` | 04-mobile-employee/01-login | everyone |
 | `/` (Home) | 04-mobile-employee/02-home | everyone; check-in card for employees, team today for managers |
+| `/consent` | 04-mobile-employee/03-consent (before the first GPS check-in; also from Account) | employees |
+| `/selfie` | GPS check-in with a front-camera selfie | employees who agreed |
 | `/scan` | 04-mobile-employee/04-checkin-qr | employees |
 | `/attendance` | 04-mobile-employee/07-attendance-history | employees |
 | `/requests`, `/leave-new` | 04-mobile-employee/08-leave-request, 09-balances, 11-requests | employees |
@@ -49,8 +51,17 @@ isn't on the payroll).
 
 ## Check-in
 
+- **Consent**: the first tap on "Check in" opens the consent screen. Agreeing allows GPS
+  check-in with a selfie; declining means QR only. The API refuses GPS punches without consent
+  (`POST /attendance/consent`), and the answer is asked again if `CONSENT_VERSION` changes.
 - **GPS**: asks for location only at the moment of check-in, then sends `method: 'gps'` with
   the coordinates. The API decides whether that is inside the office geofence.
+- **Selfie**: check-in takes a front-camera photo, shrinks it to 640 px wide
+  (`expo-image-manipulator`), sends the punch, then uploads the photo to
+  `POST /attendance/selfie` with the punch's `clientRef`. If the photo upload fails the
+  check-in still counts. Offline punches carry no photo; nothing is stored on the phone.
+  The API deletes selfies after 90 days, and only HR, the employee's manager and the
+  employee can open one.
 - **QR**: the office screen (web app, `/app/attendance/qr`) shows `basma:attendance:<token>`,
   and the code changes every 30 seconds. The app checks the prefix, strips it, and sends
   `method: 'qr', qrToken`.

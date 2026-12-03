@@ -51,6 +51,7 @@ export interface AttendanceRecord {
   withinGeofence: boolean | null;
   lateMinutes: number;
   workedMinutes: number;
+  selfieId?: string | null;
 }
 
 export type LeaveType = 'annual' | 'casual' | 'sick' | 'unpaid' | 'maternity' | 'other';

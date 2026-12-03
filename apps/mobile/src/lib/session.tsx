@@ -28,6 +28,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setToken(null);
     await secure.remove(TOKEN_KEY);
     await prefs.remove('punchQueue');
+    await prefs.remove('attendanceConsent');
     setUser(null);
     setCompany(null);
     setEmployee(null);
