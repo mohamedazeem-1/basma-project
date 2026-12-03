@@ -20,3 +20,6 @@ accountant must confirm each one. Entries marked `needsReview: true` in the code
 | Casual leave | 6 days / year, taken from the annual balance | Company setting `casualLeaveDaysPerYear` (not in the rule pack yet) | Confirm the figure and per-request limit under Law 14/2025 |
 | Overtime wage basis | Hourly wage of basic + allowances | API payroll (`payroll.service.ts`) | Basic only, or the full wage? |
 | Unpaid leave and partial months | Calendar days × monthly ÷ divisor | API payroll | Calendar vs. working days |
+| Probation period | Offer form allows 0–6 months, suggests 3 | Recruiting offer (`recruiting.dto.ts`) | Legal maximum under Law 14/2025; can it be repeated with the same employer? |
+| New-hire documents | ID, education, criminal record, military certificate (men), birth certificate, photos | Onboarding checklist (`onboarding-template.ts`) | Which are legally required vs. customary; deadline for Form 1 insurance registration |
+| Applicant data | Kept with consent; HR can erase on request | Recruiting (`003_recruiting.sql`) | Retention period for rejected applicants under Law 151/2020 |

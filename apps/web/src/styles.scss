@@ -867,6 +867,10 @@ table.table tbody tr td {
 }
 
 /* Native <dialog>: fades and rises in, the backdrop fades. */
+/* Classes like .card set display, which would show a closed dialog; keep closed ones hidden. */
+dialog:not([open]) {
+  display: none !important;
+}
 dialog[open] {
   animation: pop-in var(--dur) var(--ease-out);
 }

@@ -16,9 +16,10 @@ interface NavItem {
   exact?: boolean;
 }
 
-/** The modules that exist today. Hiring, tasks, CRM … join the menu as they are built. */
+/** The modules that exist today. Tasks, CRM … join the menu as they are built. */
 const NAV: NavItem[] = [
   { path: '/app', icon: 'home', ar: 'الرئيسية', en: 'Home', exact: true },
+  { path: '/app/hiring', icon: 'briefcase', ar: 'التوظيف', en: 'Hiring', roles: ['owner', 'hr'] },
   { path: '/app/employees', icon: 'users', ar: 'الموظفين', en: 'Employees' },
   { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance' },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },

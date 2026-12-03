@@ -23,6 +23,22 @@ export class Api {
     return firstValueFrom(this.http.patch<T>(API_BASE + path, body));
   }
 
+  put<T>(path: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.http.put<T>(API_BASE + path, body));
+  }
+
+  delete<T = void>(path: string): Promise<T> {
+    return firstValueFrom(this.http.delete<T>(API_BASE + path));
+  }
+
+  /** Opens a file response (a PDF) in a new tab. */
+  async open(path: string): Promise<void> {
+    const blob = await firstValueFrom(this.http.get(API_BASE + path, { responseType: 'blob' }));
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+
   /** Downloads a file response and hands it to the browser. */
   async download(path: string, fallbackName: string): Promise<void> {
     const res = await firstValueFrom(this.http.get(API_BASE + path, { observe: 'response', responseType: 'blob' }));

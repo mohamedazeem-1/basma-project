@@ -25,6 +25,7 @@ export interface CompanySettings {
   geofence: { lat: number; lng: number; radiusM: number } | null;
   requireGeofence: boolean;
   casualLeaveDaysPerYear: number;
+  careers: { aboutAr: string; aboutEn: string };
 }
 
 export interface Company {
@@ -35,6 +36,8 @@ export interface Company {
   taxCardNumber: string | null;
   insuranceNumber: string | null;
   country: string;
+  /** Public careers page address (/careers/<slug>); null when off. */
+  slug: string | null;
   settings: CompanySettings;
 }
 
@@ -210,4 +213,158 @@ export interface RuleEntry {
   source: string;
   needsReview: boolean;
   data: Record<string, unknown>;
+}
+
+// ── Recruiting ────────────────────────────────────────────────────────────────
+export type ContractType = 'open_ended' | 'fixed_term' | 'part_time' | 'remote' | 'internship';
+export type JobStatus = 'draft' | 'open' | 'closed';
+export type Stage = 'applied' | 'screening' | 'interview' | 'offer' | 'hired' | 'rejected' | 'withdrawn';
+export type CandidateSource = 'careers' | 'linkedin' | 'wuzzuf' | 'referral' | 'manual' | 'other';
+
+export interface Job {
+  id: string;
+  title: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  location: string | null;
+  contractType: ContractType;
+  description: string | null;
+  requirements: string | null;
+  experienceMin: number | null;
+  experienceMax: number | null;
+  openings: number;
+  status: JobStatus;
+  recruiterName: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  counts: Partial<Record<Stage, number>>;
+  total: number;
+  newThisWeek: number;
+}
+
+export interface RecruitingSummary {
+  openJobs: number;
+  newThisWeek: number;
+  interviewsToday: number;
+  offersPending: number;
+}
+
+export interface PayEstimate {
+  gross: number;
+  employeeInsurance: number;
+  incomeTax: number;
+  martyrsFund: number;
+  net: number;
+  employerInsurance: number;
+  costToCompany: number;
+}
+
+export type OfferStatus = 'draft' | 'sent' | 'accepted' | 'declined';
+
+export interface Offer {
+  jobTitle: string;
+  contractType: ContractType;
+  startDate: string;
+  probationMonths: number;
+  basicSalary: number;
+  allowances: number;
+  termMonths?: number;
+  expiresOn?: string;
+  status: OfferStatus;
+  estimate: PayEstimate;
+  updatedAt: string;
+}
+
+export interface Candidate {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  source: CandidateSource;
+  yearsExperience: number | null;
+  skills: string | null;
+  notes: string | null;
+  stage: Stage;
+  hasCv: boolean;
+  consentAt: string | null;
+  offer: Offer | null;
+  employeeId: string | null;
+  createdAt: string;
+  stageChangedAt: string;
+  rating: number | null;
+  nextInterview: string | null;
+}
+
+export interface CandidateEvent {
+  id: string;
+  kind: 'note' | 'stage' | 'interview' | 'offer';
+  title: string | null;
+  note: string | null;
+  rating: number | null;
+  scheduledAt: string | null;
+  byName: string | null;
+  at: string;
+}
+
+export interface CandidateDetail extends Candidate {
+  events: CandidateEvent[];
+}
+
+// ── Onboarding ────────────────────────────────────────────────────────────────
+export type OnboardingPhase = 'before' | 'documents' | 'first_week';
+export type TaskOwner = 'hr' | 'manager' | 'employee';
+
+export interface OnboardingTask {
+  id: string;
+  employeeId: string;
+  phase: OnboardingPhase;
+  owner: TaskOwner;
+  code: string;
+  titleAr: string;
+  titleEn: string;
+  dueDate: string | null;
+  doneAt: string | null;
+  doneByName: string | null;
+  note: string | null;
+}
+
+export interface Onboarding {
+  employeeId: string;
+  employeeName: string;
+  hireDate: string;
+  jobTitle: string | null;
+  managerName: string | null;
+  tasks: OnboardingTask[];
+  done: number;
+  total: number;
+}
+
+export interface OnboardingOpen {
+  employeeId: string;
+  employeeName: string;
+  hireDate: string;
+  jobTitle: string | null;
+  total: number;
+  done: number;
+}
+
+// ── Public careers page ───────────────────────────────────────────────────────
+export interface CareersJob {
+  id: string;
+  title: string;
+  department: string | null;
+  location: string | null;
+  contractType: ContractType;
+  description: string | null;
+  requirements: string | null;
+  experienceMin: number | null;
+  experienceMax: number | null;
+  publishedAt: string;
+}
+
+export interface CareersPage {
+  company: { name: string; nameEn: string | null; aboutAr: string; aboutEn: string };
+  jobs: CareersJob[];
 }

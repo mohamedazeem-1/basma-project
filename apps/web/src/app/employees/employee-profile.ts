@@ -42,6 +42,7 @@ type Tab = 'overview' | 'attendance' | 'leave';
           </div>
           @if (isHr() && e.status === 'active') {
             <div class="actions">
+              <a class="btn" [routerLink]="['/app/employees', e.id, 'onboarding']">{{ 'قايمة التعيين' | t: 'Onboarding' }}</a>
               <a class="btn" [routerLink]="['/app/employees', e.id, 'edit']">{{ 'تعديل' | t: 'Edit' }}</a>
               <a class="btn ghost-danger" [routerLink]="['/app/employees', e.id, 'offboarding']">{{ 'إنهاء الخدمة' | t: 'End service' }}</a>
             </div>

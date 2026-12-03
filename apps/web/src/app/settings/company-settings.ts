@@ -24,6 +24,10 @@ interface Form {
   radiusM: number;
   requireGeofence: boolean;
   casualLeaveDaysPerYear: number;
+  careersOn: boolean;
+  slug: string;
+  aboutAr: string;
+  aboutEn: string;
 }
 
 const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-sun': [6, 0] };
@@ -144,6 +148,29 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             <span class="hint">{{ 'بتتخصم من رصيد السنوية' | t: 'Taken from the annual balance' }}</span>
           </label>
         </section>
+
+        <section class="card" id="careers">
+          <h2 class="h3">{{ 'صفحة الوظائف العامة' | t: 'Public careers page' }}</h2>
+          <label class="check"><input type="checkbox" name="careersOn" [(ngModel)]="m().careersOn" />{{ 'افتح صفحة وظائف للشركة يقدر أي حد يقدّم منها' | t: 'Turn on a careers page anyone can apply from' }}</label>
+          @if (m().careersOn) {
+            <label class="field">
+              <span class="label">{{ 'عنوان الصفحة' | t: 'Page address' }}</span>
+              <div class="slug ltr"><span class="muted">{{ origin }}/careers/</span><input class="input" name="slug" required pattern="[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])" maxlength="40" [(ngModel)]="m().slug" /></div>
+              <span class="hint">{{ 'حروف إنجليزي صغيرة وأرقام وشرطة (-). مثال: nile-solutions' | t: 'Lowercase letters, digits and dashes. Example: nile-solutions' }}</span>
+            </label>
+            <label class="field">
+              <span class="label">{{ 'عن الشركة (عربي)' | t: 'About the company (Arabic)' }}</span>
+              <textarea class="input" name="aboutAr" maxlength="2000" [(ngModel)]="m().aboutAr"></textarea>
+            </label>
+            <label class="field">
+              <span class="label">{{ 'عن الشركة (إنجليزي)' | t: 'About the company (English)' }}</span>
+              <textarea class="input ltr-text" name="aboutEn" maxlength="2000" [(ngModel)]="m().aboutEn"></textarea>
+            </label>
+            @if (auth.company()?.slug) {
+              <a class="btn sm" [href]="'/careers/' + auth.company()!.slug" target="_blank" rel="noopener">{{ 'افتح الصفحة' | t: 'Open the page' }}</a>
+            }
+          }
+        </section>
       </div>
     </form>
   `,
@@ -153,11 +180,15 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
     .strong { font-weight: 600; }
     .next { color: var(--warning); }
     .geo-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .slug { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+    .slug .input { flex: 1; min-width: 120px; }
+    .ltr-text { direction: ltr; }
   `,
 })
 export class CompanySettings {
   private readonly api = inject(Api);
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
+  protected readonly origin = location.origin;
   private readonly i18n = inject(I18n);
 
   protected readonly year = new Date().getFullYear();
@@ -213,6 +244,7 @@ export class CompanySettings {
         commercialRegister: f.commercialRegister.trim() || undefined,
         taxCardNumber: f.taxCardNumber.trim() || undefined,
         insuranceNumber: f.insuranceNumber.trim() || undefined,
+        slug: f.careersOn && f.slug.trim() ? f.slug.trim().toLowerCase() : null,
         settings: {
           dailyDivisor: Number(f.dailyDivisor),
           hoursPerDay: Number(f.hoursPerDay),
@@ -223,6 +255,7 @@ export class CompanySettings {
           geofence: f.geofenceOn && f.lat !== null && f.lng !== null ? { lat: Number(f.lat), lng: Number(f.lng), radiusM: Number(f.radiusM) } : null,
           requireGeofence: f.geofenceOn && f.requireGeofence,
           casualLeaveDaysPerYear: Number(f.casualLeaveDaysPerYear),
+          careers: { aboutAr: f.aboutAr.trim(), aboutEn: f.aboutEn.trim() },
         },
       });
       await this.auth.refreshCompany();
@@ -255,6 +288,10 @@ export class CompanySettings {
       radiusM: s?.geofence?.radiusM ?? 150,
       requireGeofence: s?.requireGeofence ?? false,
       casualLeaveDaysPerYear: s?.casualLeaveDaysPerYear ?? 6,
+      careersOn: !!c?.slug,
+      slug: c?.slug ?? '',
+      aboutAr: s?.careers?.aboutAr ?? '',
+      aboutEn: s?.careers?.aboutEn ?? '',
     };
   }
 }

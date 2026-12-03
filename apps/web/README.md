@@ -27,7 +27,12 @@ Sign up a company at `/signup`, or sign in at `/login`.
 | `/app/attendance`, `/app/attendance/qr` | 02-web-hr/08–09 | QR screen: owner, hr, manager |
 | `/app/leave`, `/app/leave/balances` | 02-web-hr/11–12 | balances: owner, hr, accountant, manager |
 | `/app/payroll`, `/:id`, `/:runId/employees/:employeeId` | 02-web-hr/15–17 | owner, hr, accountant (approve: owner, accountant) |
-| `/app/settings` | 01-web-hr-egypt-new/09-company-settings-egypt | owner, hr |
+| `/app/settings` | 01-web-hr-egypt-new/09-company-settings-egypt (plus the careers page address) | owner, hr |
+| `/app/hiring` | 01-web-hr-egypt-new/01-jobs | owner, hr |
+| `/app/hiring/jobs/:id` | 01-web-hr-egypt-new/02-pipeline (drag a card, or use its menu) | owner, hr |
+| `/app/hiring/candidates/:id` | 01-web-hr-egypt-new/03-candidate-offer, with the hire step | owner, hr |
+| `/app/employees/:id/onboarding` | 01-web-hr-egypt-new/04-new-hire | HR; the manager and the employee for their own tasks |
+| `/careers/:slug` | 06-website/07-careers (public, no sign-in) | anyone |
 
 The API enforces every role check again; the route guards only keep people off pages they
 can't use.
@@ -40,5 +45,10 @@ can't use.
 - Rates, limits and the minimum wage on screen come from `/api/v1/rules/EG`, never hard-coded.
 - Payroll adjustments (overtime hours, bonus, deductions) are saved with the run; recalculating
   keeps them until the run is approved.
+- Motion lives in `styles.scss` (Motion section): route changes cross-fade with the View
+  Transitions API, page sections and table rows arrive in a short stagger, dialogs pop in.
+  `prefers-reduced-motion` turns it all off. `shared/count-up.ts` counts numbers up.
+- The offer form shows the expected net live from `POST /recruiting/estimate` (the same rules
+  engine as payroll). Offers are not emailed yet; HR records when one is sent and answered.
 - The attendance QR encodes `basma:attendance:<token>`. The mobile app strips the prefix and
   sends the token as `qrToken`.

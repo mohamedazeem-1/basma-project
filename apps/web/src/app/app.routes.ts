@@ -7,6 +7,8 @@ const PAYROLL = roleGuard('owner', 'hr', 'accountant');
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
   { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
+  // Public: a company's careers page.
+  { path: 'careers/:slug', loadComponent: () => import('./careers/careers').then((m) => m.Careers) },
   {
     path: 'app/attendance/qr',
     canActivate: [authGuard, roleGuard('owner', 'hr', 'manager')],
@@ -22,6 +24,13 @@ export const routes: Routes = [
       { path: 'employees/new', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
       { path: 'employees/:id', loadComponent: () => import('./employees/employee-profile').then((m) => m.EmployeeProfile) },
       { path: 'employees/:id/edit', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
+      {
+        path: 'employees/:id/onboarding',
+        loadComponent: () => import('./employees/onboarding').then((m) => m.OnboardingPage),
+      },
+      { path: 'hiring', canActivate: [HR], loadComponent: () => import('./hiring/jobs').then((m) => m.Jobs) },
+      { path: 'hiring/jobs/:id', canActivate: [HR], loadComponent: () => import('./hiring/pipeline').then((m) => m.Pipeline) },
+      { path: 'hiring/candidates/:id', canActivate: [HR], loadComponent: () => import('./hiring/candidate').then((m) => m.CandidatePage) },
       { path: 'employees/:id/offboarding', canActivate: [HR], loadComponent: () => import('./employees/offboarding').then((m) => m.Offboarding) },
       { path: 'attendance', loadComponent: () => import('./attendance/attendance').then((m) => m.Attendance) },
       { path: 'leave', loadComponent: () => import('./leave/leave-requests').then((m) => m.LeaveRequests) },
