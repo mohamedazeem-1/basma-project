@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DbService, type Tx } from '../db/db.service.js';
+import { AuditService, diff } from '../audit/audit.module.js';
+import type { AuthUser } from '../common/auth-user.js';
 import { withDefaults, type CompanySettings } from './company-settings.js';
 import type { CreateDepartmentDto, UpdateCompanyDto } from './companies.dto.js';
 
@@ -18,7 +20,10 @@ export interface Company {
 
 @Injectable()
 export class CompaniesService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly audit: AuditService,
+  ) {}
 
   get(companyId: string): Promise<Company> {
     return this.db.tenant(companyId, (tx) => this.load(tx));
@@ -47,8 +52,8 @@ export class CompaniesService {
     return (await this.load(tx)).settings;
   }
 
-  update(companyId: string, dto: UpdateCompanyDto): Promise<Company> {
-    return this.db.tenant(companyId, async (tx) => {
+  update(user: AuthUser, dto: UpdateCompanyDto): Promise<Company> {
+    return this.db.tenant(user.companyId, async (tx) => {
       const current = await this.load(tx);
       const settings = dto.settings ? { ...current.settings, ...dto.settings } : current.settings;
       await tx.query(
@@ -62,7 +67,12 @@ export class CompaniesService {
         [dto.name, dto.nameEn, dto.commercialRegister, dto.taxCardNumber, dto.insuranceNumber, JSON.stringify(settings)],
       );
       if (dto.slug !== undefined) await tx.query('update companies set slug = $1 where id = app_company_id()', [dto.slug]);
-      return this.load(tx);
+      const after = await this.load(tx);
+      const flat = (c: Company) => ({ ...c, ...Object.fromEntries(Object.entries(c.settings).map(([k, v]) => [`settings.${k}`, v])) });
+      const fields = ['name', 'nameEn', 'commercialRegister', 'taxCardNumber', 'insuranceNumber', 'slug', ...Object.keys(after.settings).map((k) => `settings.${k}`)];
+      const changes = diff(flat(current), flat(after), fields);
+      if (Object.keys(changes).length) await this.audit.record(tx, user, { action: 'company.update', entity: 'company', entityId: after.id, entityLabel: after.name, changes });
+      return after;
     });
   }
 

@@ -6,6 +6,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pg } from './pg-types.js';
 import { config, isMain } from '../config.js';
+import { encryptExistingData } from './encrypt-existing.js';
+
+/** Steps that need the API's code (for example its encryption key), run right after a file. */
+const AFTER: Record<string, (client: pg.Client) => Promise<void>> = {
+  '008_audit_and_encryption.sql': encryptExistingData,
+};
 
 const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '../../migrations');
 
@@ -25,6 +31,7 @@ export async function migrate(connectionString = config.migrationDatabaseUrl, lo
       await client.query('begin');
       try {
         await client.query(sql);
+        await AFTER[file]?.(client);
         await client.query('insert into schema_migrations (name) values ($1)', [file]);
         await client.query('commit');
         log(`applied ${file}`);

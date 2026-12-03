@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.module.js';
+import { openText } from '../common/crypto.js';
 import {
   calculateMonthlyPayroll,
   calculateSettlement,
@@ -103,6 +105,7 @@ export class PayrollService {
     private readonly rules: RulesService,
     private readonly leave: LeaveService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Calculates (or recalculates) the draft run for a month. Approved runs are locked. */
@@ -161,6 +164,13 @@ export class PayrollService {
           [user.companyId, run.id, l.employeeId, JSON.stringify(l.warnings), ...LINE_COLUMNS.map(([k]) => l[k])],
         );
       }
+      await this.audit.record(tx, user, {
+        action: existing ? 'payroll.recalculate' : 'payroll.calculate',
+        entity: 'payroll',
+        entityId: run.id,
+        entityLabel: dto.period,
+        changes: { employees: lines.length, totals, adjustments: dto.adjustments?.length ?? 0 },
+      });
       return this.loadRun(tx, run.id);
     });
   }
@@ -171,6 +181,7 @@ export class PayrollService {
       if (!run) throw new NotFoundException('Payroll run not found.');
       if (run.status === 'approved') throw new ConflictException('Already approved.');
       await tx.query(`update payroll_runs set status = 'approved', approved_by = $2, approved_at = now(), updated_at = now() where id = $1`, [id, user.userId]);
+      await this.audit.record(tx, user, { action: 'payroll.approve', entity: 'payroll', entityId: id, entityLabel: run.period, changes: { totals: run.totals } });
       // Each employee with the app hears that their payslip is out, with their own net pay.
       const lines = await tx.query(
         `select e.user_id, l.net from payroll_lines l join employees e on e.id = l.employee_id join users u on u.id = e.user_id where l.run_id = $1 and u.is_active`,
@@ -220,7 +231,7 @@ export class PayrollService {
       if (!run) throw new NotFoundException('Payroll run not found.');
       if (run.status !== 'approved') throw new ConflictException('Approve the payroll before exporting the bank file.');
       const r = await tx.query(
-        `select e.code, e.full_name, e.national_id, e.bank_name, e.bank_account, l.net
+        `select e.code, e.full_name, e.national_id_enc, e.bank_name, e.bank_account_enc, l.net
          from payroll_lines l join employees e on e.id = l.employee_id where l.run_id = $1 order by e.code`,
         [id],
       );
@@ -229,7 +240,8 @@ export class PayrollService {
         // Quote every field; neutralise spreadsheet formulas.
         return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
       };
-      const rows = [['code', 'name', 'national_id', 'bank', 'account', 'net'], ...r.rows.map((x) => [x.code, x.full_name, x.national_id, x.bank_name, x.bank_account, x.net.toFixed(2)])];
+      const rows = [['code', 'name', 'national_id', 'bank', 'account', 'net'], ...r.rows.map((x) => [x.code, x.full_name, openText(x.national_id_enc), x.bank_name, openText(x.bank_account_enc), x.net.toFixed(2)])];
+      await this.audit.record(tx, user, { action: 'payroll.bank_file', entity: 'payroll', entityId: id, entityLabel: run.period, changes: { employees: r.rows.length } });
       return { filename: `basma-payroll-${run.period}-bank.csv`, csv: '﻿' + rows.map((row) => row.map(esc).join(',')).join('\r\n') + '\r\n' };
     });
   }

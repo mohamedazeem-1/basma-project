@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { open, seal } from '../common/crypto.js';
 import { calculateMonthlyPayroll, round2 } from '@basma/payroll-eg';
 import { DbService, type Tx } from '../db/db.service.js';
 import type { AuthUser } from '../common/auth-user.js';
@@ -297,7 +298,7 @@ export class RecruitingService {
       const r = await tx.query('select cv, cv_name, cv_type from candidates where id = $1', [id]);
       const row = r.rows[0];
       if (!row?.cv) throw new NotFoundException('No CV for this candidate.');
-      return { data: row.cv, name: row.cv_name ?? 'cv.pdf', type: row.cv_type ?? 'application/pdf' };
+      return { data: open(row.cv), name: row.cv_name ?? 'cv.pdf', type: row.cv_type ?? 'application/pdf' };
     });
   }
 
@@ -422,13 +423,13 @@ export class RecruitingService {
       const existing = await tx.query<{ id: string }>(`select id from candidates where job_id = $1 and lower(email) = lower($2)`, [jobId, dto.email]);
       const name = cv.originalname.replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 120) || 'cv.pdf';
       if (existing.rows[0]) {
-        await tx.query(`update candidates set cv = $2, cv_name = $3, cv_type = 'application/pdf', consent_at = now() where id = $1`, [existing.rows[0].id, cv.buffer, name]);
+        await tx.query(`update candidates set cv = $2, cv_name = $3, cv_type = 'application/pdf', consent_at = now() where id = $1`, [existing.rows[0].id, seal(cv.buffer), name]);
         return { ok: true as const };
       }
       const r = await tx.query<{ id: string }>(
         `insert into candidates (company_id, job_id, full_name, phone, email, source, years_experience, consent_at, cv, cv_name, cv_type)
          values ($1, $2, $3, $4, $5, 'careers', $6, now(), $7, $8, 'application/pdf') returning id`,
-        [company.id, jobId, dto.fullName.trim(), dto.phone, dto.email.trim(), dto.yearsExperience ?? null, cv.buffer, name],
+        [company.id, jobId, dto.fullName.trim(), dto.phone, dto.email.trim(), dto.yearsExperience ?? null, seal(cv.buffer), name],
       );
       await tx.query(`insert into candidate_events (company_id, candidate_id, kind, title) values ($1, $2, 'stage', 'applied')`, [company.id, r.rows[0]!.id]);
       return { ok: true as const };

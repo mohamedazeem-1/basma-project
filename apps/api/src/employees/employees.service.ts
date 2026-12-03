@@ -3,6 +3,8 @@ import { DbService, type Tx } from '../db/db.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { hashPassword } from '../auth/password.js';
 import { parseNationalId } from './egypt-id.js';
+import { AuditService, diff } from '../audit/audit.module.js';
+import { blindIndex, openText, sealText } from '../common/crypto.js';
 import type { CreateEmployeeDto, ListEmployeesQuery, TerminateEmployeeDto, UpdateEmployeeDto } from './employees.dto.js';
 
 export interface Employee {
@@ -11,6 +13,7 @@ export interface Employee {
   code: string;
   fullName: string;
   fullNameEn: string | null;
+  /** Only for HR, payroll roles and the employee; null for a manager looking at their team. */
   nationalId: string | null;
   phone: string | null;
   email: string | null;
@@ -39,7 +42,6 @@ const COLUMNS: Record<string, string> = {
   code: 'code',
   fullName: 'full_name',
   fullNameEn: 'full_name_en',
-  nationalId: 'national_id',
   phone: 'phone',
   email: 'email',
   birthDate: 'birth_date',
@@ -54,8 +56,11 @@ const COLUMNS: Record<string, string> = {
   allowances: 'allowances',
   insurableWage: 'insurable_wage',
   bankName: 'bank_name',
-  bankAccount: 'bank_account',
 };
+
+/** Fields the audit log compares on an edit. National ID and bank account are logged as "changed" only. */
+const AUDITED = [...Object.keys(COLUMNS), 'nationalId', 'bankAccount'];
+const HIDDEN_IN_LOG = ['nationalId', 'bankAccount'];
 
 const SELECT = `
   select e.*, d.name as department_name, m.full_name as manager_name
@@ -75,7 +80,7 @@ function toEmployee(r: Record<string, any>, withPay: boolean): Employee {
     code: r.code,
     fullName: r.full_name,
     fullNameEn: r.full_name_en,
-    nationalId: r.national_id,
+    nationalId: withPay ? openText(r.national_id_enc) : null,
     phone: r.phone,
     email: r.email,
     birthDate: r.birth_date,
@@ -97,14 +102,27 @@ function toEmployee(r: Record<string, any>, withPay: boolean): Employee {
     e.allowances = r.allowances;
     e.insurableWage = r.insurable_wage;
     e.bankName = r.bank_name;
-    e.bankAccount = r.bank_account;
+    e.bankAccount = openText(r.bank_account_enc);
   }
   return e;
 }
 
+/** A row for the data export: no internal keys, encrypted columns or stored files. */
+function clean(r: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(r)) {
+    if (k === 'company_id' || k === 'content' || k.endsWith('_enc') || k.endsWith('_idx') || k.includes('hash') || k.includes('secret')) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 @Injectable()
 export class EmployeesService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly audit: AuditService,
+  ) {}
 
   list(user: AuthUser, q: ListEmployeesQuery): Promise<Employee[]> {
     return this.db.tenant(user.companyId, async (tx) => {
@@ -140,7 +158,7 @@ export class EmployeesService {
 
   /** Creates the employee (and optional sign-in) inside a tenant transaction that is already open. */
   async createInTx(tx: Tx, user: AuthUser, dto: CreateEmployeeDto): Promise<Employee> {
-    const values = this.normalise(dto);
+    const values = this.normalise(user.companyId, dto);
     {
       let userId: string | null = null;
       if (dto.login) {
@@ -150,27 +168,40 @@ export class EmployeesService {
         );
         userId = u.rows[0]!.id;
       }
-      const cols = Object.keys(values).map((k) => COLUMNS[k]!);
+      const cols = Object.keys(values);
       const r = await tx.query<{ id: string }>(
         `insert into employees (company_id, user_id, ${cols.join(', ')})
          values ($1, $2, ${cols.map((_, i) => `$${i + 3}`).join(', ')}) returning id`,
         [user.companyId, userId, ...Object.values(values)],
       );
-      return toEmployee(await this.findRow(tx, r.rows[0]!.id), true);
+      const created = toEmployee(await this.findRow(tx, r.rows[0]!.id), true);
+      await this.audit.record(tx, user, {
+        action: 'employee.create',
+        entity: 'employee',
+        entityId: created.id,
+        entityLabel: `${created.code} · ${created.fullName}`,
+        changes: { basicSalary: created.basicSalary, allowances: created.allowances, insurableWage: created.insurableWage, jobTitle: created.jobTitle, hireDate: created.hireDate },
+      });
+      return created;
     }
   }
 
   update(user: AuthUser, id: string, dto: UpdateEmployeeDto): Promise<Employee> {
-    const values = this.normalise(dto);
-    if (values.managerId === id) throw new BadRequestException('An employee cannot be their own manager.');
+    const values = this.normalise(user.companyId, dto);
+    if (values.manager_id === id) throw new BadRequestException('An employee cannot be their own manager.');
     return this.db.tenant(user.companyId, async (tx) => {
-      await this.findRow(tx, id);
+      const before = toEmployee(await this.findRow(tx, id), true);
       const keys = Object.keys(values);
       if (keys.length) {
-        const sets = keys.map((k, i) => `${COLUMNS[k]} = $${i + 2}`);
+        const sets = keys.map((k, i) => `${k} = $${i + 2}`);
         await tx.query(`update employees set ${sets.join(', ')}, updated_at = now() where id = $1`, [id, ...Object.values(values)]);
       }
-      return toEmployee(await this.findRow(tx, id), true);
+      const after = toEmployee(await this.findRow(tx, id), true);
+      const changes = diff(before as unknown as Record<string, unknown>, after as unknown as Record<string, unknown>, AUDITED, HIDDEN_IN_LOG);
+      if (Object.keys(changes).length) {
+        await this.audit.record(tx, user, { action: 'employee.update', entity: 'employee', entityId: id, entityLabel: `${after.code} · ${after.fullName}`, changes });
+      }
+      return after;
     });
   }
 
@@ -184,7 +215,48 @@ export class EmployeesService {
         [id, dto.lastDay, dto.terminationType],
       );
       if (row.user_id) await tx.query('update users set is_active = false where id = $1', [row.user_id]);
+      await this.audit.record(tx, user, {
+        action: 'employee.terminate',
+        entity: 'employee',
+        entityId: id,
+        entityLabel: `${row.code} · ${row.full_name}`,
+        changes: { lastDay: dto.lastDay, terminationType: dto.terminationType },
+      });
       return toEmployee(await this.findRow(tx, id), true);
+    });
+  }
+
+  /**
+   * Everything Basma holds about one employee, as JSON (data protection law 151/2020: the
+   * person can ask for a copy). For HR, or the employee themself. Files are listed, not
+   * included; each can be downloaded on its own. Secrets (password hash, 2FA key) are left out.
+   */
+  exportData(user: AuthUser, id: string): Promise<{ filename: string; json: string }> {
+    if (!isHr(user) && id !== user.employeeId) throw new NotFoundException('Employee not found.');
+    return this.db.tenant(user.companyId, async (tx) => {
+      const row = await this.findRow(tx, id);
+      const list = async (sql: string, param: string | null = id) =>
+        param ? (await tx.query(sql, [param])).rows.map(clean) : [];
+      const data = {
+        exportedAt: new Date().toISOString(),
+        company: (await tx.query('select name, name_en from companies where id = app_company_id()')).rows[0],
+        employee: toEmployee(row, true),
+        account: (await list('select email, full_name, role, locale, totp_enabled, is_active, created_at from users where id = $1', row.user_id))[0] ?? null,
+        attendanceConsent: (await list('select granted, policy_version, decided_at from attendance_consents where employee_id = $1'))[0] ?? null,
+        attendanceEvents: await list('select * from attendance_events where employee_id = $1 order by at'),
+        attendanceDays: await list('select * from attendance_records where employee_id = $1 order by work_date'),
+        selfies: await list('select id, event_id, mime, size_bytes, created_at from attendance_selfies where employee_id = $1 order by created_at'),
+        leaveRequests: await list('select * from leave_requests where employee_id = $1 order by start_date'),
+        payslips: await list(
+          `select r.period, l.* from payroll_lines l join payroll_runs r on r.id = l.run_id where l.employee_id = $1 and r.status = 'approved' order by r.period`,
+        ),
+        documents: await list('select id, kind, file_name, mime, size_bytes, status, created_at from employee_documents where employee_id = $1 order by created_at'),
+        onboardingTasks: await list('select * from onboarding_tasks where employee_id = $1 order by sort'),
+        resignations: await list('select * from resignations where employee_id = $1 order by created_at'),
+        notifications: await list('select category, title_ar, title_en, body_ar, body_en, created_at, read_at from notifications where user_id = $1 order by created_at', row.user_id),
+      };
+      await this.audit.record(tx, user, { action: 'employee.export', entity: 'employee', entityId: id, entityLabel: `${row.code} · ${row.full_name}` });
+      return { filename: `basma-${row.code}-data.json`, json: JSON.stringify(data, null, 2) };
     });
   }
 
@@ -205,16 +277,24 @@ export class EmployeesService {
     if (!this.canSee(user, row)) throw new ForbiddenException();
   }
 
-  /** Validates the national ID and fills birth date / gender from it when missing. */
-  private normalise(dto: UpdateEmployeeDto): Record<string, unknown> {
+  /**
+   * The DTO as column values. Validates the national ID and fills birth date / gender from it
+   * when missing; national ID and bank account are stored encrypted.
+   */
+  private normalise(companyId: string, dto: UpdateEmployeeDto): Record<string, unknown> {
     const values: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(dto)) if (k in COLUMNS && v !== undefined) values[k] = v;
-    if (dto.nationalId) {
-      const info = parseNationalId(dto.nationalId);
-      if (!info) throw new BadRequestException('nationalId is not a valid Egyptian national ID.');
-      values.birthDate ??= info.birthDate;
-      values.gender ??= info.gender;
+    for (const [k, v] of Object.entries(dto)) if (k in COLUMNS && v !== undefined) values[COLUMNS[k]!] = v;
+    if (dto.nationalId !== undefined) {
+      if (dto.nationalId) {
+        const info = parseNationalId(dto.nationalId);
+        if (!info) throw new BadRequestException('nationalId is not a valid Egyptian national ID.');
+        values.birth_date ??= info.birthDate;
+        values.gender ??= info.gender;
+      }
+      values.national_id_enc = sealText(dto.nationalId);
+      values.national_id_idx = dto.nationalId ? blindIndex(companyId, dto.nationalId) : null;
     }
+    if (dto.bankAccount !== undefined) values.bank_account_enc = sealText(dto.bankAccount);
     return values;
   }
 }

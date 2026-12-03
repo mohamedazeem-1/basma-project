@@ -47,7 +47,7 @@ If Metro runs out of memory on a small machine, add `--max-workers 2`.
 | `/onboarding` | 04-mobile-employee/06-onboarding: upload documents, first-week steps | new hires (card on Home while tasks are open) |
 | `/documents` | 04-mobile-employee/12-documents | employees |
 | `/resign` | 04-mobile-employee/16-resign | employees |
-| `/account`, `/language` | 04-mobile-employee/14-profile, 05-language | everyone |
+| `/account`, `/language` | 04-mobile-employee/14-profile, 05-language; "A copy of my data" shares the JSON export (`expo-file-system` + share sheet) | everyone |
 
 Tabs that need an employee record are hidden for accounts without one (for example an owner who
 isn't on the payroll).
@@ -83,8 +83,7 @@ uses `localStorage`, so use it for development only.
 
 ## Not yet
 
-- Sign-in with phone number + SMS code (needs an SMS provider) and biometric unlock.
-- Selfie with check-in, plus the consent screen (03-consent) that has to come before it.
+- Biometric unlock.
 - Push notifications (FCM / APNs). Notifications are in the app only for now.
 - Salary certificates.
-- Manager screens beyond leave approvals (team attendance, delegation).
+- Manager screens for delegation, tasks and chat.

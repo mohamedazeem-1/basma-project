@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource, 
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { EmployeeDocuments } from './employee-documents';
+import { AuditTrail } from '../settings/audit-trail';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, MoneyPipe, TPipe } from '../core/i18n';
 import { LEAVE_STATUS, LEAVE_TYPE, TERMINATION } from '../core/labels';
 import type { AttendanceRecord, Employee, LeaveBalance, LeaveRequest, TerminationType } from '../core/models';
 
-type Tab = 'overview' | 'attendance' | 'leave' | 'documents';
+type Tab = 'overview' | 'attendance' | 'leave' | 'documents' | 'history';
 
 interface Resignation {
   id: string;
@@ -28,7 +29,7 @@ const REASON: Record<string, [string, string]> = {
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -57,6 +58,12 @@ const REASON: Record<string, [string, string]> = {
               <span class="badge plain">{{ tenure() }}</span>
             </div>
           </div>
+          @if (isHr() || e.id === auth.user()?.employeeId) {
+            <button class="btn" type="button" [disabled]="exporting()" (click)="exportData(e.id)"
+              [title]="'نسخة من كل البيانات المحفوظة عن الموظف (قانون حماية البيانات)' | t: 'A copy of everything stored about this employee (data protection law)'">
+              {{ 'نزّل البيانات' | t: 'Download data' }}
+            </button>
+          }
           @if (isHr() && e.status === 'active') {
             <div class="actions">
               <a class="btn" [routerLink]="['/app/employees', e.id, 'onboarding']">{{ 'قايمة التعيين' | t: 'Onboarding' }}</a>
@@ -96,10 +103,19 @@ const REASON: Record<string, [string, string]> = {
           <button role="tab" [attr.aria-selected]="tab() === 'leave'" (click)="tab.set('leave')">{{ 'الإجازات' | t: 'Leave' }}</button>
           @if (isHr()) {
             <button role="tab" [attr.aria-selected]="tab() === 'documents'" (click)="tab.set('documents')">{{ 'المستندات' | t: 'Documents' }}</button>
+            <button role="tab" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">{{ 'سجل التغييرات' | t: 'Change history' }}</button>
           }
         </nav>
 
+        @if (exportError()) {
+          <div class="alert danger" role="alert">{{ exportError() }}</div>
+        }
         @switch (tab()) {
+          @case ('history') {
+            <section class="card">
+              <app-audit-trail [filter]="{ entity: 'employee', entityId: e.id }" [showRecord]="false" />
+            </section>
+          }
           @case ('overview') {
             <div class="grid-3">
               <section class="card">
@@ -220,11 +236,13 @@ const REASON: Record<string, [string, string]> = {
 })
 export class EmployeeProfile {
   private readonly api = inject(Api);
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
   private readonly i18n = inject(I18n);
 
   readonly id = input.required<string>();
   protected readonly tab = signal<Tab>('overview');
+  protected readonly exporting = signal(false);
+  protected readonly exportError = signal<string | null>(null);
   protected readonly isHr = computed(() => this.auth.hasRole('owner', 'hr'));
 
   protected readonly employee = resource({ params: () => this.id(), loader: ({ params }) => this.api.get<Employee>(`/employees/${params}`) });
@@ -265,6 +283,18 @@ export class EmployeeProfile {
   protected reason(r: string): string {
     const l = REASON[r];
     return l ? this.i18n.t(...l) : r;
+  }
+
+  protected async exportData(id: string): Promise<void> {
+    this.exporting.set(true);
+    this.exportError.set(null);
+    try {
+      await this.api.download(`/employees/${id}/export`, 'basma-employee-data.json');
+    } catch (err) {
+      this.exportError.set(errorMessage(err));
+    } finally {
+      this.exporting.set(false);
+    }
   }
 
   protected async acceptResignation(id: string): Promise<void> {

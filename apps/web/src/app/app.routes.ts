@@ -58,6 +58,7 @@ export const routes: Routes = [
         canActivate: [PAYROLL],
         loadComponent: () => import('./payroll/payslip').then((m) => m.Payslip),
       },
+      { path: 'audit', canActivate: [HR], loadComponent: () => import('./settings/audit-log').then((m) => m.AuditLog) },
       { path: 'settings', canActivate: [HR], loadComponent: () => import('./settings/company-settings').then((m) => m.CompanySettings) },
     ],
   },

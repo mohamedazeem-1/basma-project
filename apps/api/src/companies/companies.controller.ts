@@ -15,7 +15,7 @@ export class CompaniesController {
   @Roles('owner', 'hr')
   @Patch()
   update(@CurrentUser() user: AuthUser, @Body() dto: UpdateCompanyDto) {
-    return this.companies.update(user.companyId, dto);
+    return this.companies.update(user, dto);
   }
 
   @Get('departments')

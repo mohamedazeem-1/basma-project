@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { DbService, type Tx } from '../db/db.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { open, seal } from '../common/crypto.js';
 
 export const DOCUMENT_KINDS = ['national_id', 'qualification', 'criminal_record', 'military', 'birth', 'photos', 'bank', 'contract', 'other'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
@@ -120,7 +121,7 @@ export class DocumentsService {
       const r = await tx.query(
         `insert into employee_documents (company_id, employee_id, kind, file_name, mime, size_bytes, content, status, uploaded_by, reviewed_by, reviewed_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
-        [user.companyId, employeeId, kind, name, mime, file.size, file.buffer, byHr ? 'approved' : 'pending', user.userId, byHr ? user.userId : null, byHr ? new Date() : null],
+        [user.companyId, employeeId, kind, name, mime, file.size, seal(file.buffer), byHr ? 'approved' : 'pending', user.userId, byHr ? user.userId : null, byHr ? new Date() : null],
       );
       if (byHr) {
         await this.completeOnboardingTask(tx, employeeId, kind, user.userId);
@@ -150,7 +151,7 @@ export class DocumentsService {
       const d = r.rows[0];
       if (!d) throw new NotFoundException('Document not found.');
       this.assertAccess(user, d.employee_id);
-      return { data: d.content, name: d.file_name, type: d.mime };
+      return { data: open(d.content), name: d.file_name, type: d.mime };
     });
   }
 

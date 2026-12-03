@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
   { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance' },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
   { path: '/app/payroll', icon: 'wallet', ar: 'الرواتب', en: 'Payroll', roles: ['owner', 'hr', 'accountant'] },
+  { path: '/app/audit', icon: 'shield', ar: 'سجل التغييرات', en: 'Audit log', roles: ['owner', 'hr'] },
   { path: '/app/settings', icon: 'settings', ar: 'الإعدادات', en: 'Settings', roles: ['owner', 'hr'] },
 ];
 

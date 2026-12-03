@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, Platform, Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
 import { Card, Row, Screen, Text } from '@/components/ui';
+import { errorText } from '@/lib/errors';
+import { exportMyData } from '@/lib/export-data';
 import { useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
@@ -27,6 +29,21 @@ export default function Account() {
     .map((w) => w[0])
     .join('');
   const role = ROLE[user?.role ?? 'employee'];
+  const [exporting, setExporting] = useState(false);
+
+  async function downloadData() {
+    if (!employee || exporting) return;
+    setExporting(true);
+    try {
+      await exportMyData(employee.id, employee.code);
+    } catch (err) {
+      const msg = errorText(err, t);
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert(t('ماقدرناش نجهّز الملف', 'Could not prepare the file'), msg);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function confirmLogout() {
     const q = t('تسجّل خروج؟', 'Sign out?');
@@ -67,6 +84,15 @@ export default function Account() {
         {employee ? <Item icon="calendar" label={t('أرصدة الإجازات', 'Leave balances')} onPress={() => router.navigate('/requests')} border /> : null}
         {employee ? <Item icon="file" label={t('مستنداتي', 'My documents')} onPress={() => router.push('/documents')} border /> : null}
         {employee ? <Item icon="shield" label={t('الموقع والسيلفي', 'Location and selfie')} onPress={() => router.push('/consent')} border /> : null}
+        {employee ? (
+          <Item
+            icon="download"
+            label={t('نسخة من بياناتي', 'A copy of my data')}
+            value={exporting ? t('بنجهّزها…', 'Preparing…') : undefined}
+            onPress={() => void downloadData()}
+            border
+          />
+        ) : null}
         <Item icon="bell" label={t('الإشعارات', 'Notifications')} onPress={() => router.push('/notifications')} border={!!employee} />
         <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border />
       </Card>

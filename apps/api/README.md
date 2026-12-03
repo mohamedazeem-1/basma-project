@@ -58,7 +58,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 |---|---|---|
 | auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
 | company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence), `GET·POST company/departments` | owner, hr edit |
-| employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate` | hr edits; managers see their team without pay; employees see themselves |
+| employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
 | leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
 | payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
@@ -70,6 +70,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
 | resignations | `GET resignations/me`, `POST resignations`, `POST resignations/:id/withdraw`, `GET resignations`, `GET resignations/employee/:id`, `POST resignations/:id/accept` | employee submits; manager and HR see; HR accepts |
 | admin | `POST admin/auth/login`, `GET admin/companies`, `GET admin/rules/:country`, `POST admin/rules/:country/preview`, `POST admin/rules/:country`, `POST admin/rules/:country/:kind/:from/review`, `DELETE admin/rules/:country/:kind/:from` | Basma staff only |
+| audit | `GET audit[?entity=&entityId=&action=&from=&to=&before=]`, `GET audit/verify` | owner, hr (read only) |
 | health | `GET /health` | public |
 
 Roles: `owner`, `hr`, `accountant`, `manager`, `employee`.
@@ -88,6 +89,39 @@ Employees can sign in with the mobile number HR saved on their record and a 6-di
   find out who works where or to send texts to random numbers.
 - Someone with an authenticator app still enters its code. A number saved on two accounts
   (two companies) has to use email.
+
+## Personal data (Law 151/2020)
+
+- **Encryption at rest.** National IDs, bank accounts, selfies, employee documents and CVs are
+  encrypted by the API with AES-256-GCM (`src/common/crypto.ts`) before they reach the
+  database. The key is `DATA_ENCRYPTION_KEY` (32 random bytes, base64); the API refuses to start
+  without it. Keep a copy outside the server: without the key the data can't be read, and
+  changing it on a database with data makes that data unreadable. The "same national ID twice"
+  check uses a keyed hash per company (`national_id_idx`), so the ID itself is never stored in
+  plain form. Data saved before this existed was encrypted by migration 008.
+- **Who sees the national ID.** HR, payroll roles and the employee. A manager looking at their
+  team gets `null`.
+- **Data export.** `GET employees/:id/export` returns everything held about one employee as JSON:
+  profile, account (no password hash or 2FA key), attendance, selfies and documents (listed, not
+  included), leave, approved payslips, onboarding, resignations, notifications. The employee can
+  ask for their own (web profile, or Account → "A copy of my data" in the app); HR for anyone.
+
+## Audit log
+
+`audit_log` records who did what and when: employee added, edited (field by field, before and
+after; national ID and bank account only as "changed"), or terminated; payroll calculated,
+recalculated, approved, bank file downloaded; company settings changed; employee data exported.
+The entry is written in the same transaction as the change, so one can't happen without the
+other.
+
+- Rows can be added, never changed or deleted: a trigger refuses it even for the table owner, and
+  the API role only has `select, insert`. The platform rule-pack log (`rule_changes`) has the
+  same guard.
+- Each row stores a SHA-256 of itself and the row before it (per company). `GET audit/verify`
+  recomputes the chain, so a row edited directly in the database, with the guard switched off,
+  shows up.
+- The web app shows it under "Audit log" (filters by area and date) and on each employee's
+  "Change history" tab.
 
 ## Payroll calculation notes
 
