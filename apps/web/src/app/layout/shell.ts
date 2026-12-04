@@ -15,18 +15,26 @@ interface NavItem {
   ar: string;
   en: string;
   roles?: Role[];
+  /** Only for a sign-in linked to an employee record (their own profile, pay…). */
+  self?: boolean;
   exact?: boolean;
 }
+
+/** Roles that look after other people. A plain employee sees only their own things. */
+const STAFF: Role[] = ['owner', 'hr', 'accountant', 'manager'];
 
 /** The modules that exist today. Tasks, CRM … join the menu as they are built. */
 const NAV: NavItem[] = [
   { path: '/app', icon: 'home', ar: 'الرئيسية', en: 'Home', exact: true },
+  { path: '/app/me', icon: 'user', ar: 'ملفي', en: 'My profile', self: true },
   { path: '/app/hiring', icon: 'briefcase', ar: 'التوظيف', en: 'Hiring', roles: ['owner', 'hr'], exact: true },
   { path: '/app/hiring/requisitions', icon: 'list', ar: 'طلبات الاحتياج', en: 'Requisitions', roles: ['owner', 'hr', 'manager'] },
-  { path: '/app/employees', icon: 'users', ar: 'الموظفين', en: 'Employees' },
-  { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance' },
+  { path: '/app/employees', icon: 'users', ar: 'الموظفين', en: 'Employees', roles: STAFF },
+  { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance', roles: STAFF },
+  { path: '/app/my-attendance', icon: 'clock', ar: 'حضوري', en: 'My attendance', roles: ['employee'] },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
   { path: '/app/reports', icon: 'note', ar: 'التقارير اليومية', en: 'Daily reports' },
+  { path: '/app/my-pay', icon: 'wallet', ar: 'مرتبي', en: 'My pay', self: true },
   { path: '/app/job-roles', icon: 'tag', ar: 'الأدوار الوظيفية', en: 'Job roles', roles: ['owner', 'hr'] },
   { path: '/app/announcements', icon: 'megaphone', ar: 'الإعلانات', en: 'Announcements' },
   { path: '/app/requests', icon: 'letter', ar: 'طلبات الموظفين', en: 'Employee requests', roles: ['owner', 'hr'] },
@@ -341,7 +349,7 @@ export class Shell {
     return null;
   });
 
-  protected readonly items = computed(() => NAV.filter((i) => !i.roles || this.auth.hasRole(...i.roles)));
+  protected readonly items = computed(() => NAV.filter((i) => (!i.roles || this.auth.hasRole(...i.roles)) && (!i.self || !!this.auth.user()?.employeeId)));
   protected readonly companyName = computed(() => {
     const c = this.auth.company();
     return (this.i18n.lang() === 'en' && c?.nameEn) || c?.name || '';

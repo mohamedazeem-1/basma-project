@@ -5,19 +5,20 @@ import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
 import { CountUp } from '../shared/count-up';
+import { MyHome } from './my-home';
 import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringContracts } from '../core/models';
 
 /** Screen 02-web-hr/01-dashboard, with the HR modules that exist today. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp, MyHome],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ greeting() }} {{ firstName() }}</h1>
-          <span class="caption">{{ today.value()?.date | d: 'long' }} · {{ auth.company()?.name }}</span>
+          <span class="caption">{{ todayIso | d: 'long' }} · {{ auth.company()?.name }}</span>
         </div>
         @if (isHr()) {
           <div class="actions">
@@ -26,6 +27,9 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
         }
       </header>
 
+      @if (!staff()) {
+        <app-my-home />
+      } @else {
       <div class="stats">
         <div class="stat">
           <div class="label">{{ 'الحاضرين النهارده' | t: 'Present today' }}</div>
@@ -145,6 +149,7 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
           </section>
         }
       </div>
+      }
     </div>
   `,
   styles: `
@@ -172,15 +177,27 @@ export class Dashboard {
 
   protected readonly isHr = computed(() => this.auth.hasRole('owner', 'hr'));
   protected readonly canPayroll = computed(() => this.auth.hasRole('owner', 'hr', 'accountant'));
+  /** Looks after other people; a plain employee gets their own home instead. */
+  protected readonly staff = computed(() => this.auth.hasRole('owner', 'hr', 'accountant', 'manager'));
+  protected readonly todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 
-  protected readonly today = resource({ loader: () => this.api.get<AttendanceToday>('/attendance/today') });
-  protected readonly pending = resource({ loader: () => this.api.get<LeaveRequest[]>('/leave/requests', { status: 'pending' }) });
+  protected readonly today = resource({
+    params: () => (this.staff() ? true : undefined),
+    loader: () => this.api.get<AttendanceToday>('/attendance/today'),
+  });
+  protected readonly pending = resource({
+    params: () => (this.staff() ? true : undefined),
+    loader: () => this.api.get<LeaveRequest[]>('/leave/requests', { status: 'pending' }),
+  });
   protected readonly runs = resource({
     params: () => this.canPayroll(),
     loader: ({ params }) => (params ? this.api.get<PayrollRun[]>('/payroll/runs') : Promise.resolve([])),
   });
 
-  protected readonly announcements = resource({ loader: () => this.api.get<Announcement[]>('/announcements') });
+  protected readonly announcements = resource({
+    params: () => (this.staff() ? true : undefined),
+    loader: () => this.api.get<Announcement[]>('/announcements'),
+  });
   protected readonly expiring = resource({
     params: () => (this.isHr() ? true : undefined),
     loader: () => this.api.get<ExpiringContracts>('/contracts/expiring', { days: 30 }),

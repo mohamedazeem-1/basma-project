@@ -39,7 +39,9 @@ const REASON: Record<string, [string, string]> = {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'ملف الموظف' | t: 'Employee profile' }}</h1>
-          <span class="breadcrumb"><a routerLink="/app/employees">{{ 'الموظفين' | t: 'Employees' }}</a> / {{ e()?.fullName }}</span>
+          @if (auth.hasRole('owner', 'hr', 'accountant', 'manager')) {
+            <span class="breadcrumb"><a routerLink="/app/employees">{{ 'الموظفين' | t: 'Employees' }}</a> / {{ e()?.fullName }}</span>
+          }
         </div>
       </header>
 

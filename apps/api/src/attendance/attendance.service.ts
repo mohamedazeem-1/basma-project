@@ -317,6 +317,8 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       const params: unknown[] = [date];
       let scope = '';
       if (user.role === 'manager') scope = `and (e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`;
+      // An employee sees only their own day, never the company's numbers.
+      else if (!isHr(user) && user.role !== 'accountant') scope = `and e.id = $${params.push(user.employeeId)}`;
       const r = await tx.query(
         `select e.id, a.check_in, a.check_out, coalesce(a.late_minutes, 0) as late_minutes,
                 exists (select 1 from leave_requests l where l.employee_id = e.id and l.status = 'approved' and $1 between l.start_date and l.end_date) as on_leave

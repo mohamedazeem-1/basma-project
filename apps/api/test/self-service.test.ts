@@ -151,3 +151,22 @@ describe('resignations', () => {
     assert.equal(n.body.items[0].titleEn, 'HR accepted your resignation');
   });
 });
+
+describe('what an employee can see', () => {
+  test("the day's attendance numbers cover only the employee, not the company", async () => {
+    const own = await api.call('GET', '/attendance/today', { token: staff });
+    assert.equal(own.status, 200, own.text);
+    assert.equal(own.body.total, 1);
+    const team = await api.call('GET', '/attendance/today', { token: mgr });
+    assert.equal(team.body.total, 3);
+    const all = await api.call('GET', '/attendance/today', { token: owner });
+    assert.equal(all.body.total, 3);
+  });
+
+  test('the employee list holds only the employee', async () => {
+    const r = await api.call('GET', '/employees', { token: staff });
+    assert.equal(r.status, 200, r.text);
+    const list = r.body.items ?? r.body;
+    assert.deepEqual(list.map((e: { id: string }) => e.id), [staffId]);
+  });
+});

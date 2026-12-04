@@ -134,6 +134,15 @@ export const guestGuard: CanActivateFn = async () => {
   return !(await auth.restore()) || router.parseUrl('/app');
 };
 
+/** /app/me → the signed-in employee's own profile. */
+export const myProfileGuard: CanActivateFn = async () => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  await auth.restore();
+  const id = auth.user()?.employeeId;
+  return router.parseUrl(id ? `/app/employees/${id}` : '/app');
+};
+
 /** Waits for the session too, since guards on the same route run side by side. */
 export function roleGuard(...roles: Role[]): CanActivateFn {
   return async () => {

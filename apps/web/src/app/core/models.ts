@@ -375,6 +375,9 @@ export interface PayrollLine {
   warnings: Warning[];
 }
 
+/** One of my own payslips (approved runs only). */
+export type MyPayslip = Omit<PayrollLine, 'warnings' | 'costToCompany' | 'employerInsurance'> & { runId: string; period: string; employerInsurance?: number };
+
 export interface PayrollTotals {
   employees: number;
   gross: number;

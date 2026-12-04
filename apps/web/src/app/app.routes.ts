@@ -1,11 +1,13 @@
 import type { Routes } from '@angular/router';
-import { authGuard, guestGuard, roleGuard } from './core/auth';
+import { authGuard, guestGuard, myProfileGuard, roleGuard } from './core/auth';
 import { adminGuard, adminGuestGuard } from './core/admin-auth';
 
 const HR = roleGuard('owner', 'hr');
 const PAYROLL = roleGuard('owner', 'hr', 'accountant');
 const MANAGERS = roleGuard('owner', 'hr', 'manager');
 const BILLING = roleGuard('owner', 'accountant');
+/** Pages about other people. A plain employee is sent home. */
+const STAFF = roleGuard('owner', 'hr', 'accountant', 'manager');
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
@@ -35,7 +37,10 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       { path: '', loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard) },
-      { path: 'employees', loadComponent: () => import('./employees/employee-list').then((m) => m.EmployeeList) },
+      { path: 'me', canActivate: [myProfileGuard], children: [] },
+      { path: 'my-attendance', loadComponent: () => import('./me/my-attendance').then((m) => m.MyAttendance) },
+      { path: 'my-pay', loadComponent: () => import('./me/my-pay').then((m) => m.MyPay) },
+      { path: 'employees', canActivate: [STAFF], loadComponent: () => import('./employees/employee-list').then((m) => m.EmployeeList) },
       { path: 'employees/new', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
       { path: 'employees/:id', loadComponent: () => import('./employees/employee-profile').then((m) => m.EmployeeProfile) },
       { path: 'employees/:id/edit', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },
@@ -48,7 +53,7 @@ export const routes: Routes = [
       { path: 'hiring/jobs/:id', canActivate: [HR], loadComponent: () => import('./hiring/pipeline').then((m) => m.Pipeline) },
       { path: 'hiring/candidates/:id', canActivate: [HR], loadComponent: () => import('./hiring/candidate').then((m) => m.CandidatePage) },
       { path: 'employees/:id/offboarding', canActivate: [HR], loadComponent: () => import('./employees/offboarding').then((m) => m.Offboarding) },
-      { path: 'attendance', loadComponent: () => import('./attendance/attendance').then((m) => m.Attendance) },
+      { path: 'attendance', canActivate: [STAFF], loadComponent: () => import('./attendance/attendance').then((m) => m.Attendance) },
       { path: 'leave', loadComponent: () => import('./leave/leave-requests').then((m) => m.LeaveRequests) },
       {
         path: 'leave/balances',
