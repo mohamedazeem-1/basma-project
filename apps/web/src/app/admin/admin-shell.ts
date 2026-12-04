@@ -20,6 +20,9 @@ import { Icon, Logo } from '../shared/icon';
         <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" #c="routerLinkActive" [attr.aria-current]="c.isActive ? 'page' : null">
           <app-icon name="building" [size]="18" />{{ 'الشركات' | t: 'Companies' }}
         </a>
+        <a routerLink="/admin/billing" routerLinkActive="active" #b="routerLinkActive" [attr.aria-current]="b.isActive ? 'page' : null">
+          <app-icon name="card" [size]="18" />{{ 'الاشتراكات' | t: 'Subscriptions' }}
+        </a>
         <span class="soon" [title]="'لسه' | t: 'Not built yet'">{{ 'الاشتراكات' | t: 'Subscriptions' }}</span>
         <a routerLink="/admin/rules" routerLinkActive="active" #r="routerLinkActive" [attr.aria-current]="r.isActive ? 'page' : null">
           <app-icon name="scale" [size]="18" />{{ 'قوانين الدول' | t: 'Country rules' }}

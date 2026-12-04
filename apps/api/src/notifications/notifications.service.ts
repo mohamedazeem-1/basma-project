@@ -3,7 +3,7 @@ import { afterCommit, DbService, type Tx } from '../db/db.service.js';
 import { PUSH_PROVIDER, type PushMessage, type PushProvider } from './push.js';
 import type { AuthUser } from '../common/auth-user.js';
 
-export type NotificationCategory = 'requests' | 'pay' | 'onboarding' | 'documents' | 'people';
+export type NotificationCategory = 'requests' | 'pay' | 'onboarding' | 'documents' | 'people' | 'billing';
 
 export interface NewNotification {
   category: NotificationCategory;

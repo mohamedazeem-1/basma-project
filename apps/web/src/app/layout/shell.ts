@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { Auth } from '../core/auth';
+import { Billing } from '../core/billing';
 import { I18n, InitialsPipe, TPipe, type Lang } from '../core/i18n';
 import type { Role } from '../core/models';
 import { Icon, Logo, type IconName } from '../shared/icon';
@@ -34,6 +35,7 @@ const NAV: NavItem[] = [
   { path: '/app/raises', icon: 'trend', ar: 'العلاوة السنوية', en: 'Annual raise', roles: ['owner', 'hr'] },
   { path: '/app/audit', icon: 'shield', ar: 'سجل التغييرات', en: 'Audit log', roles: ['owner', 'hr'] },
   { path: '/app/settings', icon: 'settings', ar: 'الإعدادات', en: 'Settings', roles: ['owner', 'hr'] },
+  { path: '/app/billing', icon: 'card', ar: 'الاشتراك', en: 'Subscription', roles: ['owner', 'accountant'] },
 ];
 
 @Component({
@@ -90,6 +92,14 @@ const NAV: NavItem[] = [
           </button>
           <app-logo [size]="28" />
         </header>
+        @if (banner(); as b) {
+          <div class="sub-banner" [class]="'sub-banner ' + b.tone" role="status">
+            <span>{{ b.text }}</span>
+            @if (canBill()) {
+              <a routerLink="/app/billing">{{ b.action }}</a>
+            }
+          </div>
+        }
         <main><router-outlet /></main>
       </div>
     </div>
@@ -254,6 +264,23 @@ const NAV: NavItem[] = [
     .scrim {
       display: none;
     }
+    .sub-banner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 9px 16px;
+      font-size: 14px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      a { font-weight: 700; color: inherit; }
+    }
+    .sub-banner.warning { background: var(--warning-soft); color: var(--warning); }
+    .sub-banner.danger { background: var(--danger-soft); color: var(--danger); }
+    @media print {
+      .sidebar, .mobile-bar, .sub-banner { display: none !important; }
+    }
     @media (max-width: 900px) {
       .sidebar {
         position: fixed;
@@ -291,6 +318,26 @@ export class Shell {
   protected readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
   protected readonly navOpen = signal(false);
+  private readonly billing = inject(Billing);
+  protected readonly canBill = computed(() => this.auth.hasRole('owner'));
+
+  /** Trial days (owner only), a payment due, or a read-only account (everyone). */
+  protected readonly banner = computed(() => {
+    const s = this.billing.status.value();
+    if (!s) return null;
+    const t = (ar: string, en: string) => this.i18n.t(ar, en);
+    if (s.status === 'read_only') {
+      return { tone: 'danger', text: t('الحساب للقراءة بس لحد ما الاشتراك يتدفع. بياناتك كلها موجودة.', 'The account is read-only until the subscription is paid. All data is kept.'), action: t('ادفع دلوقتي', 'Pay now') };
+    }
+    if (s.status === 'past_due') {
+      return { tone: 'warning', text: t('في دفعة متأخرة على الاشتراك.', 'A subscription payment is overdue.'), action: t('ادفع', 'Pay') };
+    }
+    const days = this.billing.trialDaysLeft();
+    if (days !== null && this.canBill()) {
+      return { tone: 'info', text: t(`فاضل ${days} يوم في التجربة المجانية.`, `${days} days left in your free trial.`), action: t('اختار باقة', 'Choose a plan') };
+    }
+    return null;
+  });
 
   protected readonly items = computed(() => NAV.filter((i) => !i.roles || this.auth.hasRole(...i.roles)));
   protected readonly companyName = computed(() => {

@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, UnauthorizedExcepti
 import { JwtService } from '@nestjs/jwt';
 import { randomUUID } from 'node:crypto';
 import { DbService, type Tx } from '../db/db.service.js';
+import { BillingService } from '../billing/billing.module.js';
 import type { AccessTokenPayload } from '../common/auth.guard.js';
 import type { AuthUser, Role } from '../common/auth-user.js';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password.js';
@@ -43,6 +44,7 @@ export class AuthService {
   constructor(
     private readonly db: DbService,
     private readonly jwt: JwtService,
+    private readonly billing: BillingService,
   ) {}
 
   /** Creates a company and its owner account, then signs the owner in. */
@@ -51,6 +53,8 @@ export class AuthService {
     const passwordHash = await hashPassword(dto.password);
     const userId = await this.db.tenant(companyId, async (tx) => {
       await tx.query(`insert into companies (id, name, name_en) values ($1, $2, $3)`, [companyId, dto.companyName, dto.companyNameEn ?? null]);
+      // Every new company starts with a free trial of the Pro plan, no card needed.
+      await this.billing.startTrial(tx, companyId);
       try {
         const r = await tx.query<{ id: string }>(
           `insert into users (company_id, email, password_hash, full_name, role, locale)

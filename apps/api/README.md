@@ -75,6 +75,8 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | recruiting | `GET·POST recruiting/jobs` (pay range, `showSalary`, `requisitionId`), `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
 | careers | `GET careers/:slug`, `POST careers/:slug/jobs/:jobId/apply` (PDF CV, consent) | public, rate limited |
 | onboarding | `GET onboarding`, `GET onboarding/me`, `GET onboarding/:employeeId`, `POST onboarding/:employeeId/start`, `PATCH onboarding/tasks/:id` | hr; managers and employees tick their own tasks |
+| billing | `GET billing/plans` (public), `GET billing/subscription`, `POST billing/checkout`, `GET billing/invoices`, `GET billing/invoices/:id`, `POST billing/invoices/:id/pay`, `DELETE billing/card`, `POST billing/paymob/callback?hmac=` (public, signed) | plans: anyone; status: signed in; checkout, card: owner; invoices: owner, accountant |
+| admin billing | `GET admin/billing/subscriptions`, `GET admin/billing/companies/:id/invoices`, `POST …/invoices/:id/mark-paid`, `POST …/extend-trial`, `POST admin/billing/run` | Basma staff |
 | notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all`, `POST·DELETE notifications/push-token` | the signed-in user's own |
 | documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
 | resignations | `GET resignations/me`, `POST resignations`, `POST resignations/:id/withdraw`, `GET resignations`, `GET resignations/employee/:id`, `POST resignations/:id/accept` | employee submits; manager and HR see; HR accepts |
@@ -225,9 +227,31 @@ working hours and rest days from settings.
   When on, the direct manager's approval is recorded (`manager_approved_at`) and the request stays
   pending until HR approves; HR can also decide directly. Without a manager HR decides, as before.
 
+## Subscriptions and billing
+
+- Plans live in `src/billing/plans.ts` (SDLC FR-20), EGP per active employee per month before 14% VAT:
+  Starter free up to 5 employees (attendance and leave), Basic 45 (minimum 10, adds payroll),
+  Pro 75 (adds shifts and the rota), Enterprise by quote. Annual = 10 months for 12.
+- Every new company gets a 14-day Pro trial, no card. When it ends: 5 employees or fewer → Starter;
+  more → 7 days of grace to choose a plan, then read-only.
+- Checkout makes an invoice and a Paymob payment link (card, mobile wallet or Fawry/kiosk); annual
+  plans can also be paid by bank transfer / InstaPay, which Basma staff confirm in the admin panel.
+  A card saved at checkout (Paymob card token, stored encrypted) renews automatically through a
+  MOTO integration. A failed charge is retried every 48 hours, 3 times; 7 days after the period
+  ended the account turns read-only. No data is ever deleted, and paying turns it back on.
+- Paymob callbacks are trusted only with a valid HMAC-SHA512 and are handled once each
+  (`billing_events`). The paid amount must equal the invoice total.
+- `SubscriptionGuard` (after `AuthGuard`) answers 402 with a `code`: `read_only` for any change
+  in a read-only account (billing, sign-in and notifications still work), `plan_feature` for
+  payroll on Starter and shift changes below Pro, `plan_limit` for a 6th employee on Starter.
+- The billing job runs hourly (`BILLING_JOB=off` to stop it) and from the admin panel.
+- `BILLING_PROVIDER=fake` (development) replaces Paymob's page with `/api/v1/billing/fake-checkout`.
+- Not built: ETA e-invoice submission (paid invoices are queued with `eta_status = 'pending'`),
+  proration when changing plan mid-period (a new plan starts a new period), refunds.
+
 ## Not built yet
 
 From the original plan:
 BullMQ background payroll, the official NOSI / ETA upload layouts, performance and training,
-billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel,
+ETA e-invoice submission, support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

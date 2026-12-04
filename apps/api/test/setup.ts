@@ -21,6 +21,9 @@ process.env.REGISTER_RATE_LIMIT = '100000';
 process.env.APPLY_RATE_LIMIT = '100000';
 process.env.SMS_PROVIDER = 'memory';
 process.env.PUSH_PROVIDER = 'memory';
+process.env.BILLING_PROVIDER = 'fake';
+process.env.BILLING_JOB = 'off';
+process.env.BILLING_CACHE_MS = '0';
 process.env.DATA_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
 
 const { migrate } = await import('../dist/db/migrate.js');
@@ -34,7 +37,7 @@ export async function resetDatabase(): Promise<void> {
   await migrate(process.env.MIGRATION_DATABASE_URL, () => undefined);
   const c = new pg.Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
   await c.connect();
-  await c.query('truncate companies, rule_changes, platform_admins, rule_entries, audit_log cascade');
+  await c.query('truncate companies, rule_changes, platform_admins, rule_entries, audit_log, billing_events cascade');
   await c.end();
   await seedRules(process.env.MIGRATION_DATABASE_URL);
 }

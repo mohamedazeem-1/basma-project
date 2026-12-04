@@ -24,6 +24,7 @@ function route(link: string | null): string | null {
   if (link === 'hr-requests') return '/app/requests';
   if (link === 'requisitions') return '/app/hiring/requisitions';
   if (link === 'assets') return '/app/assets';
+  if (link === 'billing') return '/app/billing';
   if (link.startsWith('announcement:')) return '/app/announcements';
   if (link.startsWith('payslip:')) return '/app/payroll';
   return null;

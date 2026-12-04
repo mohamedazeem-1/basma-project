@@ -5,6 +5,7 @@ import { adminGuard, adminGuestGuard } from './core/admin-auth';
 const HR = roleGuard('owner', 'hr');
 const PAYROLL = roleGuard('owner', 'hr', 'accountant');
 const MANAGERS = roleGuard('owner', 'hr', 'manager');
+const BILLING = roleGuard('owner', 'accountant');
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
@@ -18,6 +19,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./admin/admin-companies').then((m) => m.AdminCompanies) },
       { path: 'rules', loadComponent: () => import('./admin/admin-rules').then((m) => m.AdminRules) },
+      { path: 'billing', loadComponent: () => import('./admin/admin-billing').then((m) => m.AdminBilling) },
     ],
   },
   // Public: a company's careers page.
@@ -68,8 +70,11 @@ export const routes: Routes = [
       { path: 'schedule', canActivate: [MANAGERS], loadComponent: () => import('./settings/schedule').then((m) => m.Schedule) },
       { path: 'audit', canActivate: [HR], loadComponent: () => import('./settings/audit-log').then((m) => m.AuditLog) },
       { path: 'settings', canActivate: [HR], loadComponent: () => import('./settings/company-settings').then((m) => m.CompanySettings) },
+      { path: 'billing', canActivate: [BILLING], loadComponent: () => import('./settings/billing').then((m) => m.BillingPage) },
+      { path: 'billing/invoices/:id', canActivate: [BILLING], loadComponent: () => import('./settings/invoice-print').then((m) => m.InvoicePrint) },
     ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'app' },
+  // The public site: what Basma is, prices, and the free trial.
+  { path: '', pathMatch: 'full', loadComponent: () => import('./marketing/landing').then((m) => m.Landing) },
   { path: '**', redirectTo: 'app' },
 ];

@@ -16,6 +16,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
       <form (ngSubmit)="submit()" #f="ngForm">
         <h2>{{ 'سجّل شركتك' | t: 'Register your company' }}</h2>
         <span class="sub">{{ 'هتبقى صاحب الحساب وتقدر تضيف فريقك بعدين' | t: 'You will own the account and can add your team later' }}</span>
+        <span class="trial">{{ '14 يوم تجربة مجانية للباقة الاحترافية، من غير كارت.' | t: '14-day free trial of the Pro plan, no card needed.' }}</span>
         <label class="field">
           <span class="label">{{ 'اسم الشركة بالعربي' | t: 'Company name (Arabic)' }}</span>
           <input class="input" name="companyName" required minlength="2" [(ngModel)]="companyName" />
@@ -47,7 +48,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
       </form>
     </app-auth-layout>
   `,
-  styles: AUTH_FORM_STYLES,
+  styles: [AUTH_FORM_STYLES, '.trial { display: block; background: var(--accent-soft); color: var(--accent-text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; }'],
 })
 export class Signup {
   private readonly auth = inject(Auth);

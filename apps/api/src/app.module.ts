@@ -27,6 +27,7 @@ import { AssetsModule } from './assets/assets.module.js';
 import { RequestsModule } from './requests/requests.module.js';
 import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { RequisitionsModule } from './requisitions/requisitions.module.js';
+import { BillingModule, SubscriptionGuard } from './billing/billing.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -48,6 +49,7 @@ import { HealthController } from './health.controller.js';
     RequestsModule,
     AnnouncementsModule,
     RequisitionsModule,
+    BillingModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,
@@ -66,6 +68,8 @@ import { HealthController } from './health.controller.js';
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    // After AuthGuard: needs the signed-in user.
+    { provide: APP_GUARD, useExisting: SubscriptionGuard },
   ],
 })
 export class AppModule {}
