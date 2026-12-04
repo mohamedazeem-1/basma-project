@@ -45,6 +45,13 @@ export async function unregisterPush(): Promise<void> {
   await prefs.remove(TOKEN_PREF);
 }
 
+/**
+ * The last notification the user tapped. Not available on the web (the native module throws), so
+ * there it is always null. Platform.OS never changes at run time, so the hook order is stable.
+ */
+export const useLastTap: () => Notifications.NotificationResponse | null | undefined =
+  Platform.OS === 'web' ? () => null : Notifications.useLastNotificationResponse;
+
 /** The `link` of a tapped notification (null when there is nothing to open). */
 export function linkOf(response: Notifications.NotificationResponse | null | undefined): string | null {
   const data = response?.notification.request.content.data as { link?: unknown } | undefined;

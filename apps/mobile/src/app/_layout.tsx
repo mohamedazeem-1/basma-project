@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { notificationHref } from '@/lib/notification-links';
 import { syncPunches } from '@/lib/punch';
-import { linkOf, registerForPush } from '@/lib/push';
+import { linkOf, registerForPush, useLastTap } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 
@@ -26,7 +26,7 @@ export default function RootLayout() {
 function Navigator() {
   const { status } = useSession();
   const { rtl, t, lang } = useI18n();
-  const lastTap = Notifications.useLastNotificationResponse();
+  const lastTap = useLastTap();
   const c = useColors();
 
   // Punches saved while offline go out when the app comes back to the foreground.
