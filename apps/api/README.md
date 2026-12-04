@@ -78,6 +78,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | billing | `GET billing/plans` (public), `GET billing/subscription`, `POST billing/checkout`, `GET billing/invoices`, `GET billing/invoices/:id`, `POST billing/invoices/:id/pay`, `DELETE billing/card`, `POST billing/paymob/callback?hmac=` (public, signed) | plans: anyone; status: signed in; checkout, card: owner; invoices: owner, accountant |
 | admin billing | `GET admin/billing/subscriptions`, `GET admin/billing/companies/:id/invoices`, `POST …/invoices/:id/mark-paid`, `POST …/extend-trial`, `POST admin/billing/run` | Basma staff |
 | job roles | `GET job-roles`, `POST job-roles`, `PATCH·DELETE job-roles/:id`, `PUT job-roles/:id/members`, `GET·PUT employees/:id/job-roles` | list: signed in; changes: owner, hr |
+| performance reviews | `GET·POST review-cycles`, `GET review-cycles/defaults`, `GET review-cycles/:id`, `POST review-cycles/:id/close`, `POST review-cycles/:id/share`, `GET reviews/me`, `GET reviews/team[?cycleId=]`, `GET reviews?employeeId=`, `GET reviews/:id`, `PUT reviews/:id/self`, `PUT reviews/:id/manager`, `POST reviews/:id/share`, `POST reviews/:id/acknowledge` | cycles and sharing: owner, hr; the manager writes; the employee rates themself and confirms |
 | daily reports | `GET reports/me`, `PUT reports/me/:date`, `GET reports/team[?date=&roleId=]`, `GET reports?employeeId=&from=&to=`, `POST reports/:id/review` | employees write their own; the direct manager and HR read and review |
 | notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all`, `POST·DELETE notifications/push-token` | the signed-in user's own |
 | documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
@@ -265,9 +266,23 @@ working hours and rest days from settings.
   notifies the employee and locks the report.
 - Job roles and daily reports are part of the employee's data export (Law 151/2020).
 
+## Performance reviews
+
+- HR opens a **review cycle** (name, period, due date, optionally one department) with its own
+  criteria and weights that add up to 100; the default is quality 30, productivity 25,
+  teamwork 20, discipline 15, initiative 10. Every active employee hired before the period ends
+  gets a review, with their direct manager as reviewer (no manager: HR reviews).
+- Steps: `self` (the employee rates each criterion 1-5, can save a draft) → `manager` (the
+  manager rates each criterion with an optional note, writes strengths, what to improve, goals
+  and a comment; the score is the weighted average) → `hr` (HR shares one review or every
+  finished review of the cycle) → `shared` → `acknowledged` (the employee confirms reading it,
+  with an optional comment; this is not agreement). A cycle can skip the self review.
+- The employee does not see the manager's ratings, notes or score until HR shares them, also not
+  in the data export. A closed cycle cannot be changed. Each step notifies the next person.
+
 ## Not built yet
 
 From the original plan:
-BullMQ background payroll, the official NOSI / ETA upload layouts, performance and training,
+BullMQ background payroll, the official NOSI / ETA upload layouts, training, review criteria per job role,
 ETA e-invoice submission, support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

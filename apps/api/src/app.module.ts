@@ -29,6 +29,7 @@ import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { RequisitionsModule } from './requisitions/requisitions.module.js';
 import { BillingModule, SubscriptionGuard } from './billing/billing.module.js';
 import { ReportsModule } from './reports/reports.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -52,6 +53,7 @@ import { HealthController } from './health.controller.js';
     RequisitionsModule,
     BillingModule,
     ReportsModule,
+    ReviewsModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

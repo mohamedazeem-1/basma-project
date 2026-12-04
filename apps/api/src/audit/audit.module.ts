@@ -4,7 +4,7 @@ import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, Min } from '
 import { DbService, type Tx } from '../db/db.service.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 
-export const AUDIT_ENTITIES = ['employee', 'payroll', 'company', 'shift', 'holiday', 'loan', 'penalty', 'asset', 'requisition', 'subscription', 'job_role'] as const;
+export const AUDIT_ENTITIES = ['employee', 'payroll', 'company', 'shift', 'holiday', 'loan', 'penalty', 'asset', 'requisition', 'subscription', 'job_role', 'review'] as const;
 export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
 
 export interface AuditEntry {

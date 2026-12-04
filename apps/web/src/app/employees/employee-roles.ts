@@ -4,6 +4,8 @@ import { Auth } from '../core/auth';
 import { I18n, TPipe } from '../core/i18n';
 import { ROLE_COLORS, type DailyReport, type JobRole, type RoleChip } from '../core/reports';
 import { DatePipe } from '../core/i18n';
+import { RouterLink } from '@angular/router';
+import { REVIEW_STATUS, type PerformanceReview } from '../core/reviews';
 
 /** Employee profile header: the employee's job roles; HR can change them. */
 @Component({
@@ -129,6 +131,55 @@ export class EmployeeReports {
   protected readonly i18n = inject(I18n);
   readonly employeeId = input.required<string>();
   protected readonly reports = resource({ params: () => this.employeeId(), loader: ({ params }) => this.api.get<DailyReport[]>('/reports', { employeeId: params }) });
+
+  protected message(e: unknown): string {
+    return errorMessage(e);
+  }
+}
+
+/** Employee profile → performance reviews. The employee sees the manager's part once it is shared. */
+@Component({
+  selector: 'app-employee-reviews',
+  imports: [TPipe, DatePipe, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="card">
+      <h3 class="h3">{{ 'تقييمات الأداء' | t: 'Performance reviews' }}</h3>
+      @if (reviews.error(); as e) {
+        <div class="alert danger">{{ message(e) }}</div>
+      } @else {
+        @for (r of reviews.value() ?? []; track r.id) {
+          <a class="review" [routerLink]="['/app/reviews', r.id]">
+            <div class="grow">
+              <b>{{ r.cycleName }}</b>
+              <div class="muted small">{{ r.periodStart | d: 'day' }} – {{ r.periodEnd | d }}@if (r.reviewerName) { · {{ r.reviewerName }} }</div>
+            </div>
+            @if (r.overall !== null) { <span class="score">{{ r.overall }} / 5</span> }
+            <span [class]="'badge ' + status(r)[2]">{{ i18n.t(status(r)[0], status(r)[1]) }}</span>
+          </a>
+        } @empty {
+          <p class="muted">{{ 'مفيش تقييمات لحد دلوقتي.' | t: 'No reviews yet.' }}</p>
+        }
+      }
+    </section>
+  `,
+  styles: `
+    .review { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .review:last-child { border-bottom: 0; }
+    .grow { flex-grow: 1; }
+    .small { font-size: 13px; }
+    .score { font-weight: 700; }
+  `,
+})
+export class EmployeeReviews {
+  private readonly api = inject(Api);
+  protected readonly i18n = inject(I18n);
+  readonly employeeId = input.required<string>();
+  protected readonly reviews = resource({ params: () => this.employeeId(), loader: ({ params }) => this.api.get<PerformanceReview[]>('/reviews', { employeeId: params }) });
+
+  protected status(r: PerformanceReview) {
+    return REVIEW_STATUS[r.status];
+  }
 
   protected message(e: unknown): string {
     return errorMessage(e);

@@ -70,6 +70,8 @@ export const routes: Routes = [
       { path: 'deductions', canActivate: [PAYROLL], loadComponent: () => import('./payroll/deductions').then((m) => m.Deductions) },
       { path: 'raises', canActivate: [HR], loadComponent: () => import('./payroll/raises').then((m) => m.Raises) },
       { path: 'reports', loadComponent: () => import('./people/daily-reports').then((m) => m.DailyReports) },
+      { path: 'reviews', loadComponent: () => import('./people/reviews').then((m) => m.Reviews) },
+      { path: 'reviews/:id', loadComponent: () => import('./people/review').then((m) => m.ReviewPage) },
       { path: 'job-roles', canActivate: [HR], loadComponent: () => import('./people/job-roles').then((m) => m.JobRoles) },
       { path: 'announcements', loadComponent: () => import('./people/announcements').then((m) => m.Announcements) },
       { path: 'assets', canActivate: [HR], loadComponent: () => import('./people/assets').then((m) => m.Assets) },

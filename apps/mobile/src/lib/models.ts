@@ -269,3 +269,36 @@ export interface TeamReportsDay {
   reports: DailyReport[];
   missing: Array<{ employeeId: string; fullName: string; onLeave: boolean }>;
 }
+
+export interface ReviewCriterion {
+  key: string;
+  label: string;
+  labelEn: string | null;
+  description: string | null;
+  weight: number;
+}
+
+export interface PerformanceReview {
+  id: string;
+  cycleName: string;
+  cycleStatus: 'open' | 'closed';
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  selfReview: boolean;
+  criteria: ReviewCriterion[];
+  reviewerName: string | null;
+  status: 'self' | 'manager' | 'hr' | 'shared' | 'acknowledged';
+  selfRatings: Record<string, number>;
+  selfComment: string | null;
+  /** null until HR shares the review. */
+  ratings: Record<string, { score: number; note?: string }> | null;
+  strengths: string | null;
+  improvements: string | null;
+  goals: string | null;
+  managerComment: string | null;
+  overall: number | null;
+  employeeComment: string | null;
+  acknowledgedAt: string | null;
+  updatedAt: string;
+}

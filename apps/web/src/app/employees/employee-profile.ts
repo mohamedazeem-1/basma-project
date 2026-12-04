@@ -5,13 +5,13 @@ import { EmployeeDocuments } from './employee-documents';
 import { AuditTrail } from '../settings/audit-trail';
 import { EmployeePay } from './employee-pay';
 import { EmployeeContracts } from './employee-contracts';
-import { EmployeeReports, EmployeeRoles } from './employee-roles';
+import { EmployeeReports, EmployeeReviews, EmployeeRoles } from './employee-roles';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, MoneyPipe, TPipe } from '../core/i18n';
 import { LEAVE_STATUS, LEAVE_TYPE, TERMINATION } from '../core/labels';
 import type { AttendanceRecord, Employee, LeaveBalance, LeaveRequest, TerminationType } from '../core/models';
 
-type Tab = 'overview' | 'attendance' | 'leave' | 'pay' | 'contract' | 'reports' | 'documents' | 'history';
+type Tab = 'overview' | 'attendance' | 'leave' | 'pay' | 'contract' | 'reports' | 'reviews' | 'documents' | 'history';
 
 interface Resignation {
   id: string;
@@ -32,7 +32,7 @@ const REASON: Record<string, [string, string]> = {
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay, EmployeeContracts, EmployeeRoles, EmployeeReports],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay, EmployeeContracts, EmployeeRoles, EmployeeReports, EmployeeReviews],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -115,6 +115,7 @@ const REASON: Record<string, [string, string]> = {
           }
           @if (isHr() || e.id === auth.user()?.employeeId || (e.managerId && e.managerId === auth.user()?.employeeId)) {
             <button role="tab" [attr.aria-selected]="tab() === 'reports'" (click)="tab.set('reports')">{{ 'التقارير اليومية' | t: 'Daily reports' }}</button>
+            <button role="tab" [attr.aria-selected]="tab() === 'reviews'" (click)="tab.set('reviews')">{{ 'التقييمات' | t: 'Reviews' }}</button>
           }
           @if (isHr()) {
             <button role="tab" [attr.aria-selected]="tab() === 'documents'" (click)="tab.set('documents')">{{ 'المستندات' | t: 'Documents' }}</button>
@@ -134,6 +135,9 @@ const REASON: Record<string, [string, string]> = {
           }
           @case ('reports') {
             <app-employee-reports [employeeId]="e.id" />
+          }
+          @case ('reviews') {
+            <app-employee-reviews [employeeId]="e.id" />
           }
           @case ('history') {
             <section class="card">

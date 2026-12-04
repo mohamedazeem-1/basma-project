@@ -26,8 +26,9 @@ function route(link: string | null): string | null {
   if (link === 'assets') return '/app/assets';
   if (link === 'billing') return '/app/billing';
   if (link === 'reports') return '/app/reports';
+  if (link === 'reviews') return '/app/reviews';
   if (link.startsWith('announcement:')) return '/app/announcements';
-  if (link.startsWith('payslip:')) return '/app/payroll';
+  if (link.startsWith('payslip:')) return '/app/my-pay';
   return null;
 }
 
