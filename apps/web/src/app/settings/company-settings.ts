@@ -29,6 +29,7 @@ interface Form {
   nightStart: string;
   nightEnd: string;
   deductAbsence: boolean;
+  leaveHrApproval: boolean;
   careersOn: boolean;
   slug: string;
   aboutAr: string;
@@ -169,6 +170,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             <input class="input ltr" type="number" min="0" max="30" name="casual" required [(ngModel)]="m().casualLeaveDaysPerYear" />
             <span class="hint">{{ 'بتتخصم من رصيد السنوية' | t: 'Taken from the annual balance' }}</span>
           </label>
+          <label class="check"><input type="checkbox" name="leaveHr" [(ngModel)]="m().leaveHrApproval" />{{ 'الإجازة بعد موافقة المدير تروح للموارد البشرية تعتمدها' | t: 'After the manager approves leave, HR approves it too' }}</label>
         </section>
 
         <section class="card" id="careers">
@@ -282,6 +284,7 @@ export class CompanySettings {
           nightStart: f.nightStart,
           nightEnd: f.nightEnd,
           deductAbsence: f.deductAbsence,
+          leaveHrApproval: f.leaveHrApproval,
           careers: { aboutAr: f.aboutAr.trim(), aboutEn: f.aboutEn.trim() },
         },
       });
@@ -320,6 +323,7 @@ export class CompanySettings {
       nightStart: s?.nightStart ?? '19:00',
       nightEnd: s?.nightEnd ?? '07:00',
       deductAbsence: s?.deductAbsence ?? false,
+      leaveHrApproval: s?.leaveHrApproval ?? false,
       careersOn: !!c?.slug,
       slug: c?.slug ?? '',
       aboutAr: s?.careers?.aboutAr ?? '',

@@ -214,6 +214,11 @@ export class Careers {
     const parts = [j.department, j.location, this.i18n.t(CONTRACT[j.contractType][0], CONTRACT[j.contractType][1])];
     if (j.experienceMin !== null && j.experienceMax !== null) parts.push(this.i18n.t(`خبرة من ${j.experienceMin} لـ ${j.experienceMax} سنين`, `${j.experienceMin}–${j.experienceMax} years`));
     else if (j.experienceMin !== null) parts.push(this.i18n.t(`خبرة ${j.experienceMin}+ سنين`, `${j.experienceMin}+ years`));
+    if (j.salaryMin != null || j.salaryMax != null) {
+      const n = (v: number) => v.toLocaleString(this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-EG');
+      const range = j.salaryMin != null && j.salaryMax != null ? `${n(j.salaryMin)} – ${n(j.salaryMax)}` : n((j.salaryMin ?? j.salaryMax)!);
+      parts.push(this.i18n.t(`المرتب ${range} جنيه`, `EGP ${range} a month`));
+    }
     return parts.filter(Boolean).join(' · ');
   }
 

@@ -90,6 +90,7 @@ export default function Requests() {
               {s ? <Badge tone={s[2]} label={t(s[0], s[1])} /> : null}
             </Row>
             {r.reason ? <Text v="caption">{r.reason}</Text> : null}
+            {r.status === 'pending' && r.managerApprovedAt ? <Text v="caption" color="success">{t('مديرك وافق · مستنية الموارد البشرية', 'Your manager approved · waiting for HR')}</Text> : null}
             {r.decisionNote ? <Text v="caption">{t(`رد المدير: ${r.decisionNote}`, `Manager's note: ${r.decisionNote}`)}</Text> : null}
             {r.status === 'pending' ? <Button kind="secondary" title={t('إلغاء الطلب', 'Cancel request')} busy={busyId === r.id} onPress={() => void cancel(r)} /> : null}
           </Card>

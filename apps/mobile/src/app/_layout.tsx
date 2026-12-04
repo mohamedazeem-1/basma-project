@@ -1,10 +1,13 @@
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider, useI18n } from '@/lib/i18n';
+import { notificationHref } from '@/lib/notification-links';
 import { syncPunches } from '@/lib/punch';
+import { linkOf, registerForPush } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 
@@ -22,7 +25,8 @@ export default function RootLayout() {
 
 function Navigator() {
   const { status } = useSession();
-  const { rtl, t } = useI18n();
+  const { rtl, t, lang } = useI18n();
+  const lastTap = Notifications.useLastNotificationResponse();
   const c = useColors();
 
   // Punches saved while offline go out when the app comes back to the foreground.
@@ -32,6 +36,20 @@ function Navigator() {
     const sub = AppState.addEventListener('change', (s) => s === 'active' && void syncPunches().catch(() => undefined));
     return () => sub.remove();
   }, [status]);
+
+  // Pushes arrive in the app language, so register again when it changes.
+  useEffect(() => {
+    if (status !== 'signedIn') return;
+    void registerForPush(lang).catch(() => undefined);
+  }, [status, lang]);
+
+  // Tapping a push opens what it is about.
+  useEffect(() => {
+    if (status !== 'signedIn' || !lastTap) return;
+    const href = notificationHref(linkOf(lastTap));
+    if (href) router.push(href);
+    void Notifications.clearLastNotificationResponseAsync().catch(() => undefined);
+  }, [status, lastTap]);
 
   if (status === 'loading') {
     return (
@@ -60,6 +78,7 @@ function Navigator() {
           <Stack.Screen name="documents" options={{ headerShown: true, title: t('مستنداتي', 'My documents'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="letters" options={{ headerShown: true, title: t('الخطابات والشهادات', 'Letters and certificates'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="my-assets" options={{ headerShown: true, title: t('عهدتي', 'My assets'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="requisitions" options={{ headerShown: true, title: t('طلبات الاحتياج', 'Job requisitions'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="announcements" options={{ headerShown: true, title: t('إعلانات الشركة', 'Announcements'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="team" options={{ headerShown: true, title: t('حضور الفريق', 'Team attendance'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="team-leaves" options={{ headerShown: true, title: t('إجازات الفريق', 'Team leave'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />

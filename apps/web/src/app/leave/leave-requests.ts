@@ -80,7 +80,12 @@ import { Icon } from '../shared/icon';
                   <td>{{ typeLabel(r.type) }}</td>
                   <td>{{ period(r) }}</td>
                   <td>{{ days(r.days) }}</td>
-                  <td><span [class]="'badge ' + statusClass(r.status)">{{ statusLabel(r.status) }}</span></td>
+                  <td>
+                    <span [class]="'badge ' + statusClass(r.status)">{{ statusLabel(r.status) }}</span>
+                    @if (r.status === 'pending' && r.managerApprovedAt) {
+                      <div class="sub mgr">{{ 'وافق' | t: 'Approved by' }} {{ r.managerApprovedByName }} · {{ 'مستنية الموارد البشرية' | t: 'waiting for HR' }}</div>
+                    }
+                  </td>
                   <td class="row-actions">
                     @if (r.status === 'pending' && canDecide(r)) {
                       <button class="btn sm" (click)="decide(r, 'approve')">{{ 'وافق' | t: 'Approve' }}</button>
@@ -149,6 +154,7 @@ import { Icon } from '../shared/icon';
     </dialog>
   `,
   styles: `
+    .mgr { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
     .note.warn { color: var(--warning); }
     .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
     .dialog { border: 1px solid var(--line); box-shadow: var(--shadow-pop); color: var(--ink); width: min(560px, calc(100vw - 32px)); padding: 20px; }
@@ -202,6 +208,8 @@ export class LeaveRequests {
 
   protected canDecide(r: LeaveRequest): boolean {
     if (r.employeeId === this.auth.user()?.employeeId && !this.auth.hasRole('owner')) return false;
+    // With two-level approval the manager has had their say; HR decides now.
+    if (r.managerApprovedAt && !this.auth.hasRole('owner', 'hr')) return false;
     return this.auth.hasRole('owner', 'hr', 'manager');
   }
 

@@ -34,6 +34,7 @@ export interface Employee {
   code: string;
   fullName: string;
   jobTitle: string | null;
+  departmentId?: string | null;
   departmentName: string | null;
   managerName: string | null;
   hireDate: string;
@@ -68,6 +69,9 @@ export interface LeaveRequest {
   reason: string | null;
   status: LeaveStatus;
   decisionNote: string | null;
+  /** Two-level approval: the manager said yes, HR has not decided yet. */
+  managerApprovedAt?: string | null;
+  managerApprovedByName?: string | null;
   createdAt: string;
 }
 
@@ -207,4 +211,23 @@ export interface Announcement {
   createdByName: string | null;
   createdAt: string;
   read: boolean;
+}
+
+export interface Requisition {
+  id: string;
+  title: string;
+  departmentName: string | null;
+  headcount: number;
+  reason: 'new' | 'replacement';
+  replacesEmployeeName: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  justification: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  requestedBy: string;
+  requestedByName: string;
+  decisionNote: string | null;
+  jobId: string | null;
+  hired: number;
+  createdAt: string;
 }

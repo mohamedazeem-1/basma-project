@@ -1,21 +1,6 @@
 import { Type } from 'class-transformer';
-import {
-  IsEmail,
-  IsIn,
-  IsInt,
-  IsISO8601,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Length,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-  ValidateNested,
-} from 'class-validator';
-import { PartialType } from '@nestjs/mapped-types';
+import { IsBoolean, IsEmail, IsISO8601, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
+import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { EmployeeLoginDto } from '../employees/employees.dto.js';
 
 export const CONTRACT_TYPES = ['open_ended', 'fixed_term', 'part_time', 'remote', 'internship'] as const;
@@ -38,9 +23,15 @@ export class CreateJobDto {
   @IsOptional() @IsInt() @Min(0) @Max(50) experienceMax?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(500) openings?: number;
   @IsOptional() @IsIn(JOB_STATUSES) status?: (typeof JOB_STATUSES)[number];
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) salaryMin?: number | null;
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) salaryMax?: number | null;
+  /** Show the pay range on the public careers page. */
+  @IsOptional() @IsBoolean() showSalary?: boolean;
+  /** The approved job requisition this posting fills (one job per requisition). */
+  @IsOptional() @IsUUID() requisitionId?: string;
 }
 
-export class UpdateJobDto extends PartialType(CreateJobDto) {}
+export class UpdateJobDto extends PartialType(OmitType(CreateJobDto, ['requisitionId'] as const)) {}
 
 export class ListJobsQuery {
   @IsOptional() @IsIn([...JOB_STATUSES, 'all']) status?: (typeof JOB_STATUSES)[number] | 'all';

@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/icon';
@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { errorText } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n';
 import type { AppNotification, NotificationCategory } from '@/lib/models';
+import { notificationHref } from '@/lib/notification-links';
 import { radius, space, useColors } from '@/lib/theme';
 
 type Filter = 'all' | NotificationCategory;
@@ -19,21 +20,6 @@ const ICON: Record<NotificationCategory, IconName> = {
   documents: 'file',
   people: 'user',
 };
-
-/** Where a notification's link opens in the app (null: nothing to open on the phone). */
-function notificationHref(link: string | null): Href | null {
-  if (!link) return null;
-  if (link === 'requests') return '/requests';
-  if (link === 'approvals') return '/approvals';
-  if (link.startsWith('payslip:')) return { pathname: '/pay', params: { period: link.slice(8) } };
-  if (link === 'documents') return '/documents';
-  if (link === 'onboarding') return '/onboarding';
-  if (link === 'resign') return '/resign';
-  if (link === 'letters') return '/letters';
-  if (link === 'assets') return '/my-assets';
-  if (link.startsWith('announcement:')) return '/announcements';
-  return null;
-}
 
 /** Screen 04-mobile-employee/13-notifications. */
 export default function Notifications() {

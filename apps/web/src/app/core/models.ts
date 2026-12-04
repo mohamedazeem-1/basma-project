@@ -30,6 +30,7 @@ export interface CompanySettings {
   nightStart: string;
   nightEnd: string;
   deductAbsence: boolean;
+  leaveHrApproval?: boolean;
   careers: { aboutAr: string; aboutEn: string };
 }
 
@@ -317,6 +318,9 @@ export interface LeaveRequest {
   status: LeaveStatus;
   decidedAt: string | null;
   decisionNote: string | null;
+  managerApprovedAt?: string | null;
+  managerApprovedByName?: string | null;
+  managerNote?: string | null;
   createdAt: string;
 }
 
@@ -444,6 +448,10 @@ export interface Job {
   experienceMin: number | null;
   experienceMax: number | null;
   openings: number;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  showSalary: boolean;
+  requisitionId: string | null;
   status: JobStatus;
   recruiterName: string | null;
   publishedAt: string | null;
@@ -573,6 +581,34 @@ export interface CareersJob {
   experienceMin: number | null;
   experienceMax: number | null;
   publishedAt: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+}
+
+export interface Requisition {
+  id: string;
+  title: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  headcount: number;
+  reason: 'new' | 'replacement';
+  replacesEmployeeId: string | null;
+  replacesEmployeeName: string | null;
+  contractType: ContractType;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  targetDate: string | null;
+  justification: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  requestedBy: string;
+  requestedByName: string;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  jobId: string | null;
+  jobStatus: JobStatus | null;
+  hired: number;
+  createdAt: string;
 }
 
 export interface CareersPage {

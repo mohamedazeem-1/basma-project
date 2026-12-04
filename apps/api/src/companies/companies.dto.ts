@@ -45,6 +45,7 @@ export class CompanySettingsDto {
   @IsOptional() @Matches(HHMM) nightStart?: string;
   @IsOptional() @Matches(HHMM) nightEnd?: string;
   @IsOptional() @IsBoolean() deductAbsence?: boolean;
+  @IsOptional() @IsBoolean() leaveHrApproval?: boolean;
   @IsOptional() @ValidateNested() @Type(() => CareersTextDto) careers?: CareersTextDto;
 }
 

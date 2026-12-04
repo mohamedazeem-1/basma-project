@@ -59,7 +59,13 @@
           "locationWhenInUsePermission": "بصمة بتشوف موقعك لحظة البصمة بس، عشان تتأكد إنك في المكتب."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#1B2A4A"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

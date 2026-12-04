@@ -20,6 +20,7 @@ process.env.LOGIN_RATE_LIMIT = '100000';
 process.env.REGISTER_RATE_LIMIT = '100000';
 process.env.APPLY_RATE_LIMIT = '100000';
 process.env.SMS_PROVIDER = 'memory';
+process.env.PUSH_PROVIDER = 'memory';
 process.env.DATA_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
 
 const { migrate } = await import('../dist/db/migrate.js');

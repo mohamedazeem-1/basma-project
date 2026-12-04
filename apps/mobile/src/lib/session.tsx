@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, OfflineError, setToken, setUnauthorizedHandler } from './api';
+import { unregisterPush } from './push';
 import type { Company, Employee, LoginResponse, Role, SessionUser } from './models';
 import { prefs, secure } from './storage';
 
@@ -86,7 +87,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<Session>(
-    () => ({ status, user, company, employee, login, loginWithPhone, logout: clear, hasRole: (...roles) => !!user && roles.includes(user.role) }),
+    () => ({ status, user, company, employee, login, loginWithPhone, logout: async () => { await unregisterPush().catch(() => undefined); await clear(); }, hasRole: (...roles) => !!user && roles.includes(user.role) }),
     [status, user, company, employee, login, loginWithPhone, clear],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

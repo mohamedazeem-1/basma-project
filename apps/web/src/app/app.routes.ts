@@ -42,6 +42,7 @@ export const routes: Routes = [
         loadComponent: () => import('./employees/onboarding').then((m) => m.OnboardingPage),
       },
       { path: 'hiring', canActivate: [HR], loadComponent: () => import('./hiring/jobs').then((m) => m.Jobs) },
+      { path: 'hiring/requisitions', canActivate: [MANAGERS], loadComponent: () => import('./hiring/requisitions').then((m) => m.Requisitions) },
       { path: 'hiring/jobs/:id', canActivate: [HR], loadComponent: () => import('./hiring/pipeline').then((m) => m.Pipeline) },
       { path: 'hiring/candidates/:id', canActivate: [HR], loadComponent: () => import('./hiring/candidate').then((m) => m.CandidatePage) },
       { path: 'employees/:id/offboarding', canActivate: [HR], loadComponent: () => import('./employees/offboarding').then((m) => m.Offboarding) },

@@ -26,6 +26,7 @@ import { ContractsModule } from './contracts/contracts.module.js';
 import { AssetsModule } from './assets/assets.module.js';
 import { RequestsModule } from './requests/requests.module.js';
 import { AnnouncementsModule } from './announcements/announcements.module.js';
+import { RequisitionsModule } from './requisitions/requisitions.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -46,6 +47,7 @@ import { HealthController } from './health.controller.js';
     AssetsModule,
     RequestsModule,
     AnnouncementsModule,
+    RequisitionsModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

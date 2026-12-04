@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, resource, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { Auth } from '../core/auth';
 import { I18n, TPipe } from '../core/i18n';
 import { CONTRACT, JOB_STATUS, STAGE } from '../core/labels';
-import type { ContractType, Department, Job, JobStatus, RecruitingSummary } from '../core/models';
+import type { ContractType, Department, Job, JobStatus, RecruitingSummary, Requisition } from '../core/models';
 import { CountUp } from '../shared/count-up';
 
 /** Screen 01-web-hr-egypt-new/01-jobs. */
@@ -26,6 +26,7 @@ import { CountUp } from '../shared/count-up';
           } @else {
             <a class="btn" routerLink="/app/settings" fragment="careers">{{ 'فعّل صفحة الوظائف' | t: 'Turn on the careers page' }}</a>
           }
+          <a class="btn" routerLink="/app/hiring/requisitions">{{ 'طلبات الاحتياج' | t: 'Requisitions' }}</a>
           <button class="btn primary" (click)="openNew()">{{ '+ إعلان وظيفة جديدة' | t: '+ New job' }}</button>
         </div>
       </header>
@@ -90,6 +91,9 @@ import { CountUp } from '../shared/count-up';
     <dialog #newDialog class="card dialog">
       <form (submit)="$event.preventDefault(); create()">
         <h2 class="h3">{{ 'إعلان وظيفة جديدة' | t: 'New job' }}</h2>
+        @if (fromRequisition(); as r) {
+          <div class="alert info" role="status">{{ 'من طلب احتياج' | t: 'From the requisition by' }} {{ r.requestedByName }}: {{ r.justification }}</div>
+        }
         <label class="field">
           <span class="label">{{ 'المسمى الوظيفي' | t: 'Job title' }}</span>
           <input class="input" name="title" required minlength="2" maxlength="150" [(ngModel)]="form.title" />
@@ -128,7 +132,18 @@ import { CountUp } from '../shared/count-up';
             <span class="label">{{ 'لحد' | t: 'To' }}</span>
             <input class="input" type="number" name="experienceMax" min="0" max="50" [(ngModel)]="form.experienceMax" />
           </label>
+          <label class="field">
+            <span class="label">{{ 'المرتب من (اختياري)' | t: 'Pay from (optional)' }}</span>
+            <input class="input" type="number" name="salaryMin" min="0" [(ngModel)]="form.salaryMin" />
+          </label>
+          <label class="field">
+            <span class="label">{{ 'لحد' | t: 'To' }}</span>
+            <input class="input" type="number" name="salaryMax" min="0" [(ngModel)]="form.salaryMax" />
+          </label>
         </div>
+        @if (form.salaryMin !== null || form.salaryMax !== null) {
+          <label class="check"><input type="checkbox" name="showSalary" [(ngModel)]="form.showSalary" />{{ 'اعرض المرتب على صفحة الوظائف' | t: 'Show the pay on the careers page' }}</label>
+        }
         <label class="field">
           <span class="label">{{ 'عن الشغل' | t: 'About the job' }}</span>
           <textarea class="input" name="description" maxlength="5000" [(ngModel)]="form.description"></textarea>
@@ -197,6 +212,9 @@ export class Jobs {
       openings: 1,
       experienceMin: null as number | null,
       experienceMax: null as number | null,
+      salaryMin: null as number | null,
+      salaryMax: null as number | null,
+      showSalary: false,
       description: '',
       requirements: '',
       publish: true,
@@ -228,7 +246,37 @@ export class Jobs {
     void this.router.navigate(['/app/hiring/jobs', j.id]);
   }
 
+  /** ?requisition=<id>: the job form opens filled in from an approved requisition. */
+  readonly requisition = input<string>();
+  protected readonly fromRequisition = signal<Requisition | null>(null);
+
+  constructor() {
+    effect(() => {
+      const id = this.requisition();
+      if (!id) return;
+      untracked(() => void this.openFromRequisition(id));
+    });
+  }
+
+  private async openFromRequisition(id: string): Promise<void> {
+    const r = (await this.api.get<Requisition[]>('/requisitions', { status: 'approved' }).catch(() => [])).find((x) => x.id === id);
+    if (!r || r.jobId) return;
+    this.form = {
+      ...this.blank(),
+      title: r.title,
+      departmentId: r.departmentId,
+      contractType: r.contractType,
+      openings: r.headcount,
+      salaryMin: r.salaryMin,
+      salaryMax: r.salaryMax,
+    };
+    this.fromRequisition.set(r);
+    this.error.set(null);
+    this.dialog().nativeElement.showModal();
+  }
+
   protected openNew(): void {
+    this.fromRequisition.set(null);
     this.form = this.blank();
     this.error.set(null);
     this.dialog().nativeElement.showModal();
@@ -251,6 +299,10 @@ export class Jobs {
         openings: Number(f.openings) || 1,
         ...(f.experienceMin !== null && f.experienceMin !== undefined && `${f.experienceMin}` !== '' ? { experienceMin: Number(f.experienceMin) } : {}),
         ...(f.experienceMax !== null && f.experienceMax !== undefined && `${f.experienceMax}` !== '' ? { experienceMax: Number(f.experienceMax) } : {}),
+        ...(f.salaryMin !== null && `${f.salaryMin}` !== '' ? { salaryMin: Number(f.salaryMin) } : {}),
+        ...(f.salaryMax !== null && `${f.salaryMax}` !== '' ? { salaryMax: Number(f.salaryMax) } : {}),
+        showSalary: !!f.showSalary,
+        ...(this.fromRequisition() ? { requisitionId: this.fromRequisition()!.id } : {}),
         ...(f.description.trim() ? { description: f.description.trim() } : {}),
         ...(f.requirements.trim() ? { requirements: f.requirements.trim() } : {}),
         status: f.publish ? 'open' : 'draft',

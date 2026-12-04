@@ -28,6 +28,8 @@ export interface CompanySettings {
   nightEnd: string;
   /** Deduct a day's wage for each working day with no check-in, no leave and no holiday. */
   deductAbsence: boolean;
+  /** Two-level leave approval: after the direct manager approves, HR approves too. */
+  leaveHrApproval: boolean;
   /** Text for the public careers page (shown only when the company has a slug). */
   careers: { aboutAr: string; aboutEn: string };
 }
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   nightStart: '19:00',
   nightEnd: '07:00',
   deductAbsence: false,
+  leaveHrApproval: false,
   careers: { aboutAr: '', aboutEn: '' },
 };
 

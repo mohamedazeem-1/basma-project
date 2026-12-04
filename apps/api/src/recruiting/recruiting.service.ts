@@ -33,6 +33,10 @@ export interface Job {
   experienceMin: number | null;
   experienceMax: number | null;
   openings: number;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  showSalary: boolean;
+  requisitionId: string | null;
   status: 'draft' | 'open' | 'closed';
   recruiterName: string | null;
   publishedAt: string | null;
@@ -123,6 +127,10 @@ function toJob(r: Record<string, any>): Job {
     experienceMin: r.experience_min,
     experienceMax: r.experience_max,
     openings: r.openings,
+    salaryMin: r.salary_min,
+    salaryMax: r.salary_max,
+    showSalary: r.show_salary,
+    requisitionId: r.requisition_id,
     status: r.status,
     recruiterName: r.recruiter_name,
     publishedAt: r.published_at,
@@ -168,6 +176,9 @@ const JOB_COLUMNS: Record<string, string> = {
   experienceMax: 'experience_max',
   openings: 'openings',
   status: 'status',
+  salaryMin: 'salary_min',
+  salaryMax: 'salary_max',
+  showSalary: 'show_salary',
 };
 
 /** A CV must be a real PDF (checked by its first bytes, not the file name) of at most 5 MB. */
@@ -220,7 +231,15 @@ export class RecruitingService {
     this.checkExperience(dto);
     return this.db.tenant(user.companyId, async (tx) => {
       const values = this.jobValues(dto);
-      const cols = Object.keys(values).map((k) => JOB_COLUMNS[k]!);
+      if (dto.requisitionId) {
+        const req = (await tx.query('select status from job_requisitions where id = $1 for update', [dto.requisitionId])).rows[0];
+        if (!req) throw new BadRequestException('Unknown requisition.');
+        if (req.status !== 'approved') throw new ConflictException('Only an approved requisition can be posted.');
+        if ((await tx.query('select 1 from jobs where requisition_id = $1', [dto.requisitionId])).rowCount) throw new ConflictException('This requisition already has a job.');
+        values.requisitionId = dto.requisitionId;
+      }
+      const column = (k: string) => (k === 'requisitionId' ? 'requisition_id' : JOB_COLUMNS[k]!);
+      const cols = Object.keys(values).map(column);
       const open = dto.status === 'open';
       const r = await tx.query<{ id: string }>(
         `insert into jobs (company_id, recruiter_id, published_at${cols.map((c) => `, ${c}`).join('')})
@@ -234,7 +253,7 @@ export class RecruitingService {
   updateJob(user: AuthUser, id: string, dto: UpdateJobDto): Promise<Job> {
     return this.db.tenant(user.companyId, async (tx) => {
       const current = await this.jobRow(tx, id);
-      this.checkExperience({ experienceMin: current.experienceMin, experienceMax: current.experienceMax, ...dto });
+      this.checkExperience({ experienceMin: current.experienceMin, experienceMax: current.experienceMax, salaryMin: current.salaryMin, salaryMax: current.salaryMax, ...dto });
       const values = this.jobValues(dto);
       const keys = Object.keys(values);
       if (keys.length) {
@@ -403,7 +422,8 @@ export class RecruitingService {
     return this.db.tenant(company.id, async (tx) => {
       const r = await tx.query(
         `select j.id, j.title, d.name as department, j.location, j.contract_type as "contractType", j.description, j.requirements,
-                j.experience_min as "experienceMin", j.experience_max as "experienceMax", j.published_at as "publishedAt"
+                j.experience_min as "experienceMin", j.experience_max as "experienceMax", j.published_at as "publishedAt",
+                case when j.show_salary then j.salary_min end as "salaryMin", case when j.show_salary then j.salary_max end as "salaryMax"
          from jobs j left join departments d on d.id = j.department_id
          where j.status = 'open' order by j.published_at desc`,
       );
@@ -489,9 +509,12 @@ export class RecruitingService {
     return values;
   }
 
-  private checkExperience(d: { experienceMin?: number | null; experienceMax?: number | null }) {
+  private checkExperience(d: { experienceMin?: number | null; experienceMax?: number | null; salaryMin?: number | null; salaryMax?: number | null }) {
     if (d.experienceMin != null && d.experienceMax != null && d.experienceMax < d.experienceMin) {
       throw new BadRequestException('experienceMax is less than experienceMin.');
+    }
+    if (d.salaryMin != null && d.salaryMax != null && d.salaryMax < d.salaryMin) {
+      throw new BadRequestException('salaryMax is less than salaryMin.');
     }
   }
 }

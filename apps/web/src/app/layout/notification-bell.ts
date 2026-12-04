@@ -22,6 +22,7 @@ function route(link: string | null): string | null {
   if (link.startsWith('employee:')) return `/app/employees/${link.slice(9)}`;
   if (link === 'approvals' || link === 'requests') return '/app/leave';
   if (link === 'hr-requests') return '/app/requests';
+  if (link === 'requisitions') return '/app/hiring/requisitions';
   if (link === 'assets') return '/app/assets';
   if (link.startsWith('announcement:')) return '/app/announcements';
   if (link.startsWith('payslip:')) return '/app/payroll';

@@ -71,10 +71,11 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | penalties | `GET penalties[?employeeId=&period=]`, `GET penalties/me`, `POST penalties` (days of wage or an amount), `POST penalties/:id/cancel` | owner, hr; employees see their own |
 | raises | `GET raises/annual?date=` (who is due and the legal minimum), `POST raises/annual`, `GET employees/:id/salary-history` | owner, hr apply; the employee and accountants read the history |
 | rules | `GET rules/:country` | signed in (read only) |
-| recruiting | `GET·POST recruiting/jobs`, `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
+| requisitions | `GET requisitions[?status=]`, `POST requisitions`, `POST requisitions/:id/approve·reject·cancel` | managers ask; owner, hr decide |
+| recruiting | `GET·POST recruiting/jobs` (pay range, `showSalary`, `requisitionId`), `GET·PATCH recruiting/jobs/:id`, candidates, stages, interviews, `PUT …/offer`, `POST recruiting/estimate`, `POST …/hire` | owner, hr |
 | careers | `GET careers/:slug`, `POST careers/:slug/jobs/:jobId/apply` (PDF CV, consent) | public, rate limited |
 | onboarding | `GET onboarding`, `GET onboarding/me`, `GET onboarding/:employeeId`, `POST onboarding/:employeeId/start`, `PATCH onboarding/tasks/:id` | hr; managers and employees tick their own tasks |
-| notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all` | the signed-in user's own |
+| notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all`, `POST·DELETE notifications/push-token` | the signed-in user's own |
 | documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
 | resignations | `GET resignations/me`, `POST resignations`, `POST resignations/:id/withdraw`, `GET resignations`, `GET resignations/employee/:id`, `POST resignations/:id/accept` | employee submits; manager and HR see; HR accepts |
 | admin | `POST admin/auth/login`, `GET admin/companies`, `GET admin/rules/:country`, `POST admin/rules/:country/preview`, `POST admin/rules/:country`, `POST admin/rules/:country/:kind/:from/review`, `DELETE admin/rules/:country/:kind/:from` | Basma staff only |
@@ -205,9 +206,28 @@ working hours and rest days from settings.
 - Letters and contracts are plain HTML pages with no scripts (`Content-Security-Policy:
   default-src 'none'`), ready to print; the phone turns them into a PDF.
 
+## Requisitions, push notifications and two-level leave approval
+
+- Job requisition (SDLC FR-25): a manager (or HR) asks for headcount with a reason (new position or
+  replacing someone), contract type, a budget range, a date and why. Owner or HR approve; nobody
+  approves their own request except the owner, and a decline needs a reason the manager sees.
+  HR then posts the job from it: the job form opens filled in, and `POST recruiting/jobs` with
+  `requisitionId` links the two (one job per approved requisition). The requisition shows the
+  job's status and how many were hired.
+- Jobs have an optional pay range; the careers page shows it only with `showSalary`.
+- Push: every in-app notification is also sent to the user's phones through Expo's push service,
+  in the language the app uses (`users.locale`, set when the phone registers), with the link the
+  app opens and the unread count as the badge. Pushes go out only after the transaction commits
+  (`afterCommit` in `db.service.ts`), so a failed request sends nothing. Tokens Expo reports as
+  unregistered are deleted; signing out on the phone removes its token. `PUSH_PROVIDER`: `expo`
+  (production default), `console` (development default), `memory` (tests) or `off`.
+- Two-level leave approval (SDLC FR-08) is a company setting (`leaveHrApproval`, off by default).
+  When on, the direct manager's approval is recorded (`manager_approved_at`) and the request stays
+  pending until HR approves; HR can also decide directly. Without a manager HR decides, as before.
+
 ## Not built yet
 
-Notifications are in the app only (no push yet). From the original plan:
+From the original plan:
 BullMQ background payroll, the official NOSI / ETA upload layouts, performance and training,
 billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

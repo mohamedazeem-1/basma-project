@@ -41,6 +41,9 @@ function toLeave(r: Record<string, any>) {
     decidedBy: r.decided_by,
     decidedAt: r.decided_at,
     decisionNote: r.decision_note,
+    managerApprovedAt: r.manager_approved_at ?? null,
+    managerApprovedByName: r.manager_approved_name ?? null,
+    managerNote: r.manager_note ?? null,
     createdAt: r.created_at,
   };
 }
@@ -132,7 +135,8 @@ export class LeaveService {
       if (user.role === 'manager') where.push(`(e.manager_id = $${params.push(user.employeeId)} or e.id = $${params.length})`);
       else if (!isHr(user) && user.role !== 'accountant') where.push(`e.id = $${params.push(user.employeeId)}`);
       const r = await tx.query(
-        `select l.*, e.full_name as employee_name from leave_requests l join employees e on e.id = l.employee_id
+        `select l.*, e.full_name as employee_name, mu.full_name as manager_approved_name
+         from leave_requests l join employees e on e.id = l.employee_id left join users mu on mu.id = l.manager_approved_by
          ${where.length ? 'where ' + where.join(' and ') : ''} order by l.start_date desc`,
         params,
       );
@@ -147,7 +151,8 @@ export class LeaveService {
   detail(user: AuthUser, id: string) {
     return this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query(
-        `select l.*, e.full_name as employee_name from leave_requests l join employees e on e.id = l.employee_id where l.id = $1`,
+        `select l.*, e.full_name as employee_name, mu.full_name as manager_approved_name
+         from leave_requests l join employees e on e.id = l.employee_id left join users mu on mu.id = l.manager_approved_by where l.id = $1`,
         [id],
       );
       const req = r.rows[0];
@@ -180,7 +185,7 @@ export class LeaveService {
         overlaps: overlaps.rows.map((o) => ({ id: o.id, employeeId: o.employee_id, employeeName: o.full_name, startDate: o.start_date, endDate: o.end_date, status: o.status })),
         canDecide:
           req.status === 'pending' &&
-          (isHr(user) || (user.role === 'manager' && emp.manager_id === user.employeeId)) &&
+          (isHr(user) || (user.role === 'manager' && emp.manager_id === user.employeeId && !req.manager_approved_at)) &&
           (emp.id !== user.employeeId || user.role === 'owner'),
       };
     });
@@ -246,10 +251,38 @@ export class LeaveService {
       if (!isHr(user) && !isManager) throw new ForbiddenException('Only HR or the direct manager can decide.');
       if (emp.id === user.employeeId && user.role !== 'owner') throw new ForbiddenException('You cannot decide your own request.');
       if (req.status !== 'pending') throw new ConflictException(`Request is already ${req.status}.`);
+      const settings = await this.companies.settings(tx);
+      if (!isHr(user) && req.manager_approved_at) throw new ConflictException('You already approved this request; it is waiting for HR.');
 
       if (decision === 'approved' && BALANCE_TYPES.includes(req.type)) {
-        const bal = await this.computeBalance(tx, emp, Number(req.start_date.slice(0, 4)), await this.rules.pack(tx), await this.companies.settings(tx), id);
+        const bal = await this.computeBalance(tx, emp, Number(req.start_date.slice(0, 4)), await this.rules.pack(tx), settings, id);
         this.assertFits(bal, req.type, req.days);
+      }
+
+      // Two-level approval: the manager's yes is recorded and the request goes on to HR.
+      if (decision === 'approved' && settings.leaveHrApproval && !isHr(user)) {
+        const m = await tx.query(
+          `update leave_requests set manager_approved_by = $2, manager_approved_at = now(), manager_note = $3 where id = $1 returning *`,
+          [id, user.userId, dto.note ?? null],
+        );
+        const range = `${req.start_date} → ${req.end_date} · ${req.days}`;
+        await this.notifications.notify(tx, user.companyId, await this.notifications.hrUsers(tx), {
+          category: 'requests',
+          titleAr: `إجازة ${emp.full_name} مستنية اعتمادك`,
+          titleEn: `${emp.full_name}'s leave needs your approval`,
+          bodyAr: `المدير وافق · ${range} يوم`,
+          bodyEn: `Approved by the manager · ${range} days`,
+          link: 'approvals',
+        }, user.userId);
+        await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, emp.id)], {
+          category: 'requests',
+          titleAr: 'مديرك وافق على إجازتك',
+          titleEn: 'Your manager approved your leave',
+          bodyAr: 'مستنية موافقة الموارد البشرية',
+          bodyEn: 'Waiting for HR to confirm',
+          link: 'requests',
+        }, user.userId);
+        return toLeave({ ...m.rows[0], employee_name: emp.full_name });
       }
       const r = await tx.query(
         `update leave_requests set status = $2, decided_by = $3, decided_at = now(), decision_note = $4 where id = $1 returning *`,

@@ -12,14 +12,16 @@ import { space, useColors } from '@/lib/theme';
 
 /** Screen 05-mobile-manager/01-approvals (leave requests; other request types come later). */
 export default function Approvals() {
-  const { user } = useSession();
+  const { user, hasRole } = useSession();
+  const hr = hasRole('owner', 'hr');
   const { t, date, rtl } = useI18n();
   const c = useColors();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { data, loading, reload } = useLoad(async () => {
     const rows = await api.get<LeaveRequest[]>('/leave/requests?status=pending');
-    return rows.filter((r) => r.employeeId !== user?.employeeId);
+    // A manager who already approved has nothing left to do; HR sees it as waiting for them.
+    return rows.filter((r) => r.employeeId !== user?.employeeId && (hr || !r.managerApprovedAt));
   });
 
   async function decide(r: LeaveRequest, action: 'approve' | 'reject') {
@@ -55,6 +57,12 @@ export default function Approvals() {
             <Text v="label" center>{t('إجازات الفريق', 'Team leave')}</Text>
           </Card>
         </Pressable>
+        <Pressable style={{ flex: 1 }} accessibilityRole="button" onPress={() => router.push('/requisitions')}>
+          <Card style={{ alignItems: 'center', gap: 4 }}>
+            <Icon name="user" color={c.accent} />
+            <Text v="label" center>{t('طلب موظفين', 'Requisitions')}</Text>
+          </Card>
+        </Pressable>
       </Row>
       {error ? <Notice tone="danger" text={error} /> : null}
       {loading ? <Loading /> : null}
@@ -77,6 +85,7 @@ export default function Approvals() {
             </Row>
             </Pressable>
             {r.reason ? <Text v="caption">{r.reason}</Text> : null}
+            {r.managerApprovedAt ? <Badge tone="success" label={t(`وافق ${r.managerApprovedByName ?? 'المدير'}`, `Approved by ${r.managerApprovedByName ?? 'the manager'}`)} /> : null}
             <Row style={{ marginTop: space[1] }}>
               <View style={{ flex: 1 }}>
                 <Button title={t('موافقة', 'Approve')} busy={busy === `${r.id}:approve`} disabled={!!busy} onPress={() => void decide(r, 'approve')} />

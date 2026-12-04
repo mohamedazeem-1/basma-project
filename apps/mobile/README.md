@@ -87,3 +87,15 @@ uses `localStorage`, so use it for development only.
 - Push notifications (FCM / APNs). Notifications are in the app only for now.
 - Salary certificates.
 - Manager screens for delegation, tasks and chat.
+
+## Push notifications
+
+The app registers for pushes after sign-in (`src/lib/push.ts`) and opens the right screen when a
+push is tapped. Expo needs a project id for push tokens:
+
+1. `npx eas init` (an Expo account) adds `extra.eas.projectId` to `app.json`.
+2. Pushes do not work in Expo Go on Android; use a development build
+   (`npx eas build --profile development`) on a real phone.
+3. For Android, add the Firebase (FCM) credentials to the Expo project (`npx eas credentials`).
+
+Without a project id the app simply skips push registration; notifications stay in the app.
