@@ -61,7 +61,11 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
 | schedule | `GET shifts`, `POST shifts/check` (Law 14/2025 warnings without saving), `POST·PATCH·DELETE shifts`, `GET·PUT rota?from=&to=` (per-day overrides), `GET holidays?year=`, `GET holidays/suggested`, `POST holidays/import`, `POST·PATCH·DELETE holidays` | owner, hr edit shifts and holidays; managers edit the rota; everyone reads holidays |
-| leave | `GET·POST leave/requests`, `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
+| leave | `GET·POST leave/requests` (annual, casual, sick, unpaid, maternity, hajj, exam, other), `POST leave/requests/:id/approve·reject·cancel`, `GET leave/balance/me`, `GET leave/balance/:employeeId` | manager or hr approves |
+| contracts | `GET·POST employees/:id/contracts` (fixed or indefinite; full time, part time or remote), `GET contracts/:id/document` (printable Arabic contract), `GET contracts/expiring?days=` | owner, hr; the employee reads their own |
+| assets | `GET·POST assets`, `PATCH assets/:id`, `POST assets/:id/assign·return`, `GET assets/me`, `POST assets/assignments/:id/acknowledge`, `GET employees/:id/assets` | owner, hr; the employee confirms receipt |
+| requests | `POST requests`, `GET requests/me`, `GET requests[?status=]`, `POST requests/:id/issue·reject·cancel`, `GET requests/:id/letter` (printable Arabic or English letter) | employee asks; owner, hr issue |
+| announcements | `GET announcements`, `POST announcements` (everyone or one department), `POST announcements/:id/read`, `DELETE announcements/:id` | everyone reads; owner, hr post |
 | payroll | `POST payroll/runs` (calculate / recalculate a month's draft with overtime, bonus, deductions), `GET payroll/runs[/:id]`, `POST payroll/runs/:id/approve`, `GET payroll/runs/:id/bank-file`, `GET payroll/runs/:id/insurance-file`, `GET payroll/tax-file?year=&quarter=`, `GET payroll/payslips/me`, `POST payroll/settlement/:employeeId` | owner, hr, accountant; owner/accountant approve |
 | loans | `GET loans[?employeeId=]`, `GET loans/me`, `POST loans` (loan in instalments or one-off advance), `POST loans/:id/cancel` | owner, hr, accountant; employees see their own |
 | penalties | `GET penalties[?employeeId=&period=]`, `GET penalties/me`, `POST penalties` (days of wage or an amount), `POST penalties/:id/cancel` | owner, hr; employees see their own |
@@ -181,9 +185,29 @@ working hours and rest days from settings.
 - Both are CSV in our own column layout; the NOSI and Tax Authority upload formats still need
   mapping (see docs/legal-review.md).
 
+## Contracts, assets, letters and announcements
+
+- A new contract supersedes the employee's current one. Its pay and job title are copied from the
+  employee record, so the printed contract shows the figures on the day it was made. Remote
+  contracts set the employee's `work_mode` to `remote`: their check-ins skip the office geofence.
+- Contract warnings (saved anyway): probation over 3 months, a second probation with the same
+  employer, renewing a fixed-term contract. HR sees contracts ending and probations ending in the
+  next 30 days on the dashboard.
+- Assets: one open hand-over per asset. The employee is notified and confirms receipt in the app;
+  that confirmation (time stamped) is the electronic acknowledgement. The offboarding page warns
+  about assets not yet returned. A held asset cannot be retired.
+- Letters (salary certificate, employment letter, experience certificate) freeze the figures and a
+  reference number `HR-YYYY-NNNN` when issued, so a reprint matches the original. After an
+  employee leaves only an experience certificate can be requested (HR files it for them).
+- Leave: maternity is 120 calendar days, women only, at most 3 times; hajj is 30 calendar days,
+  once, after 5 years of service; exam leave needs a reason. Only annual and casual leave use the
+  balance and must stay within one year.
+- Letters and contracts are plain HTML pages with no scripts (`Content-Security-Policy:
+  default-src 'none'`), ready to print; the phone turns them into a PDF.
+
 ## Not built yet
 
-Notifications are in the app only (no push yet). From the original plan: assets,
+Notifications are in the app only (no push yet). From the original plan:
 BullMQ background payroll, the official NOSI / ETA upload layouts, performance and training,
 billing (Paymob / Fawry, ETA e-invoices), subscriptions and support in the admin panel,
 token revocation (a deactivated user's token stays valid until it expires).

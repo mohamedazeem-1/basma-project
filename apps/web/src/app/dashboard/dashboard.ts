@@ -5,7 +5,7 @@ import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
 import { CountUp } from '../shared/count-up';
-import type { AttendanceToday, LeaveRequest, PayrollRun } from '../core/models';
+import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringContracts } from '../core/models';
 
 /** Screen 02-web-hr/01-dashboard, with the HR modules that exist today. */
 @Component({
@@ -96,6 +96,55 @@ import type { AttendanceToday, LeaveRequest, PayrollRun } from '../core/models';
           }
         </section>
       </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="h3">{{ 'آخر الإعلانات' | t: 'Latest announcements' }}</h2>
+            <a routerLink="/app/announcements" class="link">{{ 'الكل' | t: 'All' }}</a>
+          </div>
+          @for (a of announcements.value()?.slice(0, 3); track a.id) {
+            <a class="row plain" routerLink="/app/announcements">
+              <div class="grow">
+                <div class="title">@if (!a.read) { <span class="dot" aria-hidden="true"></span> }{{ a.title }}</div>
+                <div class="caption clip">{{ a.body }}</div>
+              </div>
+              <span class="caption">{{ a.createdAt | d: 'day' }}</span>
+            </a>
+          } @empty {
+            <div class="empty">{{ 'مفيش إعلانات' | t: 'No announcements' }}</div>
+          }
+        </section>
+
+        @if (isHr()) {
+          <section class="card">
+            <div class="card-head"><h2 class="h3">{{ 'عقود وفترات اختبار قربت تخلص' | t: 'Contracts and probations ending soon' }}</h2></div>
+            @if (expiring.value(); as x) {
+              @for (c of x.contracts; track c.id) {
+                <div class="row">
+                  <div class="grow">
+                    <div class="title">{{ c.employeeName }}</div>
+                    <div class="caption">{{ 'العقد المحدد المدة بيخلص' | t: 'Fixed-term contract ends' }} {{ c.endDate | d: 'day' }}</div>
+                  </div>
+                  <a class="btn sm" [routerLink]="['/app/employees', c.employeeId]">{{ 'افتح' | t: 'Open' }}</a>
+                </div>
+              }
+              @for (c of x.probations; track c.id) {
+                <div class="row">
+                  <div class="grow">
+                    <div class="title">{{ c.employeeName }}</div>
+                    <div class="caption">{{ 'فترة الاختبار بتخلص' | t: 'Probation ends' }} {{ c.probationEnds | d: 'day' }}</div>
+                  </div>
+                  <a class="btn sm" [routerLink]="['/app/employees', c.employeeId]">{{ 'افتح' | t: 'Open' }}</a>
+                </div>
+              }
+              @if (!x.contracts.length && !x.probations.length) {
+                <div class="empty">{{ 'مفيش حاجة خلال الـ 30 يوم الجايين' | t: 'Nothing in the next 30 days' }}</div>
+              }
+            }
+          </section>
+        }
+      </div>
     </div>
   `,
   styles: `
@@ -105,6 +154,9 @@ import type { AttendanceToday, LeaveRequest, PayrollRun } from '../core/models';
     a.note, .link { color: var(--accent-text); font-size: 13px; font-weight: 600; }
     .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); &:last-child { border-bottom: 0; } }
     .grow { flex-grow: 1; min-width: 0; }
+    a.plain { color: inherit; text-decoration: none; }
+    .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-inline-end: 6px; vertical-align: middle; }
     .title { font-weight: 600; font-size: 14px; }
     .bar { display: flex; height: 10px; border-radius: 9999px; overflow: hidden; background: var(--surface-sunken); span { min-width: 0; } }
     .ok { background: var(--success); } .late { background: var(--brand-amber); } .leave { background: var(--brand-teal); } .absent { background: var(--danger); }
@@ -126,6 +178,12 @@ export class Dashboard {
   protected readonly runs = resource({
     params: () => this.canPayroll(),
     loader: ({ params }) => (params ? this.api.get<PayrollRun[]>('/payroll/runs') : Promise.resolve([])),
+  });
+
+  protected readonly announcements = resource({ loader: () => this.api.get<Announcement[]>('/announcements') });
+  protected readonly expiring = resource({
+    params: () => (this.isHr() ? true : undefined),
+    loader: () => this.api.get<ExpiringContracts>('/contracts/expiring', { days: 30 }),
   });
 
   protected readonly lastRun = computed(() => this.runs.value()?.[0] ?? null);

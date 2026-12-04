@@ -70,6 +70,9 @@ export default function LeaveNew() {
           ['casual', t('عارضة', 'Casual')],
           ['sick', t('مرضية', 'Sick')],
           ['unpaid', t('بدون راتب', 'Unpaid')],
+          ['exam', t('امتحانات', 'Exams')],
+          ['hajj', t('حج', 'Hajj')],
+          ['maternity', t('وضع', 'Maternity')],
         ]}
       />
       <Card>

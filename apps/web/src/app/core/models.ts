@@ -72,6 +72,7 @@ export interface Employee {
   jobTitle: string | null;
   shiftId?: string | null;
   shiftName?: string | null;
+  workMode?: 'onsite' | 'remote';
   hireDate: string;
   basicSalary?: number;
   allowances?: number;
@@ -82,6 +83,95 @@ export interface Employee {
   status: 'active' | 'terminated';
   terminationDate: string | null;
   terminationType: string | null;
+}
+
+export interface Contract {
+  id: string;
+  employeeId: string;
+  employeeCode?: string;
+  employeeName?: string;
+  term: 'indefinite' | 'fixed';
+  pattern: 'full_time' | 'part_time' | 'remote';
+  startDate: string;
+  endDate: string | null;
+  probationMonths: number;
+  probationEnds: string | null;
+  jobTitle: string | null;
+  basicSalary: number;
+  allowances: number;
+  weeklyHours: number | null;
+  notes: string | null;
+  status: 'active' | 'superseded' | 'ended';
+  createdAt: string;
+  warnings?: Array<{ code: 'PROBATION_OVER_3_MONTHS' | 'PROBATION_REPEATED' | 'FIXED_TERM_RENEWED'; message: string }>;
+}
+
+export interface ExpiringContracts {
+  contracts: Contract[];
+  probations: Contract[];
+  today: string;
+}
+
+export type AssetCategory = 'laptop' | 'phone' | 'car' | 'keys' | 'sim' | 'tools' | 'other';
+
+export interface AssetHolding {
+  assignmentId: string;
+  assetId: string;
+  assetName: string;
+  category: AssetCategory;
+  serial: string | null;
+  value: number | null;
+  employeeId: string;
+  employeeName: string;
+  assignedOn: string;
+  conditionOut: string | null;
+  acknowledgedAt: string | null;
+  returnedOn: string | null;
+  returnCondition: 'good' | 'damaged' | 'lost' | null;
+  returnNote: string | null;
+}
+
+export interface Asset {
+  id: string;
+  name: string;
+  category: AssetCategory;
+  serial: string | null;
+  value: number | null;
+  notes: string | null;
+  retired: boolean;
+  holder: AssetHolding | null;
+}
+
+export type HrRequestType = 'salary_certificate' | 'employment_letter' | 'experience_certificate' | 'other';
+
+export interface HrRequest {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string;
+  type: HrRequestType;
+  addressedTo: string | null;
+  language: 'ar' | 'en';
+  details: string | null;
+  status: 'pending' | 'done' | 'rejected' | 'cancelled';
+  decidedAt: string | null;
+  decisionNote: string | null;
+  hasLetter: boolean;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  pinned: boolean;
+  createdByName: string | null;
+  createdAt: string;
+  read: boolean;
+  readCount?: number;
+  audience?: number;
 }
 
 export interface DeductionWarning {
@@ -212,7 +302,7 @@ export interface AttendanceToday {
   absent: number;
 }
 
-export type LeaveType = 'annual' | 'casual' | 'sick' | 'unpaid' | 'maternity' | 'other';
+export type LeaveType = 'annual' | 'casual' | 'sick' | 'unpaid' | 'maternity' | 'hajj' | 'exam' | 'other';
 export type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 export interface LeaveRequest {

@@ -31,6 +31,7 @@ export interface Employee {
   jobTitle: string | null;
   shiftId: string | null;
   shiftName: string | null;
+  workMode: 'onsite' | 'remote';
   hireDate: string;
   /** Pay fields are left out for managers looking at their team. */
   basicSalary?: number;
@@ -103,6 +104,7 @@ function toEmployee(r: Record<string, any>, withPay: boolean): Employee {
     jobTitle: r.job_title,
     shiftId: r.shift_id,
     shiftName: r.shift_name ?? null,
+    workMode: r.work_mode,
     hireDate: r.hire_date,
     status: r.status,
     terminationDate: r.termination_date,
@@ -277,6 +279,9 @@ export class EmployeesService {
         salaryChanges: await list('select * from salary_changes where employee_id = $1 order by effective_date'),
         loans: await list('select * from employee_loans where employee_id = $1 order by created_at'),
         penalties: await list('select * from penalties where employee_id = $1 order by incident_date'),
+        contracts: await list('select * from employment_contracts where employee_id = $1 order by start_date'),
+        assets: await list('select a.name, a.category, a.serial, h.assigned_on, h.condition_out, h.acknowledged_at, h.returned_on, h.return_condition, h.return_note from asset_assignments h join assets a on a.id = h.asset_id where h.employee_id = $1 order by h.assigned_on'),
+        requests: await list('select type, addressed_to, language, details, status, decided_at, decision_note, created_at from employee_requests where employee_id = $1 order by created_at'),
         payslips: await list(
           `select r.period, l.* from payroll_lines l join payroll_runs r on r.id = l.run_id where l.employee_id = $1 and r.status = 'approved' order by r.period`,
         ),

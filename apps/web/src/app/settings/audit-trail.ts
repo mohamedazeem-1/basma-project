@@ -11,7 +11,7 @@ export interface AuditRow {
   actorName: string | null;
   actorRole: Role | null;
   action: string;
-  entity: 'employee' | 'payroll' | 'company' | 'shift' | 'holiday' | 'loan' | 'penalty';
+  entity: 'employee' | 'payroll' | 'company' | 'shift' | 'holiday' | 'loan' | 'penalty' | 'asset';
   entityId: string | null;
   entityLabel: string | null;
   changes: Record<string, unknown> | null;
@@ -48,6 +48,13 @@ const ACTION: Record<string, [string, string]> = {
   'holiday.create': ['ضاف عطلة رسمية', 'Added a holiday'],
   'holiday.update': ['عدّل عطلة رسمية', 'Edited a holiday'],
   'holiday.delete': ['مسح عطلة رسمية', 'Deleted a holiday'],
+  'contract.create': ['سجّل عقد عمل', 'Recorded a contract'],
+  'asset.create': ['ضاف عهدة', 'Added an asset'],
+  'asset.update': ['عدّل عهدة', 'Edited an asset'],
+  'asset.assign': ['سلّم عهدة', 'Handed over an asset'],
+  'asset.return': ['استلم عهدة راجعة', 'Took an asset back'],
+  'announcement.create': ['نشر إعلان', 'Posted an announcement'],
+  'announcement.delete': ['مسح إعلان', 'Deleted an announcement'],
 };
 
 const FIELD: Record<string, [string, string]> = {
@@ -247,6 +254,8 @@ export class AuditTrail {
 
   protected link(r: AuditRow): unknown[] | null {
     if (!r.entityId) return null;
+    if (r.action.startsWith('announcement.')) return r.action === 'announcement.delete' ? null : ['/app/announcements'];
+    if (r.entity === 'asset') return ['/app/assets'];
     if (r.entity === 'employee') return ['/app/employees', r.entityId];
     if (r.entity === 'payroll') return ['/app/payroll', r.entityId];
     if (r.entity === 'company') return ['/app/settings'];

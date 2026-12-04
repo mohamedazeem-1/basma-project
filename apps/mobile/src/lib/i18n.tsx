@@ -70,6 +70,8 @@ export const LEAVE_TYPE: Record<string, [string, string]> = {
   sick: ['مرضي', 'Sick'],
   unpaid: ['بدون راتب', 'Unpaid'],
   maternity: ['وضع', 'Maternity'],
+  hajj: ['حج', 'Hajj'],
+  exam: ['امتحانات', 'Exams'],
   other: ['أخرى', 'Other'],
 };
 

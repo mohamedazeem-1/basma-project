@@ -83,6 +83,9 @@ export default function Account() {
         {employee ? <Item icon="clock" label={t('سجل الحضور', 'Attendance history')} onPress={() => router.navigate('/attendance')} /> : null}
         {employee ? <Item icon="calendar" label={t('أرصدة الإجازات', 'Leave balances')} onPress={() => router.navigate('/requests')} border /> : null}
         {employee ? <Item icon="file" label={t('مستنداتي', 'My documents')} onPress={() => router.push('/documents')} border /> : null}
+        {employee ? <Item icon="inbox" label={t('الخطابات والشهادات', 'Letters and certificates')} onPress={() => router.push('/letters')} border /> : null}
+        {employee ? <Item icon="list" label={t('عهدتي', 'My assets')} onPress={() => router.push('/my-assets')} border /> : null}
+        <Item icon="bell" label={t('إعلانات الشركة', 'Announcements')} onPress={() => router.push('/announcements')} border={!!employee} />
         {employee ? <Item icon="shield" label={t('الموقع والسيلفي', 'Location and selfie')} onPress={() => router.push('/consent')} border /> : null}
         {employee ? (
           <Item

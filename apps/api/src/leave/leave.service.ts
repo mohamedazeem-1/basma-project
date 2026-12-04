@@ -6,7 +6,8 @@ import { EmployeesService } from '../employees/employees.service.js';
 import { RulesService } from '../rules/rules.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
-import { completedYears, maxDate, minDate, todayInCairo } from '../common/dates.js';
+import { completedYears, eachDay, maxDate, minDate, todayInCairo } from '../common/dates.js';
+import { BALANCE_TYPES, CALENDAR_DAY_TYPES, HAJJ_DAYS, HAJJ_MIN_SERVICE_YEARS, MATERNITY_DAYS, MATERNITY_MAX_TIMES } from './leave-rules.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
 import type { CompanySettings } from '../companies/company-settings.js';
 import type { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto.js';
@@ -25,7 +26,6 @@ export interface LeaveBalance {
   casualUsed: number;
 }
 
-const BALANCE_TYPES = ['annual', 'casual'];
 
 function toLeave(r: Record<string, any>) {
   return {
@@ -190,15 +190,23 @@ export class LeaveService {
     const employeeId = dto.employeeId && isHr(user) ? dto.employeeId : user.employeeId;
     if (!employeeId) throw new ForbiddenException('Your account is not linked to an employee record.');
     if (dto.endDate < dto.startDate) throw new BadRequestException('End date is before start date.');
-    if (dto.startDate.slice(0, 4) !== dto.endDate.slice(0, 4)) throw new BadRequestException('Split leave that crosses the new year into two requests.');
+    // The annual balance is per year; maternity and hajj can run into the next one.
+    if (BALANCE_TYPES.includes(dto.type) && dto.startDate.slice(0, 4) !== dto.endDate.slice(0, 4)) {
+      throw new BadRequestException('Split leave that crosses the new year into two requests.');
+    }
+    if (dto.type === 'exam' && !dto.reason?.trim()) throw new BadRequestException('Say which exam (and attach the timetable to your documents).');
 
     return this.db.tenant(user.companyId, async (tx) => {
       const emp = await this.employees.findRow(tx, employeeId);
       if (emp.status !== 'active') throw new BadRequestException('Employee is not active.');
       const settings = await this.companies.settings(tx);
-      // Rest days of the employee's shift and official holidays don't count.
-      const days = await this.schedule.workingDays(tx, employeeId, dto.startDate, dto.endDate);
+      // Rest days of the employee's shift and official holidays don't count, except for leave
+      // the law gives in calendar days.
+      const days = CALENDAR_DAY_TYPES.includes(dto.type)
+        ? eachDay(dto.startDate, dto.endDate).length
+        : await this.schedule.workingDays(tx, employeeId, dto.startDate, dto.endDate);
       if (days === 0) throw new BadRequestException('The selected dates are all rest days or holidays.');
+      await this.assertTypeRules(tx, emp, dto.type, dto.startDate, days);
 
       const overlap = await tx.query(
         `select 1 from leave_requests where employee_id = $1 and status in ('pending', 'approved')
@@ -275,6 +283,24 @@ export class LeaveService {
     const r = await tx.query('select * from leave_requests where id = $1 for update', [id]);
     if (!r.rows[0]) throw new NotFoundException('Leave request not found.');
     return r.rows[0];
+  }
+
+  /** Maternity (120 days, 3 times, women) and hajj (30 days, once, after 5 years). */
+  private async assertTypeRules(tx: Tx, emp: Record<string, any>, type: string, startDate: string, days: number): Promise<void> {
+    const taken = async () =>
+      (await tx.query(`select count(*)::int as n from leave_requests where employee_id = $1 and type = $2 and status in ('approved', 'pending')`, [emp.id, type])).rows[0].n as number;
+    if (type === 'maternity') {
+      if (emp.gender === 'male') throw new UnprocessableEntityException('Maternity leave is for female employees.');
+      if (days > MATERNITY_DAYS) throw new UnprocessableEntityException(`Maternity leave is up to ${MATERNITY_DAYS} days.`);
+      if ((await taken()) >= MATERNITY_MAX_TIMES) throw new UnprocessableEntityException(`Maternity leave can be taken ${MATERNITY_MAX_TIMES} times during service.`);
+    }
+    if (type === 'hajj') {
+      if (days > HAJJ_DAYS) throw new UnprocessableEntityException(`Hajj leave is up to ${HAJJ_DAYS} days.`);
+      if (completedYears(emp.hire_date, startDate) < HAJJ_MIN_SERVICE_YEARS) {
+        throw new UnprocessableEntityException(`Hajj leave needs ${HAJJ_MIN_SERVICE_YEARS} years of service.`);
+      }
+      if ((await taken()) >= 1) throw new UnprocessableEntityException('Hajj leave is given once during service.');
+    }
   }
 
   private assertFits(bal: LeaveBalance, type: string, days: number): void {

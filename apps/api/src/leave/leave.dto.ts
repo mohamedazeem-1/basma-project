@@ -1,7 +1,7 @@
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export const LEAVE_TYPES = ['annual', 'casual', 'sick', 'unpaid', 'maternity', 'other'] as const;
+export const LEAVE_TYPES = ['annual', 'casual', 'sick', 'unpaid', 'maternity', 'hajj', 'exam', 'other'] as const;
 export type LeaveType = (typeof LEAVE_TYPES)[number];
 
 export class CreateLeaveDto {

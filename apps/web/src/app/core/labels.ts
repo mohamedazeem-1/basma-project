@@ -7,6 +7,8 @@ export const LEAVE_TYPE: Record<LeaveType, [string, string]> = {
   sick: ['مرضية', 'Sick'],
   unpaid: ['بدون راتب', 'Unpaid'],
   maternity: ['وضع', 'Maternity'],
+  hajj: ['حج', 'Hajj'],
+  exam: ['امتحانات', 'Exams'],
   other: ['أخرى', 'Other'],
 };
 
@@ -113,4 +115,38 @@ export const TASK_OWNER: Record<TaskOwner, [string, string]> = {
   hr: ['الموارد البشرية', 'HR'],
   manager: ['المدير المباشر', 'Manager'],
   employee: ['الموظف من التطبيق', 'Employee, in the app'],
+};
+
+export const ASSET_CATEGORY: Record<import('./models').AssetCategory, [string, string]> = {
+  laptop: ['لابتوب', 'Laptop'],
+  phone: ['موبايل', 'Phone'],
+  car: ['عربية', 'Car'],
+  keys: ['مفاتيح', 'Keys'],
+  sim: ['خط', 'SIM card'],
+  tools: ['أدوات', 'Tools'],
+  other: ['أخرى', 'Other'],
+};
+
+export const RETURN_CONDITION: Record<'good' | 'damaged' | 'lost', [string, string]> = {
+  good: ['سليمة', 'Good'],
+  damaged: ['فيها تلف', 'Damaged'],
+  lost: ['ضاعت', 'Lost'],
+};
+
+export const HR_REQUEST_TYPE: Record<import('./models').HrRequestType, [string, string]> = {
+  salary_certificate: ['شهادة مفردات مرتب', 'Salary certificate'],
+  employment_letter: ['خطاب تعريف', 'Employment letter'],
+  experience_certificate: ['شهادة خبرة', 'Experience certificate'],
+  other: ['طلب تاني', 'Other request'],
+};
+
+export const CONTRACT_TERM: Record<'indefinite' | 'fixed', [string, string]> = {
+  indefinite: ['غير محدد المدة', 'Indefinite'],
+  fixed: ['محدد المدة', 'Fixed term'],
+};
+
+export const CONTRACT_PATTERN: Record<'full_time' | 'part_time' | 'remote', [string, string]> = {
+  full_time: ['دوام كامل', 'Full time'],
+  part_time: ['دوام جزئي', 'Part time'],
+  remote: ['عن بُعد', 'Remote'],
 };

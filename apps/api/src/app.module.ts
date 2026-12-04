@@ -22,6 +22,10 @@ import { AuditModule } from './audit/audit.module.js';
 import { ScheduleModule } from './schedule/schedule.module.js';
 import { DeductionsModule } from './deductions/deductions.module.js';
 import { SalariesModule } from './salaries/salaries.module.js';
+import { ContractsModule } from './contracts/contracts.module.js';
+import { AssetsModule } from './assets/assets.module.js';
+import { RequestsModule } from './requests/requests.module.js';
+import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -38,6 +42,10 @@ import { HealthController } from './health.controller.js';
     ScheduleModule,
     DeductionsModule,
     SalariesModule,
+    ContractsModule,
+    AssetsModule,
+    RequestsModule,
+    AnnouncementsModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

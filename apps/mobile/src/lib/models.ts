@@ -54,7 +54,7 @@ export interface AttendanceRecord {
   selfieId?: string | null;
 }
 
-export type LeaveType = 'annual' | 'casual' | 'sick' | 'unpaid' | 'maternity' | 'other';
+export type LeaveType = 'annual' | 'casual' | 'sick' | 'unpaid' | 'maternity' | 'hajj' | 'exam' | 'other';
 export type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 export interface LeaveRequest {
@@ -169,4 +169,42 @@ export interface Resignation {
   status: 'pending' | 'accepted' | 'withdrawn';
   decidedAt: string | null;
   createdAt: string;
+}
+
+export type HrRequestType = 'salary_certificate' | 'employment_letter' | 'experience_certificate' | 'other';
+
+export interface HrRequest {
+  id: string;
+  type: HrRequestType;
+  addressedTo: string | null;
+  language: 'ar' | 'en';
+  details: string | null;
+  status: 'pending' | 'done' | 'rejected' | 'cancelled';
+  decidedAt: string | null;
+  decisionNote: string | null;
+  hasLetter: boolean;
+  createdAt: string;
+}
+
+export interface AssetHolding {
+  assignmentId: string;
+  assetName: string;
+  category: 'laptop' | 'phone' | 'car' | 'keys' | 'sim' | 'tools' | 'other';
+  serial: string | null;
+  assignedOn: string;
+  conditionOut: string | null;
+  acknowledgedAt: string | null;
+  returnedOn: string | null;
+  returnCondition: 'good' | 'damaged' | 'lost' | null;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  departmentName: string | null;
+  pinned: boolean;
+  createdByName: string | null;
+  createdAt: string;
+  read: boolean;
 }

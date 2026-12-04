@@ -364,9 +364,10 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       if (at < now - MAX_OFFLINE_DAYS * 86_400_000) throw new BadRequestException(`Punches older than ${MAX_OFFLINE_DAYS} days must be added by HR.`);
     }
     // GPS punches need the employee's consent to location; the QR code does not take any.
-    if (!trusted && ev.method === 'gps') await this.assertConsent(tx, employeeId);
+    const remote = (await tx.query('select work_mode from employees where id = $1', [employeeId])).rows[0]?.work_mode === 'remote';
+    if (!trusted && ev.method === 'gps' && !(remote && ev.lat === undefined)) await this.assertConsent(tx, employeeId);
     const settings = await this.companies.settings(tx);
-    const withinGeofence = this.checkLocation(companyId, settings, ev);
+    const withinGeofence = remote && ev.method === 'gps' ? null : this.checkLocation(companyId, settings, ev);
 
     if (ev.clientRef) {
       const dup = await tx.query('select at from attendance_events where client_ref = $1 and employee_id = $2', [ev.clientRef, employeeId]);

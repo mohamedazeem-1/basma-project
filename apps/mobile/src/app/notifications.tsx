@@ -29,6 +29,9 @@ function notificationHref(link: string | null): Href | null {
   if (link === 'documents') return '/documents';
   if (link === 'onboarding') return '/onboarding';
   if (link === 'resign') return '/resign';
+  if (link === 'letters') return '/letters';
+  if (link === 'assets') return '/my-assets';
+  if (link.startsWith('announcement:')) return '/announcements';
   return null;
 }
 

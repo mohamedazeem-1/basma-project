@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { DatePipe, EgpPipe, I18n, MoneyPipe, TPipe } from '../core/i18n';
 import { SETTLEMENT_LINE, TERMINATION } from '../core/labels';
-import type { Employee, Settlement, TerminationType } from '../core/models';
+import type { AssetHolding, Employee, Settlement, TerminationType } from '../core/models';
 
 /** Screen 01-web-hr-egypt-new/06-offboarding: termination details and the settlement from the API. */
 @Component({
@@ -25,6 +25,16 @@ import type { Employee, Settlement, TerminationType } from '../core/models';
           <span class="badge warning plain">{{ 'آخر يوم عمل:' | t: 'Last working day:' }} {{ lastDay | d: 'long' }}</span>
         }
       </header>
+
+      @if (held().length) {
+        <div class="alert warning assets-alert" role="status">
+          <div>
+            <strong>{{ 'لسه معاه عهد مارجعتش:' | t: 'Assets not yet returned:' }}</strong>
+            @for (h of held(); track h.assignmentId; let last = $last) { {{ h.assetName }}@if (h.serial) { ({{ h.serial }}) }@if (!last) {، } }
+          </div>
+          <a class="btn sm" routerLink="/app/assets">{{ 'استلمها' | t: 'Take them back' }}</a>
+        </div>
+      }
 
       <div class="grid-2">
         <section class="card">
@@ -93,7 +103,7 @@ import type { Employee, Settlement, TerminationType } from '../core/models';
       </div>
     </div>
   `,
-  styles: `.neg { color: var(--danger); } .note { background: var(--surface-page); padding: 12px; border-radius: 10px; margin: 0; }`,
+  styles: `.neg { color: var(--danger); } .note { background: var(--surface-page); padding: 12px; border-radius: 10px; margin: 0; } .assets-alert { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .assets-alert .btn { flex: none; }`,
 })
 export class Offboarding {
   private readonly api = inject(Api);
@@ -115,6 +125,8 @@ export class Offboarding {
   protected readonly error = signal<string | null>(null);
 
   protected readonly employee = resource({ params: () => this.id(), loader: ({ params }) => this.api.get<Employee>(`/employees/${params}`) });
+  protected readonly assets = resource({ params: () => this.id(), loader: ({ params }) => this.api.get<AssetHolding[]>(`/employees/${params}/assets`) });
+  protected readonly held = computed(() => (this.assets.value() ?? []).filter((h) => !h.returnedOn));
   protected readonly monthly = computed(() => {
     const e = this.employee.value();
     return e ? (e.basicSalary ?? 0) + (e.allowances ?? 0) : null;
