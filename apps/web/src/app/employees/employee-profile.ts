@@ -5,12 +5,13 @@ import { EmployeeDocuments } from './employee-documents';
 import { AuditTrail } from '../settings/audit-trail';
 import { EmployeePay } from './employee-pay';
 import { EmployeeContracts } from './employee-contracts';
+import { EmployeeReports, EmployeeRoles } from './employee-roles';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, InitialsPipe, MoneyPipe, TPipe } from '../core/i18n';
 import { LEAVE_STATUS, LEAVE_TYPE, TERMINATION } from '../core/labels';
 import type { AttendanceRecord, Employee, LeaveBalance, LeaveRequest, TerminationType } from '../core/models';
 
-type Tab = 'overview' | 'attendance' | 'leave' | 'pay' | 'contract' | 'documents' | 'history';
+type Tab = 'overview' | 'attendance' | 'leave' | 'pay' | 'contract' | 'reports' | 'documents' | 'history';
 
 interface Resignation {
   id: string;
@@ -31,7 +32,7 @@ const REASON: Record<string, [string, string]> = {
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay, EmployeeContracts],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay, EmployeeContracts, EmployeeRoles, EmployeeReports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -59,6 +60,7 @@ const REASON: Record<string, [string, string]> = {
               <span class="badge plain">{{ e.code }}</span>
               <span class="badge plain">{{ tenure() }}</span>
             </div>
+            <app-employee-roles [employeeId]="e.id" />
           </div>
           @if (isHr() || e.id === auth.user()?.employeeId) {
             <button class="btn" type="button" [disabled]="exporting()" (click)="exportData(e.id)"
@@ -109,6 +111,9 @@ const REASON: Record<string, [string, string]> = {
           @if (isHr() || e.id === auth.user()?.employeeId) {
             <button role="tab" [attr.aria-selected]="tab() === 'contract'" (click)="tab.set('contract')">{{ 'العقد والعهد' | t: 'Contract and assets' }}</button>
           }
+          @if (isHr() || e.id === auth.user()?.employeeId || (e.managerId && e.managerId === auth.user()?.employeeId)) {
+            <button role="tab" [attr.aria-selected]="tab() === 'reports'" (click)="tab.set('reports')">{{ 'التقارير اليومية' | t: 'Daily reports' }}</button>
+          }
           @if (isHr()) {
             <button role="tab" [attr.aria-selected]="tab() === 'documents'" (click)="tab.set('documents')">{{ 'المستندات' | t: 'Documents' }}</button>
             <button role="tab" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">{{ 'سجل التغييرات' | t: 'Change history' }}</button>
@@ -124,6 +129,9 @@ const REASON: Record<string, [string, string]> = {
           }
           @case ('contract') {
             <app-employee-contracts [employee]="e" />
+          }
+          @case ('reports') {
+            <app-employee-reports [employeeId]="e.id" />
           }
           @case ('history') {
             <section class="card">

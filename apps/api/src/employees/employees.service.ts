@@ -288,6 +288,8 @@ export class EmployeesService {
         documents: await list('select id, kind, file_name, mime, size_bytes, status, created_at from employee_documents where employee_id = $1 order by created_at'),
         onboardingTasks: await list('select * from onboarding_tasks where employee_id = $1 order by sort'),
         resignations: await list('select * from resignations where employee_id = $1 order by created_at'),
+        jobRoles: await list('select r.name, r.name_en from employee_job_roles m join job_roles r on r.id = m.job_role_id where m.employee_id = $1 order by r.name'),
+        dailyReports: await list('select report_date, summary, answers, blockers, tomorrow, hours, reviewed_at, review_note, created_at, updated_at from daily_reports where employee_id = $1 order by report_date'),
         notifications: await list('select category, title_ar, title_en, body_ar, body_en, created_at, read_at from notifications where user_id = $1 order by created_at', row.user_id),
       };
       await this.audit.record(tx, user, { action: 'employee.export', entity: 'employee', entityId: id, entityLabel: `${row.code} · ${row.full_name}` });

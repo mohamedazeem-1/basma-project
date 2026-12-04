@@ -231,3 +231,41 @@ export interface Requisition {
   hired: number;
   createdAt: string;
 }
+
+export interface ReportAnswer {
+  roleId: string;
+  roleName: string;
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'link';
+  value: string | number;
+}
+
+export interface DailyReport {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  date: string;
+  summary: string;
+  answers: ReportAnswer[];
+  blockers: string | null;
+  tomorrow: string | null;
+  hours: number | null;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  reviewNote: string | null;
+  updatedAt: string;
+}
+
+export interface MyReports {
+  today: string;
+  earliest: string;
+  template: Array<{ id: string; roleId: string; roleName: string; label: string; type: 'text' | 'number' | 'link'; required: boolean }>;
+  reports: DailyReport[];
+}
+
+export interface TeamReportsDay {
+  date: string;
+  reports: DailyReport[];
+  missing: Array<{ employeeId: string; fullName: string; onLeave: boolean }>;
+}

@@ -77,6 +77,7 @@ function Navigator() {
           <Stack.Screen name="onboarding" options={{ headerShown: true, title: t('أول أسبوع', 'Your first week'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="documents" options={{ headerShown: true, title: t('مستنداتي', 'My documents'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="letters" options={{ headerShown: true, title: t('الخطابات والشهادات', 'Letters and certificates'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="daily-report" options={{ headerShown: true, title: t('التقرير اليومي', 'Daily report'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="my-assets" options={{ headerShown: true, title: t('عهدتي', 'My assets'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="requisitions" options={{ headerShown: true, title: t('طلبات الاحتياج', 'Job requisitions'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="announcements" options={{ headerShown: true, title: t('إعلانات الشركة', 'Announcements'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />

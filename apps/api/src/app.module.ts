@@ -28,6 +28,7 @@ import { RequestsModule } from './requests/requests.module.js';
 import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { RequisitionsModule } from './requisitions/requisitions.module.js';
 import { BillingModule, SubscriptionGuard } from './billing/billing.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { HealthController } from './health.controller.js';
 
 @Module({
@@ -50,6 +51,7 @@ import { HealthController } from './health.controller.js';
     AnnouncementsModule,
     RequisitionsModule,
     BillingModule,
+    ReportsModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

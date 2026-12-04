@@ -11,6 +11,7 @@ export function notificationHref(link: string | null): Href | null {
   if (link === 'resign') return '/resign';
   if (link === 'letters') return '/letters';
   if (link === 'assets') return '/my-assets';
+  if (link === 'reports') return '/daily-report';
   if (link.startsWith('announcement:')) return '/announcements';
   if (link === 'requisitions') return '/requisitions';
   return null;

@@ -24,9 +24,9 @@ All three apps and the shared libraries are TypeScript.
 | Part | Status |
 |---|---|
 | `libs/payroll-eg` | Working, with unit tests (`npm test`) |
-| `apps/api` | Auth (JWT + 2FA), companies, employees, attendance, leave, payroll, recruiting and onboarding, subscriptions and billing (Paymob), the Basma admin panel (rule packs, companies, subscriptions) — PostgreSQL with RLS, integration tests (`npm run test:api`) |
-| `apps/web` | Company dashboard: sign-up, employees, attendance (QR), leave, payroll runs and payslips, hiring and onboarding, offboarding, company settings; subscription and invoices; public marketing site with pricing at `/` and careers page; Basma admin panel at `/admin` — Arabic/English, light/dark, motion (`npm run start -w @basma/web`) |
-| `apps/mobile` | Expo app: check-in by GPS or QR (works offline), attendance history, leave requests and balances, payslips, manager leave approvals, Arabic/English (`npm run start -w @basma/mobile`) |
+| `apps/api` | Auth (JWT + 2FA), companies, employees, attendance, leave, payroll, recruiting and onboarding, subscriptions and billing (Paymob), job roles and daily reports, the Basma admin panel (rule packs, companies, subscriptions) — PostgreSQL with RLS, integration tests (`npm run test:api`) |
+| `apps/web` | Company dashboard: sign-up, employees, attendance (QR), leave, payroll runs and payslips, hiring and onboarding, offboarding, company settings; subscription and invoices; job roles and daily reports; public marketing site with pricing at `/` and careers page; Basma admin panel at `/admin` — Arabic/English, light/dark, motion (`npm run start -w @basma/web`) |
+| `apps/mobile` | Expo app: check-in by GPS or QR (works offline), attendance history, leave requests and balances, payslips, manager leave approvals, daily reports, Arabic/English (`npm run start -w @basma/mobile`) |
 
 ## Run the API
 

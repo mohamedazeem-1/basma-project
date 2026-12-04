@@ -26,6 +26,8 @@ const NAV: NavItem[] = [
   { path: '/app/employees', icon: 'users', ar: 'الموظفين', en: 'Employees' },
   { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance' },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
+  { path: '/app/reports', icon: 'note', ar: 'التقارير اليومية', en: 'Daily reports' },
+  { path: '/app/job-roles', icon: 'tag', ar: 'الأدوار الوظيفية', en: 'Job roles', roles: ['owner', 'hr'] },
   { path: '/app/announcements', icon: 'megaphone', ar: 'الإعلانات', en: 'Announcements' },
   { path: '/app/requests', icon: 'letter', ar: 'طلبات الموظفين', en: 'Employee requests', roles: ['owner', 'hr'] },
   { path: '/app/assets', icon: 'box', ar: 'العهد', en: 'Assets', roles: ['owner', 'hr'] },

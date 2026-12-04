@@ -77,6 +77,8 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 | onboarding | `GET onboarding`, `GET onboarding/me`, `GET onboarding/:employeeId`, `POST onboarding/:employeeId/start`, `PATCH onboarding/tasks/:id` | hr; managers and employees tick their own tasks |
 | billing | `GET billing/plans` (public), `GET billing/subscription`, `POST billing/checkout`, `GET billing/invoices`, `GET billing/invoices/:id`, `POST billing/invoices/:id/pay`, `DELETE billing/card`, `POST billing/paymob/callback?hmac=` (public, signed) | plans: anyone; status: signed in; checkout, card: owner; invoices: owner, accountant |
 | admin billing | `GET admin/billing/subscriptions`, `GET admin/billing/companies/:id/invoices`, `POST …/invoices/:id/mark-paid`, `POST …/extend-trial`, `POST admin/billing/run` | Basma staff |
+| job roles | `GET job-roles`, `POST job-roles`, `PATCH·DELETE job-roles/:id`, `PUT job-roles/:id/members`, `GET·PUT employees/:id/job-roles` | list: signed in; changes: owner, hr |
+| daily reports | `GET reports/me`, `PUT reports/me/:date`, `GET reports/team[?date=&roleId=]`, `GET reports?employeeId=&from=&to=`, `POST reports/:id/review` | employees write their own; the direct manager and HR read and review |
 | notifications | `GET notifications[?category=]`, `GET notifications/unread`, `POST notifications/:id/read`, `POST notifications/read-all`, `POST·DELETE notifications/push-token` | the signed-in user's own |
 | documents | `GET·POST documents/me` (PDF/JPG/PNG, checked by content, 8 MB), `GET·POST documents/employee/:id`, `GET documents/:id/file`, `POST documents/:id/review`, `GET documents/pending`, `DELETE documents/:id` | the employee and HR; managers do not see them |
 | resignations | `GET resignations/me`, `POST resignations`, `POST resignations/:id/withdraw`, `GET resignations`, `GET resignations/employee/:id`, `POST resignations/:id/accept` | employee submits; manager and HR see; HR accepts |
@@ -248,6 +250,20 @@ working hours and rest days from settings.
 - `BILLING_PROVIDER=fake` (development) replaces Paymob's page with `/api/v1/billing/fake-checkout`.
 - Not built: ETA e-invoice submission (paid invoices are queued with `eta_status = 'pending'`),
   proration when changing plan mid-period (a new plan starts a new period), refunds.
+
+## Job roles and daily reports
+
+- A **job role** (developer, content writer…) is what the employee does. It is not a sign-in
+  permission: those stay owner / hr / manager / employee. An employee can have several roles.
+- Each role can add its own questions to the daily report (`report_fields`): text, long text,
+  number or link, required or not. Renaming a question keeps its key, so old answers still match.
+- An employee writes one report per day: what they did (required), the role questions, what is
+  blocking them, what is next and hours. They can write or edit today's and up to 3 days back.
+  Answers are saved with the role and question name as they were that day.
+- The direct manager and HR see the team's reports for a day, with who has not written yet (people
+  on leave are marked) and a weekend notice. Marking a report as read (with an optional note)
+  notifies the employee and locks the report.
+- Job roles and daily reports are part of the employee's data export (Law 151/2020).
 
 ## Not built yet
 

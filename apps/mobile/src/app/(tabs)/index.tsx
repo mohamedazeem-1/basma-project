@@ -210,6 +210,18 @@ export default function Home() {
           </Card>
         </PressScale>
       ) : null}
+      {isEmployee ? (
+        <PressScale onPress={() => router.push('/daily-report')} accessibilityRole="button">
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Icon name="file" color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <Text v="strong">{t('التقرير اليومي', 'Daily report')}</Text>
+              <Text v="caption">{t('اكتب عملت إيه النهارده', 'Write what you did today')}</Text>
+            </View>
+            <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
+          </Card>
+        </PressScale>
+      ) : null}
       {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
 
       {data?.team ? (
