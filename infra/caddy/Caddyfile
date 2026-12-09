@@ -1,0 +1,45 @@
+# Basma website and API on one address. SITE_ADDRESS is the domain (e.g. basma.app); Caddy gets
+# and renews its HTTPS certificate by itself. SITE_ADDRESS=localhost tries it on your own machine
+# (with a certificate Caddy makes itself; the browser warns about it).
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# The API, its health check and Paymob's callback.
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle /health {
+		reverse_proxy api:3000
+	}
+
+	# The Angular app: real files first, every other path is the app itself.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+
+		# Built files have a hash in their name and never change; index.html must always be fresh.
+		@hashed path_regexp \.[A-Za-z0-9_-]{8,}\.(js|css|woff2?)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@html path / /index.html
+		header @html Cache-Control "no-cache"
+
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

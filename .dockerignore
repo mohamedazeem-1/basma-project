@@ -1,0 +1,21 @@
+# Keep secrets, local data and build output out of the image build context.
+**/node_modules
+**/dist
+**/.angular
+**/.expo
+**/coverage
+**/*.log
+.git
+.github
+.claude
+.env
+**/.env
+**/.env.*
+!**/.env.example
+deploy/.env
+deploy/*.env
+*.json.bak
+basma-*-data.json
+apps/mobile/*
+!apps/mobile/package.json
+docs

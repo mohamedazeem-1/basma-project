@@ -1,0 +1,65 @@
+# Basma in production on one server: PostgreSQL, the API and the website (Caddy, with HTTPS).
+#
+#   cp deploy/production.env.example deploy/.env   # then fill it in; never commit it
+#   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+#
+# See docs/deploy.md.
+name: basma
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: basma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: basma
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U basma -d basma"]
+      interval: 5s
+      retries: 20
+    # No published port: only the API reaches the database.
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: basma-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: deploy/.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://basma_app:${APP_DB_PASSWORD}@db:5432/basma
+      MIGRATION_DATABASE_URL: postgres://basma:${POSTGRES_PASSWORD}@db:5432/basma
+      APP_URL: https://${SITE_ADDRESS}
+      API_PUBLIC_URL: https://${SITE_ADDRESS}
+      CORS_ORIGINS: https://${SITE_ADDRESS}
+      TRUST_PROXY: "1"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: basma-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

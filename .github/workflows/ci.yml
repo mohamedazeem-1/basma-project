@@ -1,0 +1,69 @@
+# Runs on every push and pull request: the payroll rules, the API against a real PostgreSQL, the
+# website build, the phone app type check, and both Docker images.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: basma
+          POSTGRES_PASSWORD: change-me-owner
+          # The API tests use a database named basma_test.
+          POSTGRES_DB: basma_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U basma -d basma_test"
+          --health-interval 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Payroll rules
+        run: npm test
+      - name: API (builds, migrates the test database, runs every test)
+        run: npm run test:api
+      - name: Website build
+        run: npm run build --workspace=@basma/web
+      - name: Phone app type check
+        working-directory: apps/mobile
+        run: npx tsc --noEmit -p .
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Website image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web

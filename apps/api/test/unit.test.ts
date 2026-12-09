@@ -96,3 +96,27 @@ test('Sham El-Nessim follows Coptic Easter', async () => {
   assert.ok(h.some((x: { date: string; nameEn: string }) => x.date === '2027-05-03' && x.nameEn === 'Sham El-Nessim'));
   assert.ok(h.filter((x: { tentative: boolean }) => x.tentative).length >= 5);
 });
+
+test('production refuses to start with missing or example settings, and lists them all', async () => {
+  const { checkProductionConfig } = await import('../dist/production-check.js');
+  const quiet = { warn: () => undefined } as never;
+  assert.doesNotThrow(() => checkProductionConfig({ NODE_ENV: 'development' }, quiet));
+  assert.throws(
+    () => checkProductionConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgres://basma_app:change-me-app@db/basma', APP_URL: 'http://basma.app' }, quiet),
+    (err: Error) => ['DATABASE_URL', 'JWT_SECRET', 'DATA_ENCRYPTION_KEY', 'APP_URL', 'API_PUBLIC_URL', 'CORS_ORIGINS'].every((n) => err.message.includes(n)),
+  );
+  const ready = {
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgres://basma_app:s3cret@db/basma',
+    MIGRATION_DATABASE_URL: 'postgres://basma:s3cret2@db/basma',
+    APP_DB_PASSWORD: 's3cret',
+    JWT_SECRET: 'a'.repeat(20) + 'bcdefghijklmnopqrstu',
+    DATA_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+    APP_URL: 'https://basma.app',
+    API_PUBLIC_URL: 'https://basma.app',
+    CORS_ORIGINS: 'https://basma.app',
+  };
+  const warned: string[] = [];
+  assert.doesNotThrow(() => checkProductionConfig(ready, { warn: (m: string) => warned.push(m) } as never));
+  assert.equal(warned.length, 3);
+});

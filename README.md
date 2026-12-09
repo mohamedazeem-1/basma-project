@@ -32,6 +32,12 @@ All three apps and the shared libraries are TypeScript.
 
 See [`apps/api/README.md`](apps/api/README.md). In short: `npm run db:up`, copy `apps/api/.env.example` to `apps/api/.env`, then build, migrate, seed and start.
 
+## Deploy
+
+One server with Docker Compose: PostgreSQL, the API, and the website behind Caddy with automatic
+HTTPS (`docker-compose.prod.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`). Steps and settings
+are in [`docs/deploy.md`](docs/deploy.md). CI runs on every push (`.github/workflows/ci.yml`).
+
 ## Run the payroll engine tests
 
 Requires Node.js 22.6 or newer (runs TypeScript directly).

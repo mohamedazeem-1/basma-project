@@ -6,9 +6,11 @@ import { AppModule } from './app.module.js';
 import { PgExceptionFilter } from './common/pg-exception.filter.js';
 import { config } from './config.js';
 import { assertEncryptionKey } from './common/crypto.js';
+import { checkProductionConfig } from './production-check.js';
 
 /** Builds the configured Nest app (used by main.ts and the integration tests). */
 export async function createApp(options: { logger?: false } = {}): Promise<INestApplication> {
+  checkProductionConfig();
   // Fail at startup, not on the first request that touches a national ID or a file.
   assertEncryptionKey();
   const app = await NestFactory.create(AppModule, { ...(options.logger === false ? { logger: false } : {}) });
