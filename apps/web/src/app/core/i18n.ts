@@ -19,7 +19,6 @@ export class I18n {
       const html = this.doc.documentElement;
       html.lang = lang;
       html.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      this.doc.title = lang === 'ar' ? 'بصمة' : 'Basma';
       try {
         localStorage.setItem(LANG_KEY, lang);
       } catch {

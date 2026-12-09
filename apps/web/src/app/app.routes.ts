@@ -10,12 +10,12 @@ const BILLING = roleGuard('owner', 'accountant');
 const STAFF = roleGuard('owner', 'hr', 'accountant', 'manager');
 
 export const routes: Routes = [
-  { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
-  { path: 'privacy', data: { page: 'privacy' }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
-  { path: 'terms', data: { page: 'terms' }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
-  { path: 'forgot-password', canActivate: [guestGuard], loadComponent: () => import('./auth/forgot-password').then((m) => m.ForgotPassword) },
-  { path: 'reset-password', loadComponent: () => import('./auth/forgot-password').then((m) => m.ResetPassword) },
-  { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
+  { path: 'login', data: { seo: { title: ['دخول', 'Sign in'], description: ['ادخل حساب شركتك على بصمة.', 'Sign in to your company on Basma.'] } }, canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
+  { path: 'privacy', data: { page: 'privacy', seo: { title: ['سياسة الخصوصية', 'Privacy policy'], description: ['إزاي بصمة بتجمع البيانات الشخصية وبتحميها طبقًا لقانون 151 لسنة 2020.', 'How Basma collects and protects personal data under Law 151 of 2020.'] } }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
+  { path: 'terms', data: { page: 'terms', seo: { title: ['شروط الاستخدام', 'Terms of service'], description: ['شروط استخدام بصمة: الاشتراك والدفع والبيانات والمسؤولية.', 'Basma terms of service: subscription, payment, data and liability.'] } }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
+  { path: 'forgot-password', data: { seo: { title: ['نسيت كلمة السر', 'Forgot password'], noindex: true } }, canActivate: [guestGuard], loadComponent: () => import('./auth/forgot-password').then((m) => m.ForgotPassword) },
+  { path: 'reset-password', data: { seo: { title: ['كلمة سر جديدة', 'New password'], noindex: true } }, loadComponent: () => import('./auth/forgot-password').then((m) => m.ResetPassword) },
+  { path: 'signup', data: { seo: { title: ['سجّل شركتك', 'Register your company'], description: ['سجّل شركتك على بصمة وجرّب الباقة الاحترافية 14 يوم مجانًا من غير كارت.', 'Register your company on Basma and try the Pro plan free for 14 days, no card needed.'] } }, canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
   // Basma's internal admin panel (staff accounts, separate sign-in).
   { path: 'admin/login', canActivate: [adminGuestGuard], loadComponent: () => import('./admin/admin-login').then((m) => m.AdminLogin) },
   {
@@ -29,7 +29,7 @@ export const routes: Routes = [
     ],
   },
   // Public: a company's careers page.
-  { path: 'careers/:slug', loadComponent: () => import('./careers/careers').then((m) => m.Careers) },
+  { path: 'careers/:slug', data: { seo: { title: ['الوظايف', 'Careers'], description: ['الوظايف المتاحة وقدّم أونلاين.', 'Open jobs; apply online.'] } }, loadComponent: () => import('./careers/careers').then((m) => m.Careers) },
   {
     path: 'app/attendance/qr',
     canActivate: [authGuard, roleGuard('owner', 'hr', 'manager')],

@@ -56,3 +56,16 @@ can't use.
   sample salaries first, and can only be saved after that preview.
 - The attendance QR encodes `basma:attendance:<token>`. The mobile app strips the prefix and
   sends the token as `qrToken`.
+
+## Search engines and link previews
+
+- The site's address is `https://basma.app` in four places: `SITE_URL` in `src/app/core/seo.ts`,
+  the Open Graph tags and canonical link in `src/index.html`, `public/robots.txt` and
+  `public/sitemap.xml`. Change all four if the domain differs.
+- `index.html` carries the home page's title, description and Open Graph tags, because WhatsApp,
+  Facebook, LinkedIn and X read the HTML without running the app. The preview image is
+  `public/og-image.png` (1200×630); `public/apple-touch-icon.png` is the home-screen icon.
+- `Seo` (`src/app/core/seo.ts`) sets the tab title, description, canonical link and Open Graph
+  title for each page from the route's `data.seo`, in the current language. Pages under `/app`
+  and `/admin`, and those marked `noindex`, get `<meta name="robots" content="noindex">`.
+- `robots.txt` keeps crawlers out of the signed-in app; `sitemap.xml` lists the public pages.
