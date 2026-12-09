@@ -81,9 +81,16 @@ export class AuthController {
   @HttpCode(200)
   @Post('change-password')
   async changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
-    const u = await this.auth.changePassword(user, dto);
-    this.emails.passwordChanged({ email: u.email, full_name: u.fullName, locale: u.locale });
-    return { ok: true };
+    const r = await this.auth.changePassword(user, dto);
+    this.emails.passwordChanged({ email: r.user.email, full_name: r.user.fullName, locale: r.user.locale });
+    return { ok: true, accessToken: r.accessToken };
+  }
+
+  /** "Sign out of other devices": older tokens stop working; returns a new one for this device. */
+  @HttpCode(200)
+  @Post('sign-out-others')
+  signOutOthers(@CurrentUser() user: AuthUser) {
+    return this.auth.signOutOthers(user);
   }
 
   @HttpCode(200)

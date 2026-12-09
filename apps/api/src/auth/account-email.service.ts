@@ -93,7 +93,7 @@ export class AccountEmailService {
       const row = r.rows[0];
       if (!row) return null;
       const u = await tx.query<{ email: string; full_name: string; locale: 'ar' | 'en' }>(
-        'update users set password_hash = $2 where id = $1 and is_active returning email, full_name, locale',
+        'update users set password_hash = $2, session_version = session_version + 1 where id = $1 and is_active returning email, full_name, locale',
         [row.user_id, passwordHash],
       );
       if (!u.rows[0]) return null;

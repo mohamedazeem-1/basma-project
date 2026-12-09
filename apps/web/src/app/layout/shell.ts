@@ -86,10 +86,10 @@ const NAV: NavItem[] = [
         </div>
         <div class="me">
           <span class="avatar">{{ auth.user()?.fullName | initials }}</span>
-          <span class="who">
+          <a class="who" routerLink="/app/account" [title]="'حسابي والأمان' | t: 'Account and security'">
             <span class="name">{{ auth.user()?.fullName }}</span>
             <span class="company">{{ companyName() }}</span>
-          </span>
+          </a>
           <button type="button" class="out" (click)="auth.logout()" [attr.aria-label]="'خروج' | t: 'Sign out'" [title]="'خروج' | t: 'Sign out'">
             <app-icon name="logout" [size]="18" />
           </button>
@@ -242,6 +242,11 @@ const NAV: NavItem[] = [
         flex-direction: column;
         min-width: 0;
         flex-grow: 1;
+        text-decoration: none;
+        border-radius: 6px;
+      }
+      .who:hover .name {
+        text-decoration: underline;
       }
       .name {
         font-size: 13px;

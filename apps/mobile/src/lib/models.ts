@@ -9,6 +9,7 @@ export interface SessionUser {
   role: Role;
   locale: 'ar' | 'en';
   employeeId: string | null;
+  twoFactorEnabled?: boolean;
 }
 
 export type LoginResponse = { accessToken: string; user: SessionUser } | { twoFactorRequired: true };

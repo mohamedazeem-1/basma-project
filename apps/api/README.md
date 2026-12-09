@@ -56,7 +56,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 
 | Area | Endpoints | Who |
 |---|---|---|
-| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `POST auth/password/forgot·reset`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
+| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `POST auth/password/forgot·reset`, `GET auth/me`, `POST auth/change-password`, `POST auth/sign-out-others`, `POST auth/2fa/setup·enable·disable` | public / signed in |
 | company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence, overtime and absence), `GET·POST company/departments` | owner, hr edit |
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
@@ -120,6 +120,21 @@ Employees can sign in with the mobile number HR saved on their record and a 6-di
   skip two-factor sign-in.
 - Emails sent: welcome to a new company owner, the reset link, and "your password was changed"
   after a reset or a change in settings.
+
+## Sessions and security headers
+
+- Every access token carries the account's `session_version` (`018_session_version.sql`). On
+  each request the guard reads the account through `auth_session()`: a deactivated user, a
+  token from before a new password, or one from before "sign out of other devices" gets 401 at
+  once. The role and employee come from the account, not the token, so a role change applies on
+  the next request.
+- A new password (in settings or by email link) and `POST auth/sign-out-others` end every other
+  session; the first two return a fresh token for the device that asked.
+- Security headers come from helmet: a strict Content-Security-Policy (the API serves no
+  scripts, only inline styles in printable pages), no framing, `nosniff`, no `X-Powered-By`,
+  and HSTS in production.
+- Behind a load balancer set `TRUST_PROXY` (usually `1`), so rate limits see each visitor's IP
+  rather than the proxy's.
 
 ## Personal data (Law 151/2020)
 
@@ -301,5 +316,4 @@ working hours and rest days from settings.
 
 From the original plan:
 BullMQ background payroll, the official NOSI / ETA upload layouts, training, review criteria per job role,
-ETA e-invoice submission, support in the admin panel,
-token revocation (a deactivated user's token stays valid until it expires).
+ETA e-invoice submission, support in the admin panel.

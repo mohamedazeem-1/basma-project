@@ -99,6 +99,7 @@ export default function Account() {
           />
         ) : null}
         <Item icon="bell" label={t('الإشعارات', 'Notifications')} onPress={() => router.push('/notifications')} border={!!employee} />
+        <Item icon="shield" label={t('كلمة السر والأمان', 'Password and security')} onPress={() => router.push('/security')} border />
         <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border />
       </Card>
 

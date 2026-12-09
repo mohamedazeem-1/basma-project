@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, UnauthorizedException, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { DbService } from '../db/db.service.js';
 import { IS_PUBLIC, PLATFORM_ADMIN_KEY, ROLES_KEY, type AdminUser, type AuthUser, type Role } from './auth-user.js';
 
 export interface AccessTokenPayload {
@@ -9,6 +10,8 @@ export interface AccessTokenPayload {
   role: Role;
   eid: string | null;
   typ: 'access';
+  /** users.session_version when the token was made; older tokens are signed out. Missing = 0. */
+  ver?: number;
 }
 
 export interface AdminTokenPayload {
@@ -22,6 +25,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    private readonly db: DbService,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -47,10 +51,20 @@ export class AuthGuard implements CanActivate {
     }
     if (verified.typ !== 'access') throw new UnauthorizedException();
     const payload = verified;
-    req.user = { userId: payload.sub, companyId: payload.cid, role: payload.role, employeeId: payload.eid };
+    // The token is checked against the account on every request: a deactivated user, a new
+    // password or "sign out everywhere" ends older sessions at once, and the role is current.
+    const r = await this.db.pool.query<{ company_id: string; role: Role; is_active: boolean; session_version: number; employee_id: string | null }>(
+      'select * from auth_session($1)',
+      [payload.sub],
+    );
+    const account = r.rows[0];
+    if (!account || !account.is_active || account.company_id !== payload.cid || account.session_version !== (payload.ver ?? 0)) {
+      throw new UnauthorizedException('Your session has ended. Sign in again.');
+    }
+    req.user = { userId: payload.sub, companyId: account.company_id, role: account.role, employeeId: account.employee_id };
 
     const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, targets);
-    if (roles && !roles.includes(payload.role)) throw new ForbiddenException('Your role cannot do this.');
+    if (roles && !roles.includes(account.role)) throw new ForbiddenException('Your role cannot do this.');
     return true;
   }
 }

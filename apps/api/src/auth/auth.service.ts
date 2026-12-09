@@ -130,20 +130,31 @@ export class AuthService {
     });
   }
 
-  async changePassword(user: AuthUser, dto: ChangePasswordDto): Promise<SessionUser> {
-    return this.db.tenant(user.companyId, async (tx) => {
+  /** New password: every other session ends; this device gets a fresh token. */
+  async changePassword(user: AuthUser, dto: ChangePasswordDto): Promise<{ accessToken: string; user: SessionUser }> {
+    await this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query<{ password_hash: string }>('select password_hash from users where id = $1', [user.userId]);
       if (!r.rows[0] || !(await verifyPassword(dto.currentPassword, r.rows[0].password_hash))) {
         throw new BadRequestException('Current password is wrong.');
       }
-      await tx.query('update users set password_hash = $2 where id = $1', [user.userId, await hashPassword(dto.newPassword)]);
-      return this.loadUser(tx, user.userId);
+      await tx.query('update users set password_hash = $2, session_version = session_version + 1 where id = $1', [user.userId, await hashPassword(dto.newPassword)]);
     });
+    return this.session(user.companyId, user.userId);
+  }
+
+  /** Signs out every other device and browser; this one gets a fresh token. */
+  async signOutOthers(user: AuthUser): Promise<{ accessToken: string; user: SessionUser }> {
+    await this.db.tenant(user.companyId, (tx) => tx.query('update users set session_version = session_version + 1 where id = $1', [user.userId]));
+    return this.session(user.companyId, user.userId);
   }
 
   private async session(companyId: string, userId: string): Promise<{ accessToken: string; user: SessionUser }> {
-    const user = await this.db.tenant(companyId, (tx) => this.loadUser(tx, userId));
-    const payload: AccessTokenPayload = { sub: user.id, cid: companyId, role: user.role, eid: user.employeeId, typ: 'access' };
+    const { user, ver } = await this.db.tenant(companyId, async (tx) => {
+      const u = await this.loadUser(tx, userId);
+      const v = await tx.query<{ session_version: number }>('select session_version from users where id = $1', [userId]);
+      return { user: u, ver: v.rows[0]!.session_version };
+    });
+    const payload: AccessTokenPayload = { sub: user.id, cid: companyId, role: user.role, eid: user.employeeId, typ: 'access', ver };
     return { accessToken: await this.jwt.signAsync(payload), user };
   }
 

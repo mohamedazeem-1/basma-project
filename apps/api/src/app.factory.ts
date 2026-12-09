@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { PgExceptionFilter } from './common/pg-exception.filter.js';
 import { config } from './config.js';
@@ -11,6 +12,28 @@ export async function createApp(options: { logger?: false } = {}): Promise<INest
   // Fail at startup, not on the first request that touches a national ID or a file.
   assertEncryptionKey();
   const app = await NestFactory.create(AppModule, { ...(options.logger === false ? { logger: false } : {}) });
+  // Security headers. The API answers JSON, files and a few printable HTML pages with inline
+  // styles; nothing it serves runs scripts or may be framed by another site.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          styleSrc: ["'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          frameAncestors: ["'none'"],
+          baseUri: ["'none'"],
+        },
+      },
+      // Files and photos are fetched by the web app on another origin.
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      strictTransportSecurity: process.env.NODE_ENV === 'production' ? { maxAge: 31_536_000, includeSubDomains: true } : false,
+    }),
+  );
+  // Behind a load balancer: how many proxy hops to trust (e.g. 1), so rate limits see the real IP.
+  const trustProxy = process.env.TRUST_PROXY;
+  if (trustProxy) app.getHttpAdapter().getInstance().set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
   app.setGlobalPrefix('api/v1', { exclude: ['health'] });
   app.enableCors({ origin: config.corsOrigins, credentials: false });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));

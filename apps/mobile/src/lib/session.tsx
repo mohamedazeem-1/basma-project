@@ -16,6 +16,8 @@ interface Session {
   /** Sign in with the SMS code sent to `phone`. */
   loginWithPhone: (phone: string, code: string, totpCode?: string) => Promise<'ok' | 'totp'>;
   logout: () => Promise<void>;
+  /** A fresh token for this session (after a new password or signing out other devices). */
+  adopt: (token: string) => Promise<void>;
   hasRole: (...roles: Role[]) => boolean;
 }
 
@@ -86,9 +88,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [finish],
   );
 
+  const adopt = useCallback(async (token: string) => {
+    setToken(token);
+    await secure.set(TOKEN_KEY, token);
+  }, []);
+
   const value = useMemo<Session>(
-    () => ({ status, user, company, employee, login, loginWithPhone, logout: async () => { await unregisterPush().catch(() => undefined); await clear(); }, hasRole: (...roles) => !!user && roles.includes(user.role) }),
-    [status, user, company, employee, login, loginWithPhone, clear],
+    () => ({ status, user, company, employee, login, loginWithPhone, adopt, logout: async () => { await unregisterPush().catch(() => undefined); await clear(); }, hasRole: (...roles) => !!user && roles.includes(user.role) }),
+    [status, user, company, employee, login, loginWithPhone, adopt, clear],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

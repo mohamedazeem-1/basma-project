@@ -73,6 +73,12 @@ export class Auth {
     this.company.set(await this.api.get<Company>('/company'));
   }
 
+  /** A fresh token for this session (after a new password or signing out other devices). */
+  adopt(token: string): void {
+    this.token.set(token);
+    writeToken(token);
+  }
+
   logout(): void {
     this.clear();
     void this.router.navigateByUrl('/login');
