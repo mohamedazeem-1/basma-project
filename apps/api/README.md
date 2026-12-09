@@ -56,7 +56,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 
 | Area | Endpoints | Who |
 |---|---|---|
-| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
+| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `POST auth/password/forgot·reset`, `GET auth/me`, `POST auth/change-password`, `POST auth/2fa/setup·enable·disable` | public / signed in |
 | company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence, overtime and absence), `GET·POST company/departments` | owner, hr edit |
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |
@@ -103,6 +103,23 @@ Employees can sign in with the mobile number HR saved on their record and a 6-di
   find out who works where or to send texts to random numbers.
 - Someone with an authenticator app still enters its code. A number saved on two accounts
   (two companies) has to use email.
+
+## Email and "forgot password"
+
+- `MAIL_PROVIDER` picks the service: `console` (default outside production) writes the email to
+  the API log, `resend` sends real email (`RESEND_API_KEY`, and `MAIL_FROM` on a domain verified
+  in Resend). With none set in production, email is off: `GET auth/methods` says
+  `passwordReset: false`, the apps hide the link, and welcome emails are skipped. Another service
+  is a class in `src/mail/mail.ts`.
+- Links in emails point at `APP_URL` (default: the first CORS origin).
+- `POST auth/password/forgot` answers the same for unknown or deactivated emails and sends
+  nothing; the email goes out after the answer, so timing doesn't tell either. A person gets at
+  most 3 links per 15 minutes, on top of the per-IP limit. A new link replaces older ones.
+- A link works once, for 30 minutes. Only a keyed hash of the token is stored
+  (`password_reset_tokens`, `017_password_reset.sql`). Setting the password through it does not
+  skip two-factor sign-in.
+- Emails sent: welcome to a new company owner, the reset link, and "your password was changed"
+  after a reset or a change in settings.
 
 ## Personal data (Law 151/2020)
 

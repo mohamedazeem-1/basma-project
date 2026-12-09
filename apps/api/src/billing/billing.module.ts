@@ -156,7 +156,7 @@ function toInvoice(r: Record<string, any>): Invoice {
 
 /** Where people land after paying: the web app's billing page. */
 function appUrl(): string {
-  return (process.env.APP_URL ?? config.corsOrigins[0] ?? 'http://localhost:4200').replace(/\/$/, '');
+  return config.appUrl;
 }
 
 /** The web addresses Basma serves (APP_URL and the CORS origins). */

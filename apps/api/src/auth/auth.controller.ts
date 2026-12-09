@@ -3,21 +3,25 @@ import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public, type AuthUser } from '../common/auth-user.js';
 import { AuthService, type LoginResult } from './auth.service.js';
 import { PhoneLoginService } from './phone-login.service.js';
-import { ChangePasswordDto, LoginDto, PhoneCodeRequestDto, PhoneLoginDto, RegisterCompanyDto, TotpCodeDto } from './auth.dto.js';
+import { AccountEmailService } from './account-email.service.js';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, PhoneCodeRequestDto, PhoneLoginDto, RegisterCompanyDto, ResetPasswordDto, TotpCodeDto } from './auth.dto.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly phone: PhoneLoginService,
+    private readonly emails: AccountEmailService,
   ) {}
 
   /** Sign-up: a new company with its owner account. */
   @Public()
   @Throttle({ default: { limit: () => Number(process.env.REGISTER_RATE_LIMIT ?? 5), ttl: 60_000 } })
   @Post('register')
-  register(@Body() dto: RegisterCompanyDto) {
-    return this.auth.registerCompany(dto);
+  async register(@Body() dto: RegisterCompanyDto) {
+    const result = await this.auth.registerCompany(dto);
+    this.emails.welcome(result.user, dto.companyName);
+    return result;
   }
 
   @Public()
@@ -32,7 +36,7 @@ export class AuthController {
   @Public()
   @Get('methods')
   methods() {
-    return { email: true, phone: this.phone.enabled };
+    return { email: true, phone: this.phone.enabled, passwordReset: this.emails.enabled };
   }
 
   @Public()
@@ -52,6 +56,23 @@ export class AuthController {
     return 'twoFactorRequired' in r ? r : this.auth.signIn(r.companyId, r.userId);
   }
 
+  /** "Forgot password": emails a one-time link. Same answer whether or not the email has an account. */
+  @Public()
+  @Throttle({ default: { limit: () => Number(process.env.LOGIN_RATE_LIMIT ?? 10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('password/forgot')
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.emails.requestReset(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: () => Number(process.env.LOGIN_RATE_LIMIT ?? 10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('password/reset')
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.emails.reset(dto.token, dto.password);
+  }
+
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user);
@@ -60,7 +81,8 @@ export class AuthController {
   @HttpCode(200)
   @Post('change-password')
   async changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
-    await this.auth.changePassword(user, dto);
+    const u = await this.auth.changePassword(user, dto);
+    this.emails.passwordChanged({ email: u.email, full_name: u.fullName, locale: u.locale });
     return { ok: true };
   }
 

@@ -25,6 +25,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
             <span class="label">{{ 'كلمة المرور' | t: 'Password' }}</span>
             <input class="input" type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" />
           </label>
+          <a class="forgot" routerLink="/forgot-password">{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</a>
         } @else {
           <label class="field">
             <span class="label">{{ 'كود التحقق من تطبيق المصادقة' | t: 'Code from your authenticator app' }}</span>
@@ -42,7 +43,9 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
       </form>
     </app-auth-layout>
   `,
-  styles: AUTH_FORM_STYLES,
+  styles: `${AUTH_FORM_STYLES}
+    .forgot { font-size: 14px; font-weight: 600; margin-top: -8px; align-self: flex-start; }
+  `,
 })
 export class Login {
   private readonly auth = inject(Auth);

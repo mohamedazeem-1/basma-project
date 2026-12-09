@@ -11,6 +11,8 @@ const STAFF = roleGuard('owner', 'hr', 'accountant', 'manager');
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
+  { path: 'forgot-password', canActivate: [guestGuard], loadComponent: () => import('./auth/forgot-password').then((m) => m.ForgotPassword) },
+  { path: 'reset-password', loadComponent: () => import('./auth/forgot-password').then((m) => m.ResetPassword) },
   { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },
   // Basma's internal admin panel (staff accounts, separate sign-in).
   { path: 'admin/login', canActivate: [adminGuestGuard], loadComponent: () => import('./admin/admin-login').then((m) => m.AdminLogin) },

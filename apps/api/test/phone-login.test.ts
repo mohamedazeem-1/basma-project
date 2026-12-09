@@ -64,7 +64,7 @@ describe('sign-in by phone', () => {
   });
 
   test('code by SMS signs the employee in once', async () => {
-    assert.deepEqual((await api.call('GET', '/auth/methods')).body, { email: true, phone: true });
+    assert.deepEqual((await api.call('GET', '/auth/methods')).body, { email: true, phone: true, passwordReset: true });
     const before = sentSms.length;
     const req = await api.call('POST', '/auth/phone/request', { body: { phone: '01012345678' } });
     assert.equal(req.status, 200, req.text);

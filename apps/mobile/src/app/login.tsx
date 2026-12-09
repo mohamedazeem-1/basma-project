@@ -43,14 +43,17 @@ export default function Login() {
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetOn, setResetOn] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     // The last way the person signed in comes first next time.
     void (async () => {
       const last = await prefs.get<Mode | null>('loginMode', null);
-      const methods = await api.get<{ phone: boolean }>('/auth/methods').catch(() => ({ phone: false }));
+      const methods = await api.get<{ phone: boolean; passwordReset?: boolean }>('/auth/methods').catch(() => ({ phone: false, passwordReset: false }));
       setPhoneOn(methods.phone);
+      setResetOn(!!methods.passwordReset);
       setMode(methods.phone ? (last ?? 'phone') : 'email');
     })();
     return () => {
@@ -98,6 +101,25 @@ export default function Login() {
       const r = mode === 'phone' ? await loginWithPhone(phone, smsCode, needTotp ? totp : undefined) : await login(email, password, needTotp ? totp : undefined);
       if (r === 'totp') setNeedTotp(true);
       else await prefs.set('loginMode', mode);
+    } catch (err) {
+      setError(errorText(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Emails a link to choose a new password; the link opens the web app. */
+  async function forgot() {
+    setError(null);
+    setResetSent(false);
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError(t('اكتب إيميلك الأول، وبعدين دوس "نسيت كلمة السر".', 'Type your email first, then tap "Forgot password".'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.post('/auth/password/forgot', { email: email.trim() });
+      setResetSent(true);
     } catch (err) {
       setError(errorText(err, t));
     } finally {
@@ -210,7 +232,20 @@ export default function Login() {
             <Field label={t('كلمة السر', 'Password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
             {totpField}
             {error ? <Notice tone="danger" text={error} /> : null}
+            {resetSent ? (
+              <Notice
+                tone="success"
+                text={t('لو الإيميل ده عليه حساب، هيوصلك لينك تختار بيه كلمة سر جديدة. صالح 30 دقيقة. بص في الـ Spam لو مالقيتوش.', 'If this email has an account, a link to choose a new password is on its way. It works for 30 minutes; look in spam if it is not there.')}
+              />
+            ) : null}
             <Button title={t('دخول', 'Sign in')} onPress={() => void submit()} busy={busy} disabled={!email || !password || (needTotp && totp.length !== 6)} />
+            {resetOn ? (
+              <Pressable accessibilityRole="button" onPress={() => void forgot()} disabled={busy} hitSlop={8} style={{ alignSelf: 'center' }}>
+                <Text v="label" style={{ color: c.accent }}>
+                  {t('نسيت كلمة السر؟', 'Forgot your password?')}
+                </Text>
+              </Pressable>
+            ) : null}
           </FadeIn>
         )}
 

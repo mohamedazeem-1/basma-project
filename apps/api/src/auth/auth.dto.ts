@@ -34,3 +34,12 @@ export class ChangePasswordDto {
   @IsString() @MaxLength(200) currentPassword: string;
   @IsString() @MinLength(10) @MaxLength(200) newPassword: string;
 }
+
+export class ForgotPasswordDto {
+  @IsEmail() @MaxLength(254) email: string;
+}
+
+export class ResetPasswordDto {
+  @IsString() @Length(20, 200) token: string;
+  @IsString() @MinLength(10) @MaxLength(200) password: string;
+}

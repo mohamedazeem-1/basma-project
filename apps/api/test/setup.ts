@@ -20,6 +20,7 @@ process.env.LOGIN_RATE_LIMIT = '100000';
 process.env.REGISTER_RATE_LIMIT = '100000';
 process.env.APPLY_RATE_LIMIT = '100000';
 process.env.SMS_PROVIDER = 'memory';
+process.env.MAIL_PROVIDER = 'memory';
 process.env.PUSH_PROVIDER = 'memory';
 process.env.BILLING_PROVIDER = 'fake';
 process.env.BILLING_JOB = 'off';

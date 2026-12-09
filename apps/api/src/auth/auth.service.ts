@@ -130,13 +130,14 @@ export class AuthService {
     });
   }
 
-  async changePassword(user: AuthUser, dto: ChangePasswordDto): Promise<void> {
-    await this.db.tenant(user.companyId, async (tx) => {
+  async changePassword(user: AuthUser, dto: ChangePasswordDto): Promise<SessionUser> {
+    return this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query<{ password_hash: string }>('select password_hash from users where id = $1', [user.userId]);
       if (!r.rows[0] || !(await verifyPassword(dto.currentPassword, r.rows[0].password_hash))) {
         throw new BadRequestException('Current password is wrong.');
       }
       await tx.query('update users set password_hash = $2 where id = $1', [user.userId, await hashPassword(dto.newPassword)]);
+      return this.loadUser(tx, user.userId);
     });
   }
 
