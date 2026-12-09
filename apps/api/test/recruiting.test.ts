@@ -9,7 +9,7 @@ const PASSWORD = 'correct-horse-battery';
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n');
 
 async function register(company: string, email: string): Promise<string> {
-  const r = await api.call('POST', '/auth/register', { body: { companyName: company, ownerName: `Owner ${company}`, email, password: PASSWORD } });
+  const r = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: company, ownerName: `Owner ${company}`, email, password: PASSWORD } });
   assert.equal(r.status, 201, r.text);
   return r.body.accessToken;
 }

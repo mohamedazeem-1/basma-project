@@ -165,6 +165,11 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
 
     <footer class="foot">
       <span>© {{ year }} {{ 'بصمة' | t: 'Basma' }}</span>
+      <span class="links">
+        <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
+        <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
+        <a href="mailto:sales@basma.app">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
+      </span>
       <span>{{ 'صُنع في مصر' | t: 'Made in Egypt' }}</span>
     </footer>
   `,
@@ -228,7 +233,10 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
 
     .final { text-align: center; padding: 64px 16px; background: var(--nav-bg); color: #fff; }
     .final h2 { margin: 0 0 20px; font-size: clamp(24px, 3vw, 34px); }
-    .foot { display: flex; justify-content: space-between; padding: 20px clamp(16px, 5vw, 64px); color: var(--ink-muted); font-size: 13px; }
+    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 20px clamp(16px, 5vw, 64px); color: var(--ink-muted); font-size: 13px; }
+    .foot .links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot a { color: var(--ink-muted); text-decoration: none; }
+    .foot a:hover { color: var(--ink); text-decoration: underline; }
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; }

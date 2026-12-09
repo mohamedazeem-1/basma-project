@@ -39,7 +39,7 @@ function lastCode(to: string): string {
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Phone Co', ownerName: 'Owner', email: 'owner@phone.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Phone Co', ownerName: 'Owner', email: 'owner@phone.test', password: PASSWORD } })).body.accessToken;
   await hire(owner, 'P-1', 'ali@phone.test', '01012345678');
   hrId = await hire(owner, 'P-2', 'hr@phone.test', '01122223333', 'hr');
 });
@@ -122,7 +122,7 @@ describe('sign-in by phone', () => {
   });
 
   test('a number on two accounts must use email', async () => {
-    const other = (await api.call('POST', '/auth/register', { body: { companyName: 'Second', ownerName: 'Owner', email: 'owner@second.test', password: PASSWORD } })).body.accessToken;
+    const other = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Second', ownerName: 'Owner', email: 'owner@second.test', password: PASSWORD } })).body.accessToken;
     await hire(other, 'S-1', 'ali2@second.test', '01012345678');
     await api.call('POST', '/auth/phone/request', { body: { phone: '01012345678' } });
     const r = await api.call('POST', '/auth/phone/verify', { body: { phone: '01012345678', code: lastCode('201012345678') } });

@@ -40,10 +40,14 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
           {{ 'شركتك لسه مش على بصمة؟' | t: 'Company not on Basma yet?' }}
           <a routerLink="/signup">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
         </span>
+        <span class="legal">
+          <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy' }}</a> · <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms' }}</a>
+        </span>
       </form>
     </app-auth-layout>
   `,
   styles: `${AUTH_FORM_STYLES}
+    .legal { font-size: 13px; text-align: center; color: var(--ink-muted); a { color: var(--ink-muted); } }
     .forgot { font-size: 14px; font-weight: 600; margin-top: -8px; align-self: flex-start; }
   `,
 })

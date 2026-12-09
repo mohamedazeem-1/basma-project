@@ -28,7 +28,7 @@ const me = async (token: string) => (await api.call('GET', '/auth/me', { token }
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  const owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Session Co', ownerName: 'Owner', email: 'owner@session.test', password: PASSWORD } })).body.accessToken;
+  const owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Session Co', ownerName: 'Owner', email: 'owner@session.test', password: PASSWORD } })).body.accessToken;
   for (const [code, email] of [['S-1', 'sara@session.test'], ['S-2', 'samy@session.test'], ['S-3', 'salma@session.test']]) {
     const r = await api.call('POST', '/employees', {
       token: owner,

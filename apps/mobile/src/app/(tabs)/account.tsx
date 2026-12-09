@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Card, Row, Screen, Text } from '@/components/ui';
 import { errorText } from '@/lib/errors';
 import { exportMyData } from '@/lib/export-data';
+import { openLegal } from '@/lib/legal';
 import { useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
@@ -125,6 +126,14 @@ export default function Account() {
       <Text v="caption" center>
         {user?.email}
       </Text>
+      <Row style={{ justifyContent: 'center', gap: space[4] }}>
+        <Pressable accessibilityRole="link" onPress={() => openLegal('privacy')} hitSlop={8}>
+          <Text v="caption" style={{ textDecorationLine: 'underline' }}>{t('سياسة الخصوصية', 'Privacy policy')}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => openLegal('terms')} hitSlop={8}>
+          <Text v="caption" style={{ textDecorationLine: 'underline' }}>{t('شروط الاستخدام', 'Terms of service')}</Text>
+        </Pressable>
+      </Row>
     </Screen>
   );
 }

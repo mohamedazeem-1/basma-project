@@ -32,7 +32,7 @@ async function hire(code: string, name: string, email: string, role: string, man
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Team Co', ownerName: 'Owner', email: 'owner@team.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Team Co', ownerName: 'Owner', email: 'owner@team.test', password: PASSWORD } })).body.accessToken;
   await api.call('PATCH', '/company', { token: owner, body: { settings: { workStart: '09:00', graceMinutes: 10 } } });
   const mgrId = await hire('T-1', 'Mona Manager', 'mgr@team.test', 'manager');
   aliId = await hire('T-2', 'Ali', 'ali@team.test', 'employee', mgrId);

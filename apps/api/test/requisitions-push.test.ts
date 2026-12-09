@@ -22,7 +22,7 @@ const settle = () => new Promise((r) => setTimeout(r, 150));
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Hire Co', ownerName: 'Owner', email: 'owner@hire.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Hire Co', ownerName: 'Owner', email: 'owner@hire.test', password: PASSWORD } })).body.accessToken;
   salesId = (await api.call('POST', '/company/departments', { token: owner, body: { name: 'Sales' } })).body.id;
   const hire = async (code: string, fullName: string, email: string, role: string, extra: Record<string, unknown> = {}) => {
     const r = await api.call('POST', '/employees', {

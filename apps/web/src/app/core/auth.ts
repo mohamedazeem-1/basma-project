@@ -64,7 +64,7 @@ export class Auth {
     return 'ok';
   }
 
-  async register(body: { companyName: string; companyNameEn?: string; ownerName: string; email: string; password: string; locale: 'ar' | 'en' }): Promise<void> {
+  async register(body: { companyName: string; companyNameEn?: string; ownerName: string; email: string; password: string; locale: 'ar' | 'en'; acceptTerms: boolean }): Promise<void> {
     const res = await this.api.post<{ accessToken: string; user: SessionUser }>('/auth/register', body);
     await this.start(res.accessToken, res.user);
   }

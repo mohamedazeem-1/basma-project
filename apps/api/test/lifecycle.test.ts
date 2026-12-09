@@ -15,7 +15,7 @@ const PASSWORD = 'correct-horse-battery';
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Life Co', ownerName: 'Owner', email: 'owner@life.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Life Co', ownerName: 'Owner', email: 'owner@life.test', password: PASSWORD } })).body.accessToken;
   salesId = (await api.call('POST', '/company/departments', { token: owner, body: { name: 'Sales' } })).body.id;
   const opsId = (await api.call('POST', '/company/departments', { token: owner, body: { name: 'Ops' } })).body.id;
   const hire = async (code: string, body: Record<string, unknown>, login?: string) => {

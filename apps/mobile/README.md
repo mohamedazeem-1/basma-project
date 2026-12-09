@@ -25,6 +25,8 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:3000/api/v1 npm run start -w @basma/mobi
 ```
 
 For the web preview, add `http://localhost:8081` to `CORS_ORIGINS` in `apps/api/.env`.
+The privacy policy and terms open on the website: set `EXPO_PUBLIC_WEB_URL` (for example
+`https://basma.app`) in store builds; the default is `http://localhost:4200`.
 If Metro runs out of memory on a small machine, add `--max-workers 2`.
 
 ## Screens

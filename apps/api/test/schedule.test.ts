@@ -20,7 +20,7 @@ async function punch(employeeId: string, kind: 'in' | 'out', at: string) {
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Shift Co', ownerName: 'Owner', email: 'owner@shift.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Shift Co', ownerName: 'Owner', email: 'owner@shift.test', password: PASSWORD } })).body.accessToken;
   const hire = async (code: string, name: string, login?: string) => {
     const r = await api.call('POST', '/employees', {
       token: owner,

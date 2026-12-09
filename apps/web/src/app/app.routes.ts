@@ -11,6 +11,8 @@ const STAFF = roleGuard('owner', 'hr', 'accountant', 'manager');
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./auth/login').then((m) => m.Login) },
+  { path: 'privacy', data: { page: 'privacy' }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
+  { path: 'terms', data: { page: 'terms' }, loadComponent: () => import('./marketing/legal').then((m) => m.LegalPage) },
   { path: 'forgot-password', canActivate: [guestGuard], loadComponent: () => import('./auth/forgot-password').then((m) => m.ForgotPassword) },
   { path: 'reset-password', loadComponent: () => import('./auth/forgot-password').then((m) => m.ResetPassword) },
   { path: 'signup', canActivate: [guestGuard], loadComponent: () => import('./auth/signup').then((m) => m.Signup) },

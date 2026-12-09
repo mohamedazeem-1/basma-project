@@ -50,7 +50,7 @@ const orderOf = (url: string) => new URL(url).searchParams.get('order')!;
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  const reg = await api.call('POST', '/auth/register', { body: { companyName: 'Bill Co', ownerName: 'Omar Owner', email: 'owner@bill.test', password: PASSWORD } });
+  const reg = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Bill Co', ownerName: 'Omar Owner', email: 'owner@bill.test', password: PASSWORD } });
   owner = reg.body.accessToken;
   companyId = reg.body.user.companyId;
   for (const [code, email, role] of [['A-1', 'acc@bill.test', 'accountant'], ['H-1', 'hr@bill.test', 'hr']] as const) {
@@ -215,7 +215,7 @@ describe('the billing job', () => {
     const r = await api.call('POST', '/admin/auth/login', { body: { email: 'staff@basma.test', password: PASSWORD, totpCode: totp(a.totpSecret) } });
     assert.equal(r.status, 200, r.text);
     admin = r.body.accessToken;
-    const reg = await api.call('POST', '/auth/register', { body: { companyName: 'Renew Co', ownerName: 'Rana', email: 'rana@renew.test', password: PASSWORD } });
+    const reg = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Renew Co', ownerName: 'Rana', email: 'rana@renew.test', password: PASSWORD } });
     tok = reg.body.accessToken;
     co = reg.body.user.companyId;
   });
@@ -275,7 +275,7 @@ describe('the billing job', () => {
   });
 
   test('a trial with more than 5 employees gets 7 days of grace', async () => {
-    const reg = await api.call('POST', '/auth/register', { body: { companyName: 'Big Co', ownerName: 'Badr', email: 'badr@big.test', password: PASSWORD } });
+    const reg = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Big Co', ownerName: 'Badr', email: 'badr@big.test', password: PASSWORD } });
     for (let i = 0; i < 6; i++) {
       const r = await api.call('POST', '/employees', { token: reg.body.accessToken, body: { code: `B-${i}`, fullName: `Big ${i}`, hireDate: '2024-01-01', basicSalary: 7000 } });
       assert.equal(r.status, 201);

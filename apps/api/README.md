@@ -56,7 +56,7 @@ Basma staff change the figures from the admin panel (`/admin/...` below), not by
 
 | Area | Endpoints | Who |
 |---|---|---|
-| auth | `POST auth/register` (company + owner), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `POST auth/password/forgot·reset`, `GET auth/me`, `POST auth/change-password`, `POST auth/sign-out-others`, `POST auth/2fa/setup·enable·disable` | public / signed in |
+| auth | `POST auth/register` (company + owner; `acceptTerms: true` required), `POST auth/login`, `GET auth/methods`, `POST auth/phone/request·verify`, `POST auth/password/forgot·reset`, `GET auth/me`, `POST auth/change-password`, `POST auth/sign-out-others`, `POST auth/2fa/setup·enable·disable` | public / signed in |
 | company | `GET·PATCH company` (settings: daily divisor, working hours, grace, rest days, geofence, overtime and absence), `GET·POST company/departments` | owner, hr edit |
 | employees | `GET employees`, `GET employees/me`, `GET·PATCH employees/:id`, `POST employees`, `POST employees/:id/terminate`, `GET employees/:id/export` (all data as JSON) | hr edits; managers see their team without pay; employees see themselves |
 | attendance | `POST attendance/check-in·check-out` (GPS or rotating QR), `POST attendance/sync` (offline, idempotent by `clientRef`), `GET attendance`, `GET attendance/today`, `GET attendance/qr`, `POST attendance/manual` | |

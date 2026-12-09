@@ -32,7 +32,7 @@ async function owned<T>(fn: (c: InstanceType<typeof pg.Client>) => Promise<T>): 
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Audit Co', ownerName: 'Owner Person', email: 'owner@audit.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Audit Co', ownerName: 'Owner Person', email: 'owner@audit.test', password: PASSWORD } })).body.accessToken;
   const m = await api.call('POST', '/employees', {
     token: owner,
     body: { code: 'U-1', fullName: 'Manager One', hireDate: '2024-01-01', basicSalary: 15000, login: { email: 'mgr@audit.test', password: PASSWORD, role: 'manager' } },

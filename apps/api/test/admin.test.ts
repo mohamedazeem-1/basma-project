@@ -22,7 +22,7 @@ before(async () => {
   await resetDatabase();
   api = await startApi();
   const r = await api.call('POST', '/auth/register', {
-    body: { companyName: 'Tenant Co', ownerName: 'Owner', email: 'owner@tenant.test', password: 'correct-horse-battery' },
+    body: { acceptTerms: true, companyName: 'Tenant Co', ownerName: 'Owner', email: 'owner@tenant.test', password: 'correct-horse-battery' },
   });
   owner = r.body.accessToken;
   const a = await createAdmin('staff@basma.test', 'Salma Reda', process.env.MIGRATION_DATABASE_URL, PASSWORD);

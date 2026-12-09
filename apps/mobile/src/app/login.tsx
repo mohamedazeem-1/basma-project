@@ -5,6 +5,7 @@ import { FadeIn } from '@/components/motion';
 import { Button, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/errors';
+import { openLegal } from '@/lib/legal';
 import { useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { prefs } from '@/lib/storage';
@@ -259,6 +260,9 @@ export default function Login() {
         <Text v="caption" center>
           {t('شركتك لازم تكون ضافتك الأول. اسأل الموارد البشرية لو مش قادر تدخل.', 'Your company has to add you first. Ask HR if you cannot sign in.')}
         </Text>
+        <Pressable accessibilityRole="link" onPress={() => openLegal('privacy')} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Text v="caption" style={{ textDecorationLine: 'underline' }}>{t('سياسة الخصوصية', 'Privacy policy')}</Text>
+        </Pressable>
       </KeyboardAvoidingView>
     </Screen>
   );

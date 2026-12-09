@@ -43,7 +43,7 @@ async function getSelfie(token: string, id: string) {
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Consent Co', ownerName: 'Owner', email: 'owner@consent.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Consent Co', ownerName: 'Owner', email: 'owner@consent.test', password: PASSWORD } })).body.accessToken;
   await api.call('PATCH', '/company', { token: owner, body: { settings: { geofence: { lat: 30.0444, lng: 31.2357, radiusM: 200 }, requireGeofence: true } } });
   const mgrId = await hire(owner, 'C-1', 'mgr@consent.test', 'manager');
   await hire(owner, 'C-2', 'staff@consent.test', 'employee', mgrId);
@@ -51,7 +51,7 @@ before(async () => {
   mgr = await login('mgr@consent.test');
   staff = await login('staff@consent.test');
   other = await login('other@consent.test');
-  const second = (await api.call('POST', '/auth/register', { body: { companyName: 'Elsewhere', ownerName: 'Owner', email: 'owner@elsewhere.test', password: PASSWORD } })).body.accessToken;
+  const second = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Elsewhere', ownerName: 'Owner', email: 'owner@elsewhere.test', password: PASSWORD } })).body.accessToken;
   outsider = second;
 });
 after(async () => api?.close());

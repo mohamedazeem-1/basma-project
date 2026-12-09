@@ -6,7 +6,7 @@ let api: TestApi;
 const PASSWORD = 'correct-horse-battery';
 
 async function register(company: string, email: string) {
-  const r = await api.call('POST', '/auth/register', { body: { companyName: company, ownerName: `Owner ${company}`, email, password: PASSWORD } });
+  const r = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: company, ownerName: `Owner ${company}`, email, password: PASSWORD } });
   assert.equal(r.status, 201, r.text);
   return r.body as { accessToken: string; user: { companyId: string } };
 }
@@ -37,7 +37,7 @@ describe('auth', () => {
 
     assert.equal((await api.call('POST', '/auth/login', { body: { email: 'owner@auth.test', password: 'wrong-password' } })).status, 401);
     assert.equal((await api.call('POST', '/auth/login', { body: { email: 'nobody@auth.test', password: PASSWORD } })).status, 401);
-    const dup = await api.call('POST', '/auth/register', { body: { companyName: 'Other Co', ownerName: 'Other Owner', email: 'OWNER@auth.test', password: PASSWORD } });
+    const dup = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Other Co', ownerName: 'Other Owner', email: 'OWNER@auth.test', password: PASSWORD } });
     assert.equal(dup.status, 409);
     assert.equal((await api.call('GET', '/employees')).status, 401);
   });

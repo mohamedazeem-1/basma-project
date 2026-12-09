@@ -9,6 +9,9 @@ import { DUMMY_HASH, hashPassword, verifyPassword } from './password.js';
 import { generateTotpSecret, otpauthUrl, verifyTotp } from './totp.js';
 import type { ChangePasswordDto, LoginDto, RegisterCompanyDto } from './auth.dto.js';
 
+/** The terms and privacy policy the owner accepts at sign-up. Same as TERMS_VERSION in the web app. */
+export const TERMS_VERSION = '2026-12-09';
+
 /** Roles that should turn on two-factor sign-in (they can see salaries or change payroll). */
 const ADMIN_ROLES: Role[] = ['owner', 'hr', 'accountant'];
 
@@ -52,7 +55,12 @@ export class AuthService {
     const companyId = randomUUID();
     const passwordHash = await hashPassword(dto.password);
     const userId = await this.db.tenant(companyId, async (tx) => {
-      await tx.query(`insert into companies (id, name, name_en) values ($1, $2, $3)`, [companyId, dto.companyName, dto.companyNameEn ?? null]);
+      await tx.query(`insert into companies (id, name, name_en, terms_version, terms_accepted_at) values ($1, $2, $3, $4, now())`, [
+        companyId,
+        dto.companyName,
+        dto.companyNameEn ?? null,
+        TERMS_VERSION,
+      ]);
       // Every new company starts with a free trial of the Pro plan, no card needed.
       await this.billing.startTrial(tx, companyId);
       try {

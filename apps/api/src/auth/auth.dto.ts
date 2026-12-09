@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterCompanyDto {
   @IsString() @Length(2, 200) companyName: string;
@@ -7,6 +7,8 @@ export class RegisterCompanyDto {
   @IsEmail() @MaxLength(254) email: string;
   @IsString() @MinLength(10) @MaxLength(200) password: string;
   @IsOptional() @IsIn(['ar', 'en']) locale?: 'ar' | 'en';
+  /** The owner accepts the terms of service and privacy policy (must be true). */
+  @Equals(true, { message: 'You must accept the terms of service and privacy policy.' }) acceptTerms: boolean;
 }
 
 export class LoginDto {

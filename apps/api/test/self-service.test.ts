@@ -39,7 +39,7 @@ async function upload(token: string, path: string, kind: string, file: Buffer, n
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  const r = await api.call('POST', '/auth/register', { body: { companyName: 'Self Co', ownerName: 'Owner', email: 'owner@self.test', password: PASSWORD } });
+  const r = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Self Co', ownerName: 'Owner', email: 'owner@self.test', password: PASSWORD } });
   owner = r.body.accessToken;
   mgrId = await hire('S-1', 'Manager One', 'mgr@self.test', 'manager');
   staffId = await hire('S-2', 'Staff Two', 'staff@self.test', 'employee', mgrId);

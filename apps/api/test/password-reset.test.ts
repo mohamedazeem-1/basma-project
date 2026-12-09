@@ -42,7 +42,7 @@ async function login(email: string, password: string): Promise<number> {
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  const r = await api.call('POST', '/auth/register', { body: { companyName: 'شركة البريد', ownerName: 'Owner', email: 'owner@mail.test', password: PASSWORD } });
+  const r = await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'شركة البريد', ownerName: 'Owner', email: 'owner@mail.test', password: PASSWORD } });
   assert.equal(r.status, 201, r.text);
   owner = r.body.accessToken;
   const e = await api.call('POST', '/employees', {
@@ -59,7 +59,7 @@ after(async () => api?.close());
 
 describe('forgot password', () => {
   test('a new company owner gets a welcome email', async () => {
-    await api.call('POST', '/auth/register', { body: { companyName: 'Welcome Co', ownerName: 'Wael', email: 'wael@mail.test', password: PASSWORD } });
+    await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Welcome Co', ownerName: 'Wael', email: 'wael@mail.test', password: PASSWORD } });
     const m = await mailTo('wael@mail.test', /Welcome Co/);
     assert.match(m.text, /Wael/);
     assert.match(m.html, /dir="rtl"/);

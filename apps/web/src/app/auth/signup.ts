@@ -38,6 +38,15 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
           <input class="input" type="password" name="password" autocomplete="new-password" required minlength="10" [(ngModel)]="password" />
           <span class="hint">{{ '10 حروف على الأقل' | t: 'At least 10 characters' }}</span>
         </label>
+        <label class="check terms">
+          <input type="checkbox" name="acceptTerms" required [(ngModel)]="acceptTerms" />
+          <span>
+            {{ 'موافق على' | t: 'I agree to the' }}
+            <a routerLink="/terms" target="_blank">{{ 'شروط الاستخدام' | t: 'terms of service' }}</a>
+            {{ 'و' | t: 'and the' }}
+            <a routerLink="/privacy" target="_blank">{{ 'سياسة الخصوصية' | t: 'privacy policy' }}</a>{{ '، وإني مفوّض أوافق نيابة عن الشركة.' | t: ', and I may agree on the company’s behalf.' }}
+          </span>
+        </label>
         @if (error()) {
           <div class="alert danger" role="alert">{{ error() }}</div>
         }
@@ -48,7 +57,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
       </form>
     </app-auth-layout>
   `,
-  styles: [AUTH_FORM_STYLES, '.trial { display: block; background: var(--accent-soft); color: var(--accent-text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; }'],
+  styles: [AUTH_FORM_STYLES, '.terms { align-items: flex-start; line-height: 1.6; input { margin-top: 3px; flex-shrink: 0; } } .trial { display: block; background: var(--accent-soft); color: var(--accent-text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; }'],
 })
 export class Signup {
   private readonly auth = inject(Auth);
@@ -60,6 +69,7 @@ export class Signup {
   protected ownerName = '';
   protected email = '';
   protected password = '';
+  protected acceptTerms = false;
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -74,6 +84,7 @@ export class Signup {
         email: this.email,
         password: this.password,
         locale: this.i18n.lang(),
+        acceptTerms: this.acceptTerms,
       });
       await this.router.navigateByUrl('/app/settings');
     } catch (err) {

@@ -22,7 +22,7 @@ const today = todayInCairo();
 before(async () => {
   await resetDatabase();
   api = await startApi();
-  owner = (await api.call('POST', '/auth/register', { body: { companyName: 'Report Co', ownerName: 'Owner', email: 'owner@rep.test', password: PASSWORD } })).body.accessToken;
+  owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Report Co', ownerName: 'Owner', email: 'owner@rep.test', password: PASSWORD } })).body.accessToken;
   const hire = async (code: string, fullName: string, email: string, role: string, extra: Record<string, unknown> = {}) => {
     const r = await api.call('POST', '/employees', { token: owner, body: { code, fullName, hireDate: '2024-01-01', basicSalary: 9000, ...extra, login: { email, password: PASSWORD, role } } });
     assert.equal(r.status, 201, r.text);
