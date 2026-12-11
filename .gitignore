@@ -10,3 +10,6 @@ coverage/
 .angular/
 android/app/build/
 ios/Pods/
+
+# Uploaded files when FILES_PROVIDER=disk (local work)
+apps/api/data/

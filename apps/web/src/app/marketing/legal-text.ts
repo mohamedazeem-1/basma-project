@@ -92,8 +92,8 @@ export const PRIVACY: LegalSection[] = [
       ],
       ['فريق بصمة: بس لما يكون ده لازم للدعم الفني أو الأمان.', 'The Basma team: only when needed for support or security.'],
       [
-        'مزوّدي خدمات بيشتغلوا لحسابنا: الاستضافة، Paymob للدفع، مزوّد الإيميل، مزوّد الرسايل، وخدمة إشعارات الموبايل. كل واحد بياخد اللي محتاجه بس.',
-        'Service providers working for us: hosting, Paymob for payments, our email provider, our text message provider and the phone notification service. Each gets only what it needs.',
+        'مزوّدي خدمات بيشتغلوا لحسابنا: الاستضافة، Paymob للدفع، مزوّد الإيميل، مزوّد الرسايل، خدمة إشعارات الموبايل، وخدمة تسجيل الأعطال (بتوصلها تفاصيل العطل التقنية ورقم المستخدم بس، من غير بيانات الموظفين). كل واحد بياخد اللي محتاجه بس.',
+        'Service providers working for us: hosting, Paymob for payments, our email provider, our text message provider, the phone notification service, and an error reporting service (it receives technical details of the error and a user number only, no employee data). Each gets only what it needs.',
       ],
       ['الجهات الرسمية لما القانون يلزم.', 'Authorities, when the law requires it.'],
     ],

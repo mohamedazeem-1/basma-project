@@ -31,6 +31,7 @@ import { BillingModule, SubscriptionGuard } from './billing/billing.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { HealthController } from './health.controller.js';
+import { ClientErrorsController } from './monitoring/client-errors.controller.js';
 
 @Module({
   imports: [
@@ -68,7 +69,7 @@ import { HealthController } from './health.controller.js';
     DocumentsModule,
     ResignationsModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, ClientErrorsController],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },

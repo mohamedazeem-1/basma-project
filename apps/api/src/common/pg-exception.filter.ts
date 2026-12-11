@@ -1,5 +1,6 @@
-import { Catch, HttpStatus, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+import { Catch, HttpException, HttpStatus, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
+import { reportError } from '../monitoring/monitoring.js';
 
 interface PgError {
   code?: string;
@@ -7,7 +8,7 @@ interface PgError {
   detail?: string;
 }
 
-/** Turns PostgreSQL constraint errors into 409 / 400 responses instead of 500. */
+/** Turns PostgreSQL constraint errors into 409 / 400 responses instead of 500, and reports real 500s. */
 @Catch()
 export class PgExceptionFilter extends BaseExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('Database');
@@ -18,7 +19,13 @@ export class PgExceptionFilter extends BaseExceptionFilter implements ExceptionF
       err?.code === '23505' ? HttpStatus.CONFLICT
       : err?.code === '23503' || err?.code === '23514' || err?.code === '22P02' ? HttpStatus.BAD_REQUEST
       : null;
-    if (status === null) return super.catch(exception, host);
+    if (status === null) {
+      if (!(exception instanceof HttpException) || exception.getStatus() >= 500) {
+        const req = host.switchToHttp().getRequest<{ method?: string; route?: { path?: string }; originalUrl?: string; user?: { userId: string; companyId: string } }>();
+        reportError(exception, { method: req?.method, path: req?.route?.path ?? req?.originalUrl, userId: req?.user?.userId, companyId: req?.user?.companyId });
+      }
+      return super.catch(exception, host);
+    }
 
     const res = host.switchToHttp().getResponse<{ status(n: number): { json(b: unknown): void } }>();
     const message =

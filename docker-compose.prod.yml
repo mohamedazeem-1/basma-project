@@ -1,4 +1,5 @@
-# Basma in production on one server: PostgreSQL, the API and the website (Caddy, with HTTPS).
+# Basma in production on one server: PostgreSQL, the API, the website (Caddy, with HTTPS) and
+# daily encrypted backups.
 #
 #   cp deploy/production.env.example deploy/.env   # then fill it in; never commit it
 #   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
@@ -40,6 +41,9 @@ services:
       API_PUBLIC_URL: https://${SITE_ADDRESS}
       CORS_ORIGINS: https://${SITE_ADDRESS}
       TRUST_PROXY: "1"
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data/files
 
   web:
     build:
@@ -59,7 +63,34 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
+  backup:
+    build: infra/backup
+    image: basma-backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: basma
+      PGDATABASE: basma
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Set BACKUP_PASSPHRASE in deploy/.env}
+      BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-0 3 * * *}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_HEALTHCHECK_URL: ${BACKUP_HEALTHCHECK_URL:-}
+    volumes:
+      - files:/files
+      - backups:/backups
+
 volumes:
   pgdata:
+  files:
+  backups:
   caddy_data:
   caddy_config:

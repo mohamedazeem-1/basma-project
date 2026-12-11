@@ -1,5 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { pg, resetDatabase, startApi, type TestApi } from './setup.ts';
 
 let api: TestApi;
@@ -81,7 +83,8 @@ describe('encryption at rest', () => {
     const up = await fetch(`${api.url}/api/v1/documents/employee/${staffId}`, { method: 'POST', body: form, headers: { authorization: `Bearer ${owner}` } });
     assert.equal(up.status, 201);
     const doc = (await up.json()) as { id: string };
-    const stored = await owned(async (c) => (await c.query('select content from employee_documents where id = $1', [doc.id])).rows[0].content as Buffer);
+    const key = await owned(async (c) => (await c.query('select storage_key from employee_documents where id = $1', [doc.id])).rows[0].storage_key as string);
+    const stored = await readFile(join(process.env.FILES_DIR!, key));
     assert.equal(stored.subarray(0, 4).toString(), 'BSE1');
     assert.ok(!stored.includes(Buffer.from('secret contract')));
     const down = await fetch(`${api.url}/api/v1/documents/${doc.id}/file`, { headers: { authorization: `Bearer ${owner}` } });

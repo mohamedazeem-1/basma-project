@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { open, seal } from '../common/crypto.js';
+import { FilesService } from '../files/files.service.js';
 import { calculateMonthlyPayroll, round2 } from '@basma/payroll-eg';
 import { DbService, type Tx } from '../db/db.service.js';
 import type { AuthUser } from '../common/auth-user.js';
@@ -109,7 +109,7 @@ const JOB_SELECT = `
 
 const CANDIDATE_SELECT = `
   select c.id, c.job_id, j.title as job_title, c.full_name, c.phone, c.email, c.source, c.years_experience, c.skills, c.notes,
-         c.stage, c.cv is not null as has_cv, c.consent_at, c.offer, c.employee_id, c.created_at, c.stage_changed_at,
+         c.stage, (c.cv is not null or c.cv_key is not null) as has_cv, c.consent_at, c.offer, c.employee_id, c.created_at, c.stage_changed_at,
          (select round(avg(rating), 1)::float from candidate_events e where e.candidate_id = c.id and e.rating is not null) as rating,
          (select min(scheduled_at) from candidate_events e where e.candidate_id = c.id and e.kind = 'interview' and e.scheduled_at > now()) as next_interview
   from candidates c join jobs j on j.id = c.job_id`;
@@ -194,6 +194,7 @@ export class RecruitingService {
     private readonly rules: RulesService,
     private readonly employees: EmployeesService,
     private readonly onboarding: OnboardingService,
+    private readonly files: FilesService,
   ) {}
 
   // ── Jobs ─────────────────────────────────────────────────────────────────────
@@ -314,10 +315,11 @@ export class RecruitingService {
 
   cv(user: AuthUser, id: string): Promise<{ data: Buffer; name: string; type: string }> {
     return this.db.tenant(user.companyId, async (tx) => {
-      const r = await tx.query('select cv, cv_name, cv_type from candidates where id = $1', [id]);
+      const r = await tx.query('select cv, cv_key, cv_name, cv_type from candidates where id = $1', [id]);
       const row = r.rows[0];
-      if (!row?.cv) throw new NotFoundException('No CV for this candidate.');
-      return { data: open(row.cv), name: row.cv_name ?? 'cv.pdf', type: row.cv_type ?? 'application/pdf' };
+      const data = row ? await this.files.read(row.cv, row.cv_key) : null;
+      if (!data) throw new NotFoundException('No CV for this candidate.');
+      return { data, name: row.cv_name ?? 'cv.pdf', type: row.cv_type ?? 'application/pdf' };
     });
   }
 
@@ -436,6 +438,7 @@ export class RecruitingService {
     if (cv.size > CV_MAX_BYTES) throw new BadRequestException('The CV must be 5 MB or smaller.');
     if (!isPdf(cv.buffer)) throw new BadRequestException('The CV must be a PDF file.');
     const company = await this.companyBySlug(slug);
+    const key = await this.files.save(company.id, 'cvs', cv.buffer);
     return this.db.tenant(company.id, async (tx) => {
       const j = await tx.query(`select id from jobs where id = $1 and status = 'open'`, [jobId]);
       if (!j.rows[0]) throw new NotFoundException('This job is not open.');
@@ -443,16 +446,19 @@ export class RecruitingService {
       const existing = await tx.query<{ id: string }>(`select id from candidates where job_id = $1 and lower(email) = lower($2)`, [jobId, dto.email]);
       const name = cv.originalname.replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 120) || 'cv.pdf';
       if (existing.rows[0]) {
-        await tx.query(`update candidates set cv = $2, cv_name = $3, cv_type = 'application/pdf', consent_at = now() where id = $1`, [existing.rows[0].id, seal(cv.buffer), name]);
+        await tx.query(`update candidates set cv = null, cv_key = $2, cv_name = $3, cv_type = 'application/pdf', consent_at = now() where id = $1`, [existing.rows[0].id, key, name]);
         return { ok: true as const };
       }
       const r = await tx.query<{ id: string }>(
-        `insert into candidates (company_id, job_id, full_name, phone, email, source, years_experience, consent_at, cv, cv_name, cv_type)
+        `insert into candidates (company_id, job_id, full_name, phone, email, source, years_experience, consent_at, cv_key, cv_name, cv_type)
          values ($1, $2, $3, $4, $5, 'careers', $6, now(), $7, $8, 'application/pdf') returning id`,
-        [company.id, jobId, dto.fullName.trim(), dto.phone, dto.email.trim(), dto.yearsExperience ?? null, seal(cv.buffer), name],
+        [company.id, jobId, dto.fullName.trim(), dto.phone, dto.email.trim(), dto.yearsExperience ?? null, key, name],
       );
       await tx.query(`insert into candidate_events (company_id, candidate_id, kind, title) values ($1, $2, 'stage', 'applied')`, [company.id, r.rows[0]!.id]);
       return { ok: true as const };
+    }).catch((err) => {
+      this.files.discard(key);
+      throw err;
     });
   }
 

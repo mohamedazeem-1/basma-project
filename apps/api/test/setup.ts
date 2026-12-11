@@ -26,6 +26,8 @@ process.env.BILLING_PROVIDER = 'fake';
 process.env.BILLING_JOB = 'off';
 process.env.BILLING_CACHE_MS = '0';
 process.env.DATA_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
+process.env.FILES_PROVIDER = 'disk';
+process.env.FILES_DIR = (await import('node:path')).join((await import('node:os')).tmpdir(), 'basma-test-files');
 
 const { migrate } = await import('../dist/db/migrate.js');
 const { seedRules } = await import('../dist/db/seed.js');

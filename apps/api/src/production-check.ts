@@ -26,6 +26,7 @@ export function checkProductionConfig(env: NodeJS.ProcessEnv = process.env, log 
 
   if (!env.MAIL_PROVIDER) warnings.push('MAIL_PROVIDER is not set: "forgot password" and welcome emails are off.');
   if (!env.SMS_PROVIDER) warnings.push('SMS_PROVIDER is not set: sign-in by mobile number is off.');
+  if (!env.SENTRY_DSN) warnings.push('SENTRY_DSN is not set: errors only go to the log; nobody is alerted.');
   if (!env.TRUST_PROXY) warnings.push('TRUST_PROXY is not set: behind a proxy, rate limits see the proxy, not each visitor.');
 
   for (const w of warnings) log.warn(w);

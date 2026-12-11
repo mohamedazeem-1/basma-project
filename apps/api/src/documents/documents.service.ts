@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { DbService, type Tx } from '../db/db.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { open, seal } from '../common/crypto.js';
+import { FilesService } from '../files/files.service.js';
 
 export const DOCUMENT_KINDS = ['national_id', 'qualification', 'criminal_record', 'military', 'birth', 'photos', 'bank', 'contract', 'other'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
@@ -83,6 +83,7 @@ export class DocumentsService {
   constructor(
     private readonly db: DbService,
     private readonly notifications: NotificationsService,
+    private readonly files: FilesService,
   ) {}
 
   list(user: AuthUser, employeeId: string): Promise<EmployeeDocument[]> {
@@ -105,7 +106,7 @@ export class DocumentsService {
     });
   }
 
-  upload(user: AuthUser, employeeId: string, kind: DocumentKind, file: UploadedFile | undefined): Promise<EmployeeDocument> {
+  async upload(user: AuthUser, employeeId: string, kind: DocumentKind, file: UploadedFile | undefined): Promise<EmployeeDocument> {
     this.assertAccess(user, employeeId);
     if (!file?.buffer?.length) throw new BadRequestException('Attach the file (PDF, JPG or PNG).');
     if (file.size > DOC_MAX_BYTES) throw new BadRequestException('The file is larger than 8 MB.');
@@ -114,14 +115,15 @@ export class DocumentsService {
     const name = (file.originalname || 'document').replace(/[\\/\r\n"]/g, '_').slice(0, 150);
     // Documents HR adds count as checked; the employee's own wait for review.
     const byHr = isHr(user) && user.employeeId !== employeeId;
+    const key = await this.files.save(user.companyId, 'documents', file.buffer);
 
     return this.db.tenant(user.companyId, async (tx) => {
       const emp = await tx.query(`select id, full_name, status from employees where id = $1`, [employeeId]);
       if (!emp.rows[0]) throw new NotFoundException('Employee not found.');
       const r = await tx.query(
-        `insert into employee_documents (company_id, employee_id, kind, file_name, mime, size_bytes, content, status, uploaded_by, reviewed_by, reviewed_at)
+        `insert into employee_documents (company_id, employee_id, kind, file_name, mime, size_bytes, storage_key, status, uploaded_by, reviewed_by, reviewed_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
-        [user.companyId, employeeId, kind, name, mime, file.size, seal(file.buffer), byHr ? 'approved' : 'pending', user.userId, byHr ? user.userId : null, byHr ? new Date() : null],
+        [user.companyId, employeeId, kind, name, mime, file.size, key, byHr ? 'approved' : 'pending', user.userId, byHr ? user.userId : null, byHr ? new Date() : null],
       );
       if (byHr) {
         await this.completeOnboardingTask(tx, employeeId, kind, user.userId);
@@ -142,16 +144,21 @@ export class DocumentsService {
         }, user.userId);
       }
       return this.one(tx, r.rows[0].id);
+    }).catch((err) => {
+      this.files.discard(key);
+      throw err;
     });
   }
 
   file(user: AuthUser, id: string): Promise<{ data: Buffer; name: string; type: string }> {
     return this.db.tenant(user.companyId, async (tx) => {
-      const r = await tx.query(`select employee_id, content, file_name, mime from employee_documents where id = $1`, [id]);
+      const r = await tx.query(`select employee_id, content, storage_key, file_name, mime from employee_documents where id = $1`, [id]);
       const d = r.rows[0];
       if (!d) throw new NotFoundException('Document not found.');
       this.assertAccess(user, d.employee_id);
-      return { data: open(d.content), name: d.file_name, type: d.mime };
+      const data = await this.files.read(d.content, d.storage_key);
+      if (!data) throw new NotFoundException('The file is missing.');
+      return { data, name: d.file_name, type: d.mime };
     });
   }
 

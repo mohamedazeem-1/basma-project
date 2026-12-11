@@ -118,5 +118,5 @@ test('production refuses to start with missing or example settings, and lists th
   };
   const warned: string[] = [];
   assert.doesNotThrow(() => checkProductionConfig(ready, { warn: (m: string) => warned.push(m) } as never));
-  assert.equal(warned.length, 3);
+  assert.equal(warned.length, 4);
 });

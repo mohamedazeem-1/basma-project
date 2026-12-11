@@ -12,7 +12,7 @@ import type { CompanySettings } from '../companies/company-settings.js';
 import { distanceMeters } from './geo.js';
 import { issueQrToken, verifyQrToken } from './qr.js';
 import type { AttendanceQuery, ManualAttendanceDto, PunchDto, SyncEventDto } from './attendance.dto.js';
-import { open, seal } from '../common/crypto.js';
+import { FilesService } from '../files/files.service.js';
 
 /** Offline punches older than this are refused (HR can add them manually). */
 const MAX_OFFLINE_DAYS = 7;
@@ -104,6 +104,7 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     private readonly companies: CompaniesService,
     private readonly employees: EmployeesService,
     private readonly schedule: ScheduleService,
+    private readonly files: FilesService,
   ) {}
 
   /** Selfies older than 90 days are deleted: once at start-up, then every hour. */
@@ -149,12 +150,13 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** The selfie for a check-in the phone just sent (matched by its clientRef). */
-  uploadSelfie(user: AuthUser, clientRef: string, file: UploadedFile | undefined): Promise<{ id: string }> {
+  async uploadSelfie(user: AuthUser, clientRef: string, file: UploadedFile | undefined): Promise<{ id: string }> {
     const employeeId = this.ownEmployee(user);
     if (!file?.buffer?.length) throw new BadRequestException('Attach the photo.');
     if (file.size > SELFIE_MAX_BYTES) throw new BadRequestException('The photo is larger than 2 MB.');
     const mime = sniff(file.buffer);
     if (mime !== 'image/jpeg' && mime !== 'image/png') throw new BadRequestException('Only JPG or PNG photos.');
+    const key = await this.files.save(user.companyId, 'selfies', file.buffer);
     return this.db.tenant(user.companyId, async (tx) => {
       await this.assertConsent(tx, employeeId);
       const ev = await tx.query(
@@ -163,12 +165,15 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       );
       if (!ev.rows[0]) throw new NotFoundException('No recent check-in matches this photo.');
       const r = await tx.query(
-        `insert into attendance_selfies (company_id, employee_id, event_id, mime, size_bytes, content) values ($1, $2, $3, $4, $5, $6)
-         on conflict (event_id) do update set mime = excluded.mime, size_bytes = excluded.size_bytes, content = excluded.content, created_at = now()
+        `insert into attendance_selfies (company_id, employee_id, event_id, mime, size_bytes, storage_key) values ($1, $2, $3, $4, $5, $6)
+         on conflict (event_id) do update set mime = excluded.mime, size_bytes = excluded.size_bytes, content = null, storage_key = excluded.storage_key, created_at = now()
          returning id`,
-        [user.companyId, employeeId, ev.rows[0].id, mime, file.size, seal(file.buffer)],
+        [user.companyId, employeeId, ev.rows[0].id, mime, file.size, key],
       );
       return { id: r.rows[0].id };
+    }).catch((err) => {
+      this.files.discard(key);
+      throw err;
     });
   }
 
@@ -176,14 +181,16 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
   selfie(user: AuthUser, id: string): Promise<{ mime: string; content: Buffer }> {
     return this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query(
-        'select s.mime, s.content, s.employee_id, e.manager_id from attendance_selfies s join employees e on e.id = s.employee_id where s.id = $1',
+        'select s.mime, s.content, s.storage_key, s.employee_id, e.manager_id from attendance_selfies s join employees e on e.id = s.employee_id where s.id = $1',
         [id],
       );
       const row = r.rows[0];
       const allowed = row && (isHr(user) || row.employee_id === user.employeeId || (user.role === 'manager' && row.manager_id === user.employeeId));
       // The same answer whether it is missing or not yours, so ids can't be probed.
       if (!allowed) throw new NotFoundException('Photo not found.');
-      return { mime: row.mime, content: open(row.content) };
+      const content = await this.files.read(row.content, row.storage_key);
+      if (!content) throw new NotFoundException('Photo not found.');
+      return { mime: row.mime, content };
     });
   }
 

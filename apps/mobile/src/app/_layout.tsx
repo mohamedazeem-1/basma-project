@@ -10,6 +10,9 @@ import { syncPunches } from '@/lib/punch';
 import { linkOf, registerForPush, useLastTap } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
+import { installErrorReporter } from '@/lib/error-reporter';
+
+installErrorReporter();
 
 export default function RootLayout() {
   return (
