@@ -5,24 +5,51 @@ import { Auth } from '../core/auth';
 import type { Cycle, Plan, PlansInfo } from '../core/billing';
 import { I18n, TPipe, type Lang } from '../core/i18n';
 import { Site } from '../core/site';
-import { Icon, Logo, type IconName } from '../shared/icon';
+import { Icon, Logo } from '../shared/icon';
+import { HeroPayslip, type SitePayslip } from './hero-payslip';
+import { ProductDay } from './product-day';
 
-interface Feature {
-  icon: IconName;
-  ar: [string, string];
-  en: [string, string];
-}
+type Pair = [ar: string, en: string];
 
-const FEATURES: Feature[] = [
-  { icon: 'clock', ar: ['حضور بالموبايل', 'بصمة بالموقع أو بكود QR، والتأخير والإضافي بيتحسبوا لوحدهم.'], en: ['Mobile attendance', 'Clock in by location or QR code; lateness and overtime are worked out for you.'] },
-  { icon: 'wallet', ar: ['رواتب مظبوطة', 'التأمينات وضريبة كسب العمل وصندوق الشهداء بأحدث الأرقام، وملف التحويل للبنك.'], en: ['Payroll done right', 'Social insurance, income tax and the martyrs fund at current rates, plus the bank file.'] },
-  { icon: 'calendar', ar: ['إجازات من غير ورق', 'الموظف يطلب من التطبيق، والمدير يوافق بضغطة، والرصيد بيتحدث لوحده.'], en: ['Paperless leave', 'Employees ask in the app, managers approve in one tap, balances update themselves.'] },
-  { icon: 'scale', ar: ['متوافق مع قانون العمل الجديد', 'قانون العمل 14 لسنة 2025: العقود، الإجازات، العلاوة السنوية ومكافأة نهاية الخدمة.'], en: ['Labour Law 14/2025 ready', 'Contracts, leave, the annual raise and end-of-service pay under the new law.'] },
-  { icon: 'users', ar: ['تطبيق للموظف بالعامية', 'قسيمة المرتب، الطلبات، الإعلانات والإشعارات، بلغة الموظف.'], en: ['An employee app in plain Arabic', 'Payslips, requests, announcements and notifications, in the language people speak.'] },
-  { icon: 'shield', ar: ['بياناتك في أمان', 'تشفير للبيانات الحساسة، صلاحيات لكل دور، وسجل لكل تعديل.'], en: ['Your data is safe', 'Sensitive data encrypted, permissions per role, and a log of every change.'] },
+/** What each person gets. Everything here exists in the product today. */
+const ROLES: Array<{ title: Pair; items: Pair[] }> = [
+  {
+    title: ['صاحب الشركة', 'The owner'],
+    items: [
+      ['مين حاضر ومين اتأخر دلوقتي', 'Who is in and who is late, right now'],
+      ['إجمالي المرتبات وتكلفتها على الشركة', 'Total payroll and what it costs the company'],
+      ['صلاحيات لكل وظيفة: مين يشوف إيه', 'Permissions per job role: who sees what'],
+      ['سجل بكل تعديل ومين عمله', 'A log of every change and who made it'],
+    ],
+  },
+  {
+    title: ['الموارد البشرية والحسابات', 'HR and accounts'],
+    items: [
+      ['ورديات وجدول مناوبات وإجازات رسمية', 'Shifts, rota and public holidays'],
+      ['عقود ومستندات وعهد وخطابات', 'Contracts, documents, assets and letters'],
+      ['توظيف من الإعلان لحد أول يوم شغل', 'Hiring, from the job post to the first day'],
+      ['سلف وجزاءات وعلاوة سنوية وتصفية نهاية الخدمة', 'Loans, penalties, the annual raise and final settlement'],
+    ],
+  },
+  {
+    title: ['الموظف', 'The employee'],
+    items: [
+      ['بصمته ورصيد إجازاته في تطبيق بالعامية', 'Punches and leave balance in a plain Arabic app'],
+      ['قسيمة مرتبه كل شهر', 'A payslip every month'],
+      ['طلباته وردّ المدير عليها', 'Requests and the manager’s answer'],
+      ['تقييمه وإعلانات الشركة', 'Reviews and company announcements'],
+    ],
+  },
 ];
 
-const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
+/** Asked by everyone, whether or not payments are open. */
+const PRODUCT_FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
+  { ar: ['محتاج أشتري جهاز بصمة؟', 'لأ. الموظف بيبصم من موبايله، أو بيمسح كود QR بيتغيّر لوحده على أي شاشة في المكتب.'], en: ['Do I need to buy a fingerprint device?', 'No. People clock in on their phone, or scan a QR code that keeps changing on any screen in the office.'] },
+  { ar: ['ولو حد بصم من بيته؟', 'بصمة بتقارن مكانه بمكان الشركة وقت البصمة بس، ولو كان برّه المدير بيشوف ده. مش بنتتبّع حد طول اليوم.'], en: ['What if someone clocks in from home?', 'Basma compares their location with the office at that moment only, and the manager sees if they were outside. Nobody is tracked during the day.'] },
+  { ar: ['مين يقدر يشوف المرتبات؟', 'صاحب الشركة والـ HR والمحاسب بس. الموظف بيشوف قسيمته هو.'], en: ['Who can see salaries?', 'Only the owner, HR and the accountant. Employees see their own payslip.'] },
+];
+
+const FAQ: typeof PRODUCT_FAQ = [
   { ar: ['محتاج كارت عشان أجرّب؟', 'لأ. التجربة 14 يوم على الباقة الاحترافية من غير أي بيانات دفع.'], en: ['Do I need a card to try it?', 'No. The 14-day Pro trial needs no payment details.'] },
   { ar: ['بتحسبوا الموظفين إزاي؟', 'بنحسب الموظفين النشطين بس وقت الفاتورة. اللي ساب الشغل مش بيتحسب.'], en: ['How are employees counted?', 'Only active employees on the invoice date. People who left are not counted.'] },
   { ar: ['أدفع إزاي؟', 'كارت (وبيتجدد لوحده)، محفظة موبايل، فوري، أو تحويل بنكي/إنستاباي للاشتراك السنوي. الدفع عن طريق Paymob.'], en: ['How do I pay?', 'Card (renews automatically), mobile wallet, Fawry, or bank transfer / InstaPay for annual plans. Payments go through Paymob.'] },
@@ -31,7 +58,7 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
 ];
 
 /** While payments are not open yet (the launch period). */
-const FREE_FAQ: typeof FAQ = [
+const FREE_FAQ: typeof PRODUCT_FAQ = [
   { ar: ['هدفع كام دلوقتي؟', 'ولا حاجة. بصمة مجاني بكل المميزات في فترة الإطلاق، ومن غير أي بيانات دفع.'], en: ['What do I pay now?', 'Nothing. Basma is free with every feature during the launch period, and needs no payment details.'] },
   { ar: ['ولما الاشتراكات تفتح؟', 'هيبقى معاك 14 يوم تجربة كاملة من يومها تختار فيهم باقة، ولحد 5 موظفين الباقة مجانية.'], en: ['And when subscriptions open?', 'You get a full 14-day trial from that day to choose a plan, and up to 5 employees stay free.'] },
   { ar: ['بياناتي هتفضل موجودة؟', 'أيوه. مش بنمسح بيانات حد بسبب الاشتراك، وتقدر تنزّل تقاريرك في أي وقت.'], en: ['Will my data stay?', 'Yes. We never delete data because of a subscription, and you can download your reports any time.'] },
@@ -40,13 +67,14 @@ const FREE_FAQ: typeof FAQ = [
 /** The public site: what Basma is, transparent prices in EGP, and the free trial. */
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, TPipe, Icon, Logo],
+  imports: [RouterLink, TPipe, Icon, Logo, HeroPayslip, ProductDay],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="top">
       <a routerLink="/" class="brand"><app-logo [size]="34" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
       <nav>
-        <a href="#features">{{ 'المميزات' | t: 'Features' }}</a>
+        <a href="#day">{{ 'بيشتغل إزاي' | t: 'How it works' }}</a>
+        <a href="#law">{{ 'القانون' | t: 'The law' }}</a>
         <a href="#pricing">{{ 'الأسعار' | t: 'Pricing' }}</a>
         <a href="#faq">{{ 'أسئلة' | t: 'FAQ' }}</a>
       </nav>
@@ -62,37 +90,69 @@ const FREE_FAQ: typeof FAQ = [
     </header>
 
     <section class="hero">
-      <div class="hero-text">
-        <span class="pill">{{ 'متوافق مع قانون العمل 14 لسنة 2025' | t: 'Ready for Labour Law 14/2025' }}</span>
-        <h1>{{ 'أسهل نظام حضور ورواتب للشركات المصرية' | t: 'The easiest attendance and payroll system for Egyptian companies' }}</h1>
-        <p class="lead">
-          {{ 'للشركات من 10 لـ 300 موظف: حضور بالموبايل، رواتب بالتأمينات والضرايب، إجازات وطلبات، وتطبيق موظف بالعامية المصرية. بسعر معلن بالجنيه.' | t: 'For companies of 10 to 300 people: mobile attendance, payroll with insurance and tax, leave and requests, and an employee app in Egyptian Arabic. Priced openly in EGP.' }}
-        </p>
-        <div class="cta">
-          <a routerLink="/signup" class="btn primary lg">{{ site.free() ? i18n.t('ابدأ مجانًا', 'Start free') : i18n.t('ابدأ تجربة 14 يوم مجانًا', 'Start a free 14-day trial') }}</a>
-          <a href="#pricing" class="btn lg">{{ 'شوف الأسعار' | t: 'See prices' }}</a>
+      <svg class="arcs" viewBox="0 0 640 400" aria-hidden="true">
+        <g fill="none" stroke="#2DD4BF" stroke-width="15" stroke-linecap="round">
+          <path d="M320 400 V350" /><path d="M260 400 V350 A60 60 0 0 1 380 350 V400" /><path d="M200 400 V350 A120 120 0 0 1 440 350 V400" />
+          <path d="M140 400 V350 A180 180 0 0 1 500 350 V400" /><path d="M80 400 V350 A240 240 0 0 1 560 350 V400" /><path d="M20 400 V350 A300 300 0 0 1 620 350 V400" />
+        </g>
+      </svg>
+      <div class="inner">
+        <div class="hero-text">
+          <h1>{{ 'من بصمة الصبح لمرتب آخر الشهر' | t: 'From the morning punch to the monthly payslip' }}</h1>
+          <p class="lead">
+            {{ 'بصمة نظام حضور ورواتب للشركات المصرية من 10 لـ 300 موظف. بيسجّل الحضور بالموبايل، ويحسب المرتبات بالتأمينات والضرايب المصرية.' | t: 'Basma is attendance and payroll for Egyptian companies of 10 to 300 people. It records attendance by phone and works out pay with Egyptian insurance and tax.' }}
+          </p>
+          <div class="cta">
+            <a routerLink="/signup" class="btn lg go">{{ site.free() ? i18n.t('سجّل شركتك مجانًا', 'Register free') : i18n.t('جرّب 14 يوم مجانًا', 'Try free for 14 days') }}</a>
+            <a href="#day" class="btn lg quiet">{{ 'شوف بيشتغل إزاي' | t: 'See how it works' }}</a>
+          </div>
+          <p class="fine">{{ site.free() ? i18n.t('كل المميزات مجانًا في فترة الإطلاق، ومن غير كارت.', 'Every feature is free during the launch period, no card needed.') : i18n.t('من غير كارت، وتقدر تلغي في أي وقت.', 'No card needed, and you can cancel any time.') }}</p>
         </div>
-        <p class="fine">{{ 'من غير كارت · تلغي في أي وقت · بياناتك عندنا في أمان' | t: 'No card needed · cancel any time · your data stays safe' }}</p>
-      </div>
-      <div class="hero-card" aria-hidden="true">
-        <div class="mock-row"><span class="dot ok"></span>{{ 'أحمد حضر 8:57 ص · المقر الرئيسي' | t: 'Ahmed clocked in 8:57 · Head office' }}</div>
-        <div class="mock-row"><span class="dot warn"></span>{{ 'سارة طلبت إجازة اعتيادية يومين' | t: 'Sara asked for 2 days of annual leave' }}</div>
-        <div class="mock-row"><span class="dot ok"></span>{{ 'رواتب نوفمبر جاهزة · 42 موظف' | t: 'November payroll ready · 42 people' }}</div>
-        <div class="mock-total">
-          <span>{{ 'صافي المرتبات' | t: 'Net pay' }}</span>
-          <b>{{ i18n.lang() === 'ar' ? '384,250 ج.م' : 'EGP 384,250' }}</b>
-        </div>
+        <app-hero-payslip (worked)="law.set($event.law)" />
       </div>
     </section>
 
-    <section id="features" class="section">
-      <h2>{{ 'كل اللي الموارد البشرية محتاجاه، في مكان واحد' | t: 'Everything HR needs, in one place' }}</h2>
-      <div class="features">
-        @for (f of features; track f.icon) {
-          <div class="feature">
-            <span class="ficon"><app-icon [name]="f.icon" /></span>
-            <h3>{{ i18n.lang() === 'ar' ? f.ar[0] : f.en[0] }}</h3>
-            <p>{{ i18n.lang() === 'ar' ? f.ar[1] : f.en[1] }}</p>
+    <section id="day" class="section">
+      <h2>{{ 'يوم شغل عادي على بصمة' | t: 'An ordinary day on Basma' }}</h2>
+      <app-product-day />
+    </section>
+
+    <section id="law" class="law">
+      <div class="section law-grid">
+        <div>
+          <h2>{{ 'القانون بيتغيّر، وحساباتك بتفضل صح' | t: 'The law changes, your numbers stay right' }}</h2>
+          <p>{{ 'الأرقام دي جوه بصمة بتاريخ سريانها. لما يطلع قرار جديد بنحدّثها من عندنا، وكل شهر بيتحسب بقانون وقته.' | t: 'These figures live in Basma with the date they apply from. When a new decree comes out we update them, and each month is worked out under the law of its time.' }}</p>
+          <p>{{ 'والعقود والإجازات والعلاوة ونهاية الخدمة ماشية على قانون العمل 14 لسنة 2025.' | t: 'Contracts, leave, raises and end of service follow Labour Law 14 of 2025.' }}</p>
+        </div>
+        @if (law(); as l) {
+          <dl>
+            <div>
+              <dt>{{ 'الحد الأدنى للأجور' | t: 'Minimum wage' }}</dt>
+              <dd>
+                {{ fmt(l.minimumWage) }} <small>{{ 'ج.م' | t: 'EGP' }}</small>
+                @if (l.nextMinimumWage; as n) {
+                  <span class="next">{{ i18n.t('وهيبقى ' + fmt(n.monthly) + ' من ' + monthOf(n.from), 'rising to ' + fmt(n.monthly) + ' from ' + monthOf(n.from)) }}</span>
+                }
+              </dd>
+            </div>
+            <div><dt>{{ 'أقصى أجر تأميني' | t: 'Highest insurable wage' }}</dt><dd>{{ fmt(l.maxInsurableWage) }} <small>{{ 'ج.م' | t: 'EGP' }}</small></dd></div>
+            <div><dt>{{ 'تأمينات الموظف' | t: 'Employee insurance' }}</dt><dd>{{ pct(l.employeeRate) }}</dd></div>
+            <div><dt>{{ 'تأمينات الشركة' | t: 'Employer insurance' }}</dt><dd>{{ pct(l.employerRate) }}</dd></div>
+            <div><dt>{{ 'أقل علاوة سنوية' | t: 'Lowest annual raise' }}</dt><dd>{{ pct(l.annualRaise) }} <small>{{ 'من الأجر التأميني' | t: 'of the insurable wage' }}</small></dd></div>
+          </dl>
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{{ 'كل واحد بيشوف اللي يخصه' | t: 'Everyone sees what is theirs' }}</h2>
+      <div class="roles">
+        @for (r of roles; track r.title[1]) {
+          <div>
+            <h3>{{ r.title[0] | t: r.title[1] }}</h3>
+            <ul>
+              @for (x of r.items; track x[1]) { <li>{{ x[0] | t: x[1] }}</li> }
+            </ul>
           </div>
         }
       </div>
@@ -119,7 +179,7 @@ const FREE_FAQ: typeof FAQ = [
       <div class="plans">
         @for (p of plans.value()?.plans ?? []; track p.id) {
           <div class="plan" [class.featured]="p.id === 'pro'">
-            @if (p.id === 'pro') { <span class="ribbon">{{ 'الأكثر طلبًا' | t: 'Most popular' }}</span> }
+            @if (p.id === 'pro') { <span class="ribbon">{{ 'ننصح بيها' | t: 'Our pick' }}</span> }
             <h3>{{ i18n.lang() === 'ar' ? p.nameAr : p.nameEn }}</h3>
             @if (p.pricePerEmployee === null) {
               <div class="price">{{ 'بالاتفاق' | t: 'Let’s talk' }}</div>
@@ -174,8 +234,8 @@ const FREE_FAQ: typeof FAQ = [
     </section>
 
     <section class="final">
-      <h2>{{ 'جاهز تبطّل الإكسيل؟' | t: 'Ready to drop the spreadsheets?' }}</h2>
-      <a routerLink="/signup" class="btn primary lg">{{ 'سجّل شركتك في دقيقتين' | t: 'Register your company in two minutes' }}</a>
+      <h2>{{ 'خلّي مسير الشهر الجاي على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
+      <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
     </section>
 
     <footer class="foot">
@@ -192,49 +252,58 @@ const FREE_FAQ: typeof FAQ = [
   `,
   styles: `
     :host { display: block; background: var(--surface-page); color: var(--ink); min-height: 100vh; }
-    .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 5vw, 64px); background: color-mix(in srgb, var(--surface-card) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 22px; }
-    .top nav { display: flex; gap: 20px; flex-grow: 1; }
-    .top nav a { color: var(--ink-muted); text-decoration: none; font-size: 15px; }
-    .top nav a:hover { color: var(--ink); }
-    .end { display: flex; gap: 8px; align-items: center; }
-    .lang { background: none; border: 0; color: var(--ink-muted); font: inherit; cursor: pointer; padding: 6px 10px; }
-    .btn.ghost { background: transparent; border-color: transparent; }
-    .btn.lg { height: 50px; padding: 0 26px; font-size: 16px; }
+    .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; padding: 12px clamp(16px, 5vw, 64px); background: var(--nav-bg); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 700; font-size: 22px; }
+    .top nav { display: flex; gap: 24px; flex-grow: 1; }
+    .top nav a { color: var(--nav-ink); text-decoration: none; font-size: 15px; }
+    .top nav a:hover { color: #fff; }
+    .end { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; }
+    .lang { background: none; border: 0; color: var(--nav-ink); font: inherit; cursor: pointer; padding: 10px; }
+    .top .ghost { color: #fff; }
+    .btn.lg { height: 52px; padding: 0 28px; font-size: 16px; }
+    .btn.go, .top .btn.primary { background: #2dd4bf; border-color: #2dd4bf; color: #1b2a4a; }
+    .btn.go:hover, .top .btn.primary:hover { background: #5eead4; }
+    .quiet { background: transparent; border-color: var(--nav-border); color: #fff; }
+    .top :focus-visible, .hero-text :focus-visible, .final :focus-visible { outline-color: #5eead4; }
 
-    .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; padding: clamp(40px, 8vw, 96px) clamp(16px, 5vw, 64px) 48px; max-width: 1240px; margin: 0 auto; }
-    .pill { display: inline-block; background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; }
-    h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.25; margin: 16px 0; }
-    .lead { font-size: 18px; color: var(--ink-muted); line-height: 1.8; }
-    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-    .fine { color: var(--ink-muted); font-size: 13px; margin-top: 12px; }
-    .hero-card { background: var(--surface-card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(27, 42, 74, 0.12); display: flex; flex-direction: column; gap: 10px; }
-    .mock-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-sunken); font-size: 14px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .dot.ok { background: var(--success); }
-    .dot.warn { background: var(--warning); }
-    .mock-total { display: flex; justify-content: space-between; align-items: center; padding: 16px 14px 4px; border-top: 1px dashed var(--line); margin-top: 6px; }
-    .mock-total b { font-size: 22px; }
+    .hero { position: relative; overflow: hidden; background: var(--nav-bg); color: #fff; }
+    .arcs { position: absolute; inset-inline-end: -60px; bottom: 0; width: min(820px, 110vw); opacity: 0.16; }
+    .inner { position: relative; display: grid; grid-template-columns: 1.15fr minmax(0, 430px); gap: clamp(32px, 6vw, 88px); align-items: center; max-width: 1240px; margin: 0 auto; padding: clamp(36px, 5vw, 68px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 84px); }
+    h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.3; font-weight: 700; margin: 0 0 18px; text-wrap: balance; }
+    .lead { font-size: 18px; color: var(--nav-ink); line-height: 1.85; margin: 0; max-width: 52ch; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .fine { color: var(--nav-ink); font-size: 14px; margin: 14px 0 0; }
 
-    .section { padding: 64px clamp(16px, 5vw, 64px); max-width: 1240px; margin: 0 auto; }
-    .section h2 { font-size: clamp(24px, 3vw, 34px); text-align: center; margin: 0 0 12px; }
-    .sub { text-align: center; color: var(--ink-muted); margin: 0 0 28px; }
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 32px; }
-    .feature { background: var(--surface-card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
-    .feature h3 { margin: 12px 0 6px; font-size: 18px; }
-    .feature p { margin: 0; color: var(--ink-muted); line-height: 1.7; font-size: 15px; }
-    .ficon { display: inline-flex; padding: 10px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
+    .section { padding: clamp(48px, 7vw, 88px) clamp(16px, 5vw, 64px); max-width: 1240px; margin: 0 auto; scroll-margin-top: 48px; }
+    h2 { font-size: clamp(26px, 3.4vw, 40px); line-height: 1.4; margin: 0 0 12px; text-wrap: balance; }
+    .sub { color: var(--ink-muted); margin: 0 0 28px; }
 
-    .calc { display: flex; gap: 24px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+    .law { background: var(--surface-card); border-block: 1px solid var(--line); scroll-margin-top: 60px; }
+    .law-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 88px); align-items: center; }
+    .law p { color: var(--ink-muted); font-size: 16px; line-height: 1.85; margin: 0 0 10px; max-width: 48ch; }
+    .law dl { margin: 0; }
+    .law dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .law dl div:last-child { border: 0; }
+    .law dt { color: var(--ink-muted); }
+    .law dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
+    .law small { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+    .next { display: block; font-size: 14px; line-height: 22px; font-weight: 600; color: var(--accent-text); }
+
+    .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px clamp(28px, 5vw, 64px); margin-top: 28px; }
+    .roles h3 { font-size: 20px; padding-bottom: 12px; border-bottom: 3px solid var(--brand-teal); }
+    .roles ul { list-style: none; margin: 0; padding: 0; }
+    .roles li { padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.7; }
+
+    .calc { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 28px; }
     .calc label { display: flex; flex-direction: column; gap: 6px; min-width: 280px; }
     .calc input[type='range'] { accent-color: var(--primary); }
-    .launch { max-width: 640px; margin: 0 auto 20px; padding: 12px 18px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; text-align: center; line-height: 1.7; }
+    .launch { max-width: 760px; margin: 0 0 16px; padding: 12px 18px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; line-height: 1.7; }
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: stretch; }
     .plan { position: relative; background: var(--surface-card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
     .plan.featured { border: 2px solid var(--primary); box-shadow: 0 16px 40px color-mix(in srgb, var(--primary) 18%, transparent); }
-    .ribbon { position: absolute; top: -12px; inset-inline-start: 20px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+    .ribbon { position: absolute; top: -12px; inset-inline-start: 20px; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
     .plan h3 { margin: 0; font-size: 20px; }
-    .price { font-size: 38px; font-weight: 800; margin-top: 8px; }
+    .price { font-size: 38px; line-height: 1.35; font-weight: 700; margin-top: 8px; }
     .price small { font-size: 15px; font-weight: 500; color: var(--ink-muted); }
     .per { color: var(--ink-muted); font-size: 14px; }
     .est { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; background: var(--surface-sunken); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
@@ -242,35 +311,38 @@ const FREE_FAQ: typeof FAQ = [
     .plan ul { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; font-size: 14px; }
     .plan li { display: flex; gap: 8px; align-items: flex-start; }
     .plan li app-icon { color: var(--success); margin-top: 2px; }
-    .pay-note { text-align: center; color: var(--ink-muted); font-size: 14px; margin-top: 24px; }
+    .pay-note { color: var(--ink-muted); font-size: 14px; margin-top: 24px; }
 
-    .faq { max-width: 800px; }
+    .faq details { max-width: 820px; }
     details { background: var(--surface-card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 12px; }
     summary { font-weight: 600; cursor: pointer; }
     details p { color: var(--ink-muted); line-height: 1.7; margin: 10px 0 0; }
 
-    .final { text-align: center; padding: 64px 16px; background: var(--nav-bg); color: #fff; }
-    .final h2 { margin: 0 0 20px; font-size: clamp(24px, 3vw, 34px); }
+    .final { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: clamp(56px, 8vw, 96px) 16px; background: var(--nav-bg); color: #fff; }
     .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 20px clamp(16px, 5vw, 64px); color: var(--ink-muted); font-size: 13px; }
     .foot .links { display: flex; gap: 18px; flex-wrap: wrap; }
     .foot a { color: var(--ink-muted); text-decoration: none; }
     .foot a:hover { color: var(--ink); text-decoration: underline; }
 
     @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; }
+      .inner, .law-grid { grid-template-columns: minmax(0, 1fr); }
       .top nav { display: none; }
-      .top { justify-content: space-between; }
+      .top { gap: 8px; }
+      .top .ghost { padding: 0 8px; }
     }
+    @media (max-width: 420px) { .end { gap: 2px; } .brand { font-size: 19px; gap: 8px; } .lang { padding: 10px 6px; font-size: 14px; } .top .btn { padding: 0 10px; font-size: 14px; } .top .ghost { padding: 0 6px; } .cta .btn { flex: 1 1 100%; } }
   `,
 })
 export class Landing {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
-  protected readonly features = FEATURES;
+  protected readonly roles = ROLES;
+  /** The legal figures behind the payslip, from the same answer. */
+  protected readonly law = signal<SitePayslip['law'] | null>(null);
   protected readonly site = inject(Site);
 
-  protected readonly faq = computed(() => (this.site.free() ? FREE_FAQ : FAQ));
+  protected readonly faq = computed(() => [...PRODUCT_FAQ, ...(this.site.free() ? FREE_FAQ : FAQ)]);
   protected readonly year = new Date().getFullYear();
   protected readonly employees = signal(25);
   protected readonly cycle = signal<Cycle>('monthly');
@@ -288,6 +360,14 @@ export class Landing {
 
   protected fmt(n: number): string {
     return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n);
+  }
+
+  protected pct(rate: number): string {
+    return `${Math.round(rate * 10000) / 100}%`;
+  }
+
+  protected monthOf(date: string): string {
+    return new Intl.DateTimeFormat(this.i18n.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date));
   }
 
   protected toggleLang(): void {

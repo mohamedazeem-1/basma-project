@@ -21,8 +21,8 @@ export interface SeoData {
 const SITE: T = ['بصمة', 'Basma'];
 const HOME_TITLE: T = ['بصمة | نظام الحضور والرواتب للشركات المصرية', 'Basma | Attendance and payroll for Egyptian companies'];
 const HOME_DESCRIPTION: T = [
-  'بصمة: حضور بالموبايل، رواتب بالتأمينات والضرايب، إجازات وطلبات، وتطبيق للموظف بالعامية المصرية. متوافق مع قانون العمل 14 لسنة 2025. جرّب 14 يوم مجانًا.',
-  'Basma: mobile check-in, payroll with social insurance and tax, leave and requests, and an employee app in plain Arabic. Ready for Labour Law 14 of 2025. Try it free for 14 days.',
+  'بصمة: حضور بالموبايل، رواتب بالتأمينات والضرايب، إجازات وطلبات، وتطبيق للموظف بالعامية المصرية. متوافق مع قانون العمل 14 لسنة 2025. ابدأ مجانًا.',
+  'Basma: mobile check-in, payroll with social insurance and tax, leave and requests, and an employee app in plain Arabic. Ready for Labour Law 14 of 2025. Start free.',
 ];
 
 /** Keeps the tab title, description, canonical link and robots tag in step with the page and language. */

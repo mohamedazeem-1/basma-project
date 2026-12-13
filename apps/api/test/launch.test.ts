@@ -86,3 +86,15 @@ test('a reset link made on the server works once', async () => {
   assert.equal((await api.call('POST', '/auth/login', { body: { email: 'owner@launch.test', password: body.password } })).status, 200);
   await assert.rejects(createResetLink('nobody@launch.test', process.env.MIGRATION_DATABASE_URL), /No account/);
 });
+
+test('the home page payslip matches the payroll engine and refuses nonsense', async () => {
+  const { calculateMonthlyPayroll } = await import('@basma/payroll-eg');
+  const r = await api.call('GET', '/site/payslip?gross=12000');
+  assert.equal(r.status, 200, r.text);
+  const expected = calculateMonthlyPayroll({ date: r.body.date, gross: 12000 });
+  assert.equal(r.body.net, expected.net);
+  assert.equal(r.body.incomeTax, expected.incomeTax);
+  assert.equal(r.body.costToCompany, expected.costToCompany);
+  assert.ok(r.body.law.minimumWage >= 7000);
+  for (const bad of ['', '0', '-5', 'abc', '99999999']) assert.equal((await api.call('GET', `/site/payslip?gross=${bad}`)).status, 400, bad);
+});

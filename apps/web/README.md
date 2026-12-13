@@ -62,6 +62,8 @@ can't use.
 - `https://basma.app` in `src/index.html`, `public/robots.txt` and `public/sitemap.xml` is a
   placeholder: the web container replaces it with `SITE_ADDRESS` when it starts
   (`infra/caddy/start.sh`). `Seo` uses the address the site is open at.
+- The payslip on the home page and the legal figures come from `GET /site/payslip?gross=`, which uses
+  the same engine and rule pack as real payroll. Product claims on the page must exist in the product.
 - `GET /site` (`src/app/core/site.ts`) tells the site whether payments are open, whether password
   reset emails work, and the contact address. While payments are off, the pricing section, sign-up
   and the subscription page say Basma is free.
