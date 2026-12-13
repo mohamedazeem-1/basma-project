@@ -79,10 +79,11 @@ export function createMailProvider(env: NodeJS.ProcessEnv = process.env): MailPr
       if (!key || !from) throw new Error('MAIL_PROVIDER=resend needs RESEND_API_KEY and MAIL_FROM.');
       return new ResendMail(key, from);
     }
+    case 'off':
     case '':
       return null;
     default:
-      throw new Error(`Unknown MAIL_PROVIDER "${name}". Use console, resend or memory.`);
+      throw new Error(`Unknown MAIL_PROVIDER "${name}". Use off, console, resend or memory.`);
   }
 }
 

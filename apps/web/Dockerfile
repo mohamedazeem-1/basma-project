@@ -16,4 +16,6 @@ RUN npm run build --workspace=@basma/web
 
 FROM caddy:2-alpine
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY infra/caddy/start.sh /usr/local/bin/start-web
 COPY --from=build /repo/apps/web/dist/web/browser /srv
+CMD ["sh", "/usr/local/bin/start-web"]

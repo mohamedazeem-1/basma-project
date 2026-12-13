@@ -4,6 +4,7 @@ import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import type { Cycle, Plan, PlansInfo } from '../core/billing';
 import { I18n, TPipe, type Lang } from '../core/i18n';
+import { Site } from '../core/site';
 import { Icon, Logo, type IconName } from '../shared/icon';
 
 interface Feature {
@@ -27,6 +28,13 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
   { ar: ['أدفع إزاي؟', 'كارت (وبيتجدد لوحده)، محفظة موبايل، فوري، أو تحويل بنكي/إنستاباي للاشتراك السنوي. الدفع عن طريق Paymob.'], en: ['How do I pay?', 'Card (renews automatically), mobile wallet, Fawry, or bank transfer / InstaPay for annual plans. Payments go through Paymob.'] },
   { ar: ['لو مادفعتش، بياناتي هتتمسح؟', 'لأ. بعد 7 أيام سماح الحساب بيبقى للقراءة بس، وكل بياناتك موجودة لحد ما تدفع.'], en: ['If I miss a payment, is my data deleted?', 'No. After 7 days of grace the account becomes read-only; all your data stays until you pay.'] },
   { ar: ['في فاتورة ضريبية؟', 'أيوه، فاتورة بضريبة القيمة المضافة 14% مع كل دفعة، ومتسجلة في منظومة الفاتورة الإلكترونية.'], en: ['Do I get a tax invoice?', 'Yes, an invoice with 14% VAT for every payment, registered with the e-invoice system.'] },
+];
+
+/** While payments are not open yet (the launch period). */
+const FREE_FAQ: typeof FAQ = [
+  { ar: ['هدفع كام دلوقتي؟', 'ولا حاجة. بصمة مجاني بكل المميزات في فترة الإطلاق، ومن غير أي بيانات دفع.'], en: ['What do I pay now?', 'Nothing. Basma is free with every feature during the launch period, and needs no payment details.'] },
+  { ar: ['ولما الاشتراكات تفتح؟', 'هيبقى معاك 14 يوم تجربة كاملة من يومها تختار فيهم باقة، ولحد 5 موظفين الباقة مجانية.'], en: ['And when subscriptions open?', 'You get a full 14-day trial from that day to choose a plan, and up to 5 employees stay free.'] },
+  { ar: ['بياناتي هتفضل موجودة؟', 'أيوه. مش بنمسح بيانات حد بسبب الاشتراك، وتقدر تنزّل تقاريرك في أي وقت.'], en: ['Will my data stay?', 'Yes. We never delete data because of a subscription, and you can download your reports any time.'] },
 ];
 
 /** The public site: what Basma is, transparent prices in EGP, and the free trial. */
@@ -61,7 +69,7 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
           {{ 'للشركات من 10 لـ 300 موظف: حضور بالموبايل، رواتب بالتأمينات والضرايب، إجازات وطلبات، وتطبيق موظف بالعامية المصرية. بسعر معلن بالجنيه.' | t: 'For companies of 10 to 300 people: mobile attendance, payroll with insurance and tax, leave and requests, and an employee app in Egyptian Arabic. Priced openly in EGP.' }}
         </p>
         <div class="cta">
-          <a routerLink="/signup" class="btn primary lg">{{ 'ابدأ تجربة 14 يوم مجانًا' | t: 'Start a free 14-day trial' }}</a>
+          <a routerLink="/signup" class="btn primary lg">{{ site.free() ? i18n.t('ابدأ مجانًا', 'Start free') : i18n.t('ابدأ تجربة 14 يوم مجانًا', 'Start a free 14-day trial') }}</a>
           <a href="#pricing" class="btn lg">{{ 'شوف الأسعار' | t: 'See prices' }}</a>
         </div>
         <p class="fine">{{ 'من غير كارت · تلغي في أي وقت · بياناتك عندنا في أمان' | t: 'No card needed · cancel any time · your data stays safe' }}</p>
@@ -92,6 +100,9 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
 
     <section id="pricing" class="section pricing">
       <h2>{{ 'أسعار واضحة بالجنيه' | t: 'Clear prices in EGP' }}</h2>
+      @if (site.free()) {
+        <p class="launch">{{ 'بصمة مجاني بكل المميزات في فترة الإطلاق. الأسعار دي لما الاشتراكات تفتح، وساعتها هيبقى معاك 14 يوم تجربة كاملة.' | t: 'Basma is free with every feature during the launch period. These prices apply once subscriptions open, and you will have a full 14-day trial from that day.' }}</p>
+      }
       <p class="sub">{{ 'بتدفع على الموظف النشط في الشهر. الأسعار من غير 14% ضريبة قيمة مضافة.' | t: 'You pay per active employee per month. Prices exclude 14% VAT.' }}</p>
 
       <div class="calc">
@@ -134,9 +145,11 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
               }
             </ul>
             @if (p.id === 'enterprise') {
-              <a class="btn" href="mailto:sales@basma.app">{{ 'كلّمنا' | t: 'Contact sales' }}</a>
+              @if (site.contactEmail(); as email) {
+                <a class="btn" [href]="'mailto:' + email">{{ 'كلّمنا' | t: 'Contact sales' }}</a>
+              }
             } @else {
-              <a class="btn" [class.primary]="p.id === 'pro'" routerLink="/signup">{{ (p.id === 'starter' ? 'ابدأ مجانًا' : 'جرّب 14 يوم مجانًا') | t: (p.id === 'starter' ? 'Start free' : 'Try free for 14 days') }}</a>
+              <a class="btn" [class.primary]="p.id === 'pro'" routerLink="/signup">{{ p.id === 'starter' || site.free() ? i18n.t('ابدأ مجانًا', 'Start free') : i18n.t('جرّب 14 يوم مجانًا', 'Try free for 14 days') }}</a>
             }
           </div>
         } @empty {
@@ -145,12 +158,14 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
           }
         }
       </div>
-      <p class="pay-note">{{ 'ادفع بالكارت، محافظ الموبايل، فوري، أو تحويل بنكي / إنستاباي للسنوي · فاتورة ضريبية مع كل دفعة' | t: 'Pay by card, mobile wallet, Fawry, or bank transfer / InstaPay for annual · a tax invoice with every payment' }}</p>
+      @if (!site.free()) {
+        <p class="pay-note">{{ 'ادفع بالكارت، محافظ الموبايل، فوري، أو تحويل بنكي / إنستاباي للسنوي · فاتورة ضريبية مع كل دفعة' | t: 'Pay by card, mobile wallet, Fawry, or bank transfer / InstaPay for annual · a tax invoice with every payment' }}</p>
+      }
     </section>
 
     <section id="faq" class="section faq">
       <h2>{{ 'أسئلة بتتسأل كتير' | t: 'Common questions' }}</h2>
-      @for (q of faq; track $index) {
+      @for (q of faq(); track $index) {
         <details>
           <summary>{{ i18n.lang() === 'ar' ? q.ar[0] : q.en[0] }}</summary>
           <p>{{ i18n.lang() === 'ar' ? q.ar[1] : q.en[1] }}</p>
@@ -168,7 +183,9 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
       <span class="links">
         <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
         <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
-        <a href="mailto:sales@basma.app">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
+        @if (site.contactEmail(); as email) {
+          <a [href]="'mailto:' + email">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
+        }
       </span>
       <span>{{ 'صُنع في مصر' | t: 'Made in Egypt' }}</span>
     </footer>
@@ -211,6 +228,7 @@ const FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
     .calc { display: flex; gap: 24px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
     .calc label { display: flex; flex-direction: column; gap: 6px; min-width: 280px; }
     .calc input[type='range'] { accent-color: var(--primary); }
+    .launch { max-width: 640px; margin: 0 auto 20px; padding: 12px 18px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; text-align: center; line-height: 1.7; }
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: stretch; }
     .plan { position: relative; background: var(--surface-card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
     .plan.featured { border: 2px solid var(--primary); box-shadow: 0 16px 40px color-mix(in srgb, var(--primary) 18%, transparent); }
@@ -250,7 +268,9 @@ export class Landing {
   private readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
   protected readonly features = FEATURES;
-  protected readonly faq = FAQ;
+  protected readonly site = inject(Site);
+
+  protected readonly faq = computed(() => (this.site.free() ? FREE_FAQ : FAQ));
   protected readonly year = new Date().getFullYear();
   protected readonly employees = signal(25);
   protected readonly cycle = signal<Cycle>('monthly');

@@ -5,8 +5,8 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { I18n } from './i18n';
 
-/** The public address of the website. Also in index.html, public/robots.txt and public/sitemap.xml. */
-export const SITE_URL = 'https://basma.app';
+/** The public address of the website: wherever it is served from. */
+const SITE_URL = location.origin;
 
 type T = [ar: string, en: string];
 

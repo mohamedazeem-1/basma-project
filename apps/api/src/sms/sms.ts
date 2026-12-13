@@ -76,9 +76,10 @@ export function createSmsProvider(env: NodeJS.ProcessEnv = process.env): SmsProv
       if (!sid || !token || !from) throw new Error('SMS_PROVIDER=twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM.');
       return new TwilioSms(sid, token, from);
     }
+    case 'off':
     case '':
       return null;
     default:
-      throw new Error(`Unknown SMS_PROVIDER "${name}". Use console, twilio or memory.`);
+      throw new Error(`Unknown SMS_PROVIDER "${name}". Use off, console, twilio or memory.`);
   }
 }

@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
+import { Site } from '../core/site';
 import { I18n, TPipe } from '../core/i18n';
 import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
 
@@ -18,7 +19,20 @@ const STYLES = `${AUTH_FORM_STYLES}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-layout>
-      @if (!sent()) {
+      @if (site.noResetEmail()) {
+        <div class="done">
+          <h2>{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</h2>
+          <p>
+            @if (site.contactEmail(); as address) {
+              {{ 'ابعتلنا من إيميل حسابك، وبعد ما نتأكد إنه انت هنبعتلك لينك تختار بيه كلمة سر جديدة:' | t: 'Write to us from your account email. Once we confirm it is you, we will send you a link to choose a new password:' }}
+              <a class="ltr" [href]="'mailto:' + address">{{ address }}</a>
+            } @else {
+              {{ 'كلّم مسؤول الحساب في شركتك.' | t: 'Ask your company admin.' }}
+            }
+          </p>
+          <span class="switch"><a routerLink="/login">{{ 'رجوع للدخول' | t: 'Back to sign in' }}</a></span>
+        </div>
+      } @else if (!sent()) {
         <form (ngSubmit)="submit()">
           <h2>{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</h2>
           <span class="sub">{{ 'اكتب إيميل الشغل وهنبعتلك لينك تختار بيه كلمة سر جديدة' | t: 'Enter your work email and we will send you a link to choose a new one' }}</span>
@@ -47,6 +61,7 @@ const STYLES = `${AUTH_FORM_STYLES}
   styles: STYLES,
 })
 export class ForgotPassword {
+  protected readonly site = inject(Site);
   private readonly api = inject(Api);
   private readonly i18n = inject(I18n);
 

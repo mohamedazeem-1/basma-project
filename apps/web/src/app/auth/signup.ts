@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../core/auth';
 import { errorMessage } from '../core/api';
+import { Site } from '../core/site';
 import { I18n, TPipe } from '../core/i18n';
 import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
 
@@ -16,7 +17,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
       <form (ngSubmit)="submit()" #f="ngForm">
         <h2>{{ 'سجّل شركتك' | t: 'Register your company' }}</h2>
         <span class="sub">{{ 'هتبقى صاحب الحساب وتقدر تضيف فريقك بعدين' | t: 'You will own the account and can add your team later' }}</span>
-        <span class="trial">{{ '14 يوم تجربة مجانية للباقة الاحترافية، من غير كارت.' | t: '14-day free trial of the Pro plan, no card needed.' }}</span>
+        <span class="trial">{{ site.free() ? i18n.t('مجاني بكل المميزات في فترة الإطلاق، من غير كارت.', 'Free with every feature during the launch period, no card needed.') : i18n.t('14 يوم تجربة مجانية للباقة الاحترافية، من غير كارت.', '14-day free trial of the Pro plan, no card needed.') }}</span>
         <label class="field">
           <span class="label">{{ 'اسم الشركة بالعربي' | t: 'Company name (Arabic)' }}</span>
           <input class="input" name="companyName" required minlength="2" [(ngModel)]="companyName" />
@@ -62,7 +63,8 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
 export class Signup {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
-  private readonly i18n = inject(I18n);
+  protected readonly i18n = inject(I18n);
+  protected readonly site = inject(Site);
 
   protected companyName = '';
   protected companyNameEn = '';

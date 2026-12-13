@@ -10,13 +10,16 @@ const RESET_TTL_MINUTES = 30;
 const MAX_LINKS = 3;
 const LINKS_WINDOW = '15 minutes';
 
+/** Tokens are stored as a keyed hash: a leaked table does not give working links. */
+export function hashResetToken(token: string): string {
+  const key = createHmac('sha256', config.jwtSecret).update('password-reset').digest();
+  return createHmac('sha256', key).update(token).digest('base64url');
+}
+
 /** "Forgot password" links, and the emails around an account (welcome, password changed). */
 @Injectable()
 export class AccountEmailService {
   private readonly log = new Logger('AccountEmail');
-  /** Tokens are stored as a keyed hash: a leaked table does not give working links. */
-  private readonly key = createHmac('sha256', config.jwtSecret).update('password-reset').digest();
-
   constructor(
     private readonly db: DbService,
     @Inject(MAIL_PROVIDER) private readonly mail: MailProvider | null,
@@ -50,7 +53,7 @@ export class AccountEmailService {
       await tx.query('update password_reset_tokens set used_at = now() where user_id = $1 and used_at is null', [u.id]);
       await tx.query(
         `insert into password_reset_tokens (user_id, company_id, token_hash, expires_at) values ($1, $2, $3, now() + make_interval(mins => $4))`,
-        [u.id, u.company_id, this.hash(token), RESET_TTL_MINUTES],
+        [u.id, u.company_id, hashResetToken(token), RESET_TTL_MINUTES],
       );
       return { user: u, token };
     });
@@ -77,7 +80,7 @@ export class AccountEmailService {
   /** Sets a new password with a link from the email. The link then stops working. */
   async reset(token: string, password: string): Promise<{ ok: true }> {
     const invalid = new BadRequestException('This link is wrong or expired. Ask for a new one.');
-    const hash = this.hash(token);
+    const hash = hashResetToken(token);
     const found = await this.db.transaction(async (tx) => {
       const r = await tx.query<{ company_id: string }>('select company_id from password_reset_tokens where token_hash = $1', [hash]);
       return r.rows[0];
@@ -157,9 +160,5 @@ export class AccountEmailService {
     mailer.send(mail).catch((err: Error) => {
       this.log.error(`Email "${mail.subject}" failed via ${mailer.name}: ${err.message}`);
     });
-  }
-
-  private hash(token: string): string {
-    return createHmac('sha256', this.key).update(token).digest('base64url');
   }
 }

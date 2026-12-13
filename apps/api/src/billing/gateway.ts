@@ -45,7 +45,7 @@ export type GatewayEvent =
   | { kind: 'token'; id: string; orderId: string; token: string; masked: string; brand: string | null };
 
 export interface BillingGateway {
-  readonly name: 'paymob' | 'fake';
+  readonly name: 'paymob' | 'fake' | 'off';
   checkout(input: CheckoutInput): Promise<{ url: string; orderId: string }>;
   chargeSavedCard(input: Omit<CheckoutInput, 'method' | 'returnUrl'> & { token: string }): Promise<ChargeResult>;
   /** Checks the signature; null when it does not match. */
@@ -250,9 +250,30 @@ function int(v: string | undefined): number | null {
   return v && Number.isInteger(n) && n > 0 ? n : null;
 }
 
-/** BILLING_PROVIDER: paymob (production default) or fake (default elsewhere; never in production). */
+/** Payments are not open yet: nothing can be charged, and BillingService gives everyone full access. */
+class OffGateway implements BillingGateway {
+  readonly name = 'off' as const;
+  async checkout(): Promise<never> {
+    throw new Error('Payments are not open yet.');
+  }
+  async chargeSavedCard(): Promise<never> {
+    throw new Error('Payments are not open yet.');
+  }
+  parseCallback(): null {
+    return null;
+  }
+}
+
+/**
+ * BILLING_PROVIDER:
+ * - `paymob`: real payments.
+ * - `off`: payments not open yet; companies use everything free and no trial runs out.
+ * - `fake`: a stand-in for development (never in production).
+ * When empty: in production, paymob if PAYMOB_SECRET_KEY is set and off if not; fake elsewhere.
+ */
 export function createBillingGateway(env: NodeJS.ProcessEnv = process.env): BillingGateway {
-  const name = env.BILLING_PROVIDER ?? (env.NODE_ENV === 'production' ? 'paymob' : 'fake');
+  const name = env.BILLING_PROVIDER || (env.NODE_ENV === 'production' ? (env.PAYMOB_SECRET_KEY ? 'paymob' : 'off') : 'fake');
+  if (name === 'off') return new OffGateway();
   const apiUrl = (env.API_PUBLIC_URL ?? `http://localhost:${env.PORT ?? 3000}`).replace(/\/$/, '') + '/api/v1';
   if (name === 'fake') {
     if (env.NODE_ENV === 'production') throw new Error('BILLING_PROVIDER=fake is not allowed in production.');

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { Auth } from '../core/auth';
 import { Billing, METHOD_LABELS, type BankDetails, type Cycle, type Invoice, type PlansInfo } from '../core/billing';
+import { Site } from '../core/site';
 import { DatePipe, EgpPipe, I18n, TPipe } from '../core/i18n';
 
 type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
@@ -35,6 +36,12 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
         <div class="alert danger" role="alert">{{ message(e) }}</div>
       } @else if (!billing.status.hasValue()) {
         <div class="skeleton" style="height: 180px"></div>
+      } @else if (!billing.status.value()!.paymentsOpen) {
+        <section class="card">
+          <h2 class="h2">{{ 'بصمة مجاني دلوقتي' | t: 'Basma is free for now' }}</h2>
+          <p>{{ 'إحنا في فترة الإطلاق: كل المميزات مفتوحة لشركتك من غير حد لعدد الموظفين، ومش محتاج تعمل حاجة.' | t: 'This is the launch period: every feature is open to your company with no employee limit, and there is nothing for you to do.' }}</p>
+          <p class="muted">{{ 'لما الاشتراكات تفتح هيبقى معاك 14 يوم كاملين تختار فيهم باقة من هنا.' | t: 'When subscriptions open you will have a full 14 days to choose a plan here.' }}</p>
+        </section>
       } @else {
         @let s = billing.status.value()!;
         <section class="card current">
@@ -132,7 +139,9 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
                     }
                   </ul>
                   @if (p.id === 'enterprise') {
-                    <a class="btn" href="mailto:sales@basma.app">{{ 'كلّمنا' | t: 'Contact us' }}</a>
+                    @if (site.contactEmail(); as email) {
+                      <a class="btn" [href]="'mailto:' + email">{{ 'كلّمنا' | t: 'Contact us' }}</a>
+                    }
                   } @else if (p.id === 'starter') {
                     <button type="button" class="btn" (click)="choose('starter')" [disabled]="busy() || (s.plan === 'starter' && s.status === 'active') || s.activeEmployees > (p.maxEmployees ?? 0)">
                       {{ (s.plan === 'starter' && s.status === 'active' ? 'باقتك الحالية' : 'انزل للمجانية') | t: (s.plan === 'starter' && s.status === 'active' ? 'Current plan' : 'Switch to free') }}
@@ -259,6 +268,7 @@ export class BillingPage {
   private readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
   protected readonly billing = inject(Billing);
+  protected readonly site = inject(Site);
 
   /** ?payment=success|failed after coming back from the payment page. */
   readonly payment = input<string>();

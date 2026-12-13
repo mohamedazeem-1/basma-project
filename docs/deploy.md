@@ -1,7 +1,8 @@
 # Deploying Basma
 
 One server runs everything with Docker Compose: PostgreSQL, the API, the website behind Caddy
-(which gets and renews the HTTPS certificate by itself), and a job that backs everything up daily. The website and the API share one address:
+(which gets and renews the HTTPS certificate by itself), and a job that backs everything up daily.
+The website and the API share one address:
 `https://<domain>/` is the site and `https://<domain>/api/v1` the API, so there is no CORS between
 them and Paymob's callback goes to the same address.
 
@@ -11,20 +12,22 @@ them and Paymob's callback goes to the same address.
   Docker Engine and the Compose plugin installed, and ports 80 and 443 open.
   Under Law 151/2020 the server's country matters: see `docs/legal-review.md`.
 - A domain whose DNS **A record** points at the server.
-- The accounts whose keys go in the settings: Resend (email), Paymob (payments), Expo (phone
-  notifications), a storage bucket in another place for backups (Cloudflare R2 or Backblaze B2),
-  Sentry (error alerts), an uptime monitor, and optionally Twilio (SMS sign-in).
+  Without a domain yet, use the server's IP as `203-0-113-10.sslip.io`: it works over HTTPS at
+  once, and you can change to a real domain later.
+
+Nothing else is needed to launch. Payments, email, SMS, error alerts and off-site backups are
+turned on later, one by one: see [Turning services on](#turning-services-on).
 
 ## First deploy
 
 ```bash
 git clone https://github.com/mohamedazeem-1/basma-project.git basma && cd basma
-cp deploy/production.env.example deploy/.env
-nano deploy/.env        # fill in every value; generate secrets with openssl as the file says
-                        # (avoid $ in values: Docker Compose reads it as a variable)
+sh deploy/setup.sh      # asks for the address and a contact email; makes every secret itself
 docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
 docker compose -f docker-compose.prod.yml --env-file deploy/.env logs -f api
 ```
+
+Copy `deploy/.env` to a password manager right away (see below why).
 
 On start the API applies the database migrations, loads the Egypt rule pack, checks its settings
 and refuses to start if any is missing or still an example (the log lists every problem at once).
@@ -36,6 +39,33 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env exec api node d
 
 It prints a one-time password and a two-factor key for an authenticator app; the admin panel is
 at `https://<domain>/admin`.
+
+## Turning services on
+
+Each one stays off until its settings are in `deploy/.env`; then run the `up -d` command again.
+
+| Service | While it is off | Settings |
+|---|---|---|
+| Payments (Paymob) | Every company uses everything free, with no employee limit; the site says so. Trials do not run down. | `PAYMOB_*` |
+| Email (Resend) | No welcome or "forgot password" emails. The page gives `CONTACT_EMAIL`; you make the link (below). | `MAIL_PROVIDER=resend`, `RESEND_API_KEY`, `MAIL_FROM` |
+| SMS (Twilio) | Sign-in is by email and password only. | `SMS_PROVIDER=twilio`, `TWILIO_*` |
+| Error alerts (Sentry) | Errors go only to the log. | `SENTRY_DSN` |
+| Off-site backups | Daily backups stay on this server only, and are lost with it. **Turn this on first.** | `BACKUP_S3_*` |
+
+The day the Paymob keys go in, every company has a full 14 days to choose a plan; after that the
+usual grace period and read-only rules apply. Tell companies beforehand.
+
+Someone forgot their password while email is off: make sure it is really them (they write from the
+account's email), then make a link that works once, for two hours, and send it to them:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec api node dist/db/reset-link.js person@company.com
+```
+
+## Changing the address
+
+Point the new domain at the server, change `SITE_ADDRESS` in `deploy/.env`, and run the `up -d`
+command again. People sign in again at the new address; nothing else changes.
 
 ## Updating
 

@@ -15,5 +15,6 @@ import { createMailProvider, MAIL_PROVIDER } from '../mail/mail.js';
     { provide: SMS_PROVIDER, useFactory: () => createSmsProvider() },
     { provide: MAIL_PROVIDER, useFactory: () => createMailProvider() },
   ],
+  exports: [AccountEmailService],
 })
 export class AuthModule {}

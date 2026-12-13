@@ -20,12 +20,14 @@ export function checkProductionConfig(env: NodeJS.ProcessEnv = process.env, log 
     errors.push('DATA_ENCRYPTION_KEY must be 32 random bytes in base64.');
   }
   if (!https(env.APP_URL)) errors.push('APP_URL must be the website address, starting with https:// (links in emails use it).');
-  if (!https(env.API_PUBLIC_URL)) errors.push('API_PUBLIC_URL must be the public API address, starting with https:// (Paymob calls it back).');
+  if (!https(env.API_PUBLIC_URL)) errors.push('API_PUBLIC_URL must be the public API address, starting with https:// (payment callbacks and links use it).');
   const origins = (env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!origins.length || origins.some((o) => !https(o))) errors.push('CORS_ORIGINS must list the website address(es), each starting with https://.');
 
-  if (!env.MAIL_PROVIDER) warnings.push('MAIL_PROVIDER is not set: "forgot password" and welcome emails are off.');
-  if (!env.SMS_PROVIDER) warnings.push('SMS_PROVIDER is not set: sign-in by mobile number is off.');
+  if (!env.MAIL_PROVIDER || env.MAIL_PROVIDER === 'off') warnings.push('MAIL_PROVIDER is not set: "forgot password" and welcome emails are off.');
+  if (!env.SMS_PROVIDER || env.SMS_PROVIDER === 'off') warnings.push('SMS_PROVIDER is not set: sign-in by mobile number is off.');
+  if (!env.PAYMOB_SECRET_KEY && env.BILLING_PROVIDER !== 'paymob') warnings.push('Payments are off: every company uses Basma free until the PAYMOB_ settings are filled in.');
+  if (!env.CONTACT_EMAIL) warnings.push('CONTACT_EMAIL is not set: the website shows no way to contact you.');
   if (!env.SENTRY_DSN) warnings.push('SENTRY_DSN is not set: errors only go to the log; nobody is alerted.');
   if (!env.TRUST_PROXY) warnings.push('TRUST_PROXY is not set: behind a proxy, rate limits see the proxy, not each visitor.');
 

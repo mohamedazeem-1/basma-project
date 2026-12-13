@@ -340,7 +340,7 @@ export class Shell {
   /** Trial days (owner only), a payment due, or a read-only account (everyone). */
   protected readonly banner = computed(() => {
     const s = this.billing.status.value();
-    if (!s) return null;
+    if (!s || !s.paymentsOpen) return null;
     const t = (ar: string, en: string) => this.i18n.t(ar, en);
     if (s.status === 'read_only') {
       return { tone: 'danger', text: t('الحساب للقراءة بس لحد ما الاشتراك يتدفع. بياناتك كلها موجودة.', 'The account is read-only until the subscription is paid. All data is kept.'), action: t('ادفع دلوقتي', 'Pay now') };

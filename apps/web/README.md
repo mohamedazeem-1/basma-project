@@ -59,9 +59,12 @@ can't use.
 
 ## Search engines and link previews
 
-- The site's address is `https://basma.app` in four places: `SITE_URL` in `src/app/core/seo.ts`,
-  the Open Graph tags and canonical link in `src/index.html`, `public/robots.txt` and
-  `public/sitemap.xml`. Change all four if the domain differs.
+- `https://basma.app` in `src/index.html`, `public/robots.txt` and `public/sitemap.xml` is a
+  placeholder: the web container replaces it with `SITE_ADDRESS` when it starts
+  (`infra/caddy/start.sh`). `Seo` uses the address the site is open at.
+- `GET /site` (`src/app/core/site.ts`) tells the site whether payments are open, whether password
+  reset emails work, and the contact address. While payments are off, the pricing section, sign-up
+  and the subscription page say Basma is free.
 - `index.html` carries the home page's title, description and Open Graph tags, because WhatsApp,
   Facebook, LinkedIn and X read the HTML without running the app. The preview image is
   `public/og-image.png` (1200×630); `public/apple-touch-icon.png` is the home-screen icon.

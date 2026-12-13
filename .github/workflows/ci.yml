@@ -56,3 +56,11 @@ jobs:
         run: docker build -f apps/web/Dockerfile -t basma-web .
       - name: Backup image
         run: docker build -t basma-backup infra/backup
+      - name: First launch with no service keys (as docs/deploy.md says)
+        run: |
+          sh deploy/setup.sh 127-0-0-1.sslip.io ci@example.com
+          compose="docker compose -f docker-compose.prod.yml --env-file deploy/.env"
+          $compose up -d --no-build --wait --wait-timeout 180 || { $compose logs; exit 1; }
+          $compose exec -T api wget -qO- http://127.0.0.1:3000/api/v1/site | tee /dev/stderr | grep -q '"paymentsOpen":false'
+          $compose exec -T web grep -q 'https://127-0-0-1.sslip.io/og-image.png' /srv/index.html
+          $compose exec -T backup backup

@@ -12,13 +12,15 @@ export interface LegalSection {
   bullets?: T[];
 }
 
-/** Fill in before launch: the legal entity, its address, the contact address and where data lives. */
+/**
+ * Fill in before launch: the legal entity, its address and where data lives. The contact address
+ * comes from the server's CONTACT_EMAIL setting.
+ */
 export const LEGAL = {
   /** The company that runs Basma, as registered. */
   entity: ['بصمة', 'Basma'] as T,
   /** Commercial registration and address, shown at the end of both pages. Empty = hidden. */
   address: ['', ''] as T,
-  email: 'sales@basma.app',
   /** Where the servers are. */
   hosting: ['عند مزوّد استضافة سحابي متعاقدين معاه', 'with a cloud hosting provider under contract'] as T,
   updated: '2026-12-09',

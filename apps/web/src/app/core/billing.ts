@@ -73,6 +73,8 @@ export interface BillingStatus {
   cycle: Cycle;
   status: SubStatus;
   readOnly: boolean;
+  /** False while payments are not open yet: everything is free. */
+  paymentsOpen: boolean;
   trialEndsAt: string | null;
   periodStart: string | null;
   periodEnd: string | null;

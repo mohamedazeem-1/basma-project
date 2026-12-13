@@ -107,6 +107,8 @@ export interface BillingStatus {
   cycle: Cycle;
   status: Status;
   readOnly: boolean;
+  /** False while payments are not open yet: everything is free and nothing can be paid. */
+  paymentsOpen: boolean;
   trialEndsAt: string | null;
   periodStart: string | null;
   periodEnd: string | null;
@@ -224,8 +226,14 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     clearInterval(this.timer);
   }
 
+  /** False with BILLING_PROVIDER=off (the launch period, before Paymob is set up). */
+  get paymentsOpen(): boolean {
+    return this.gateway.name !== 'off';
+  }
+
   plans() {
     return {
+      paymentsOpen: this.paymentsOpen,
       currency: 'EGP',
       vatRate: VAT_RATE,
       annualMonthsBilled: ANNUAL_MONTHS_BILLED,
@@ -245,6 +253,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
 
   /** Plan and status for the access guard, cached briefly. */
   async access(companyId: string): Promise<CachedSub> {
+    if (!this.paymentsOpen) return { plan: TRIAL_PLAN, status: 'active', at: Date.now() };
     const hit = this.cache.get(companyId);
     if (hit && Date.now() - hit.at < Number(process.env.BILLING_CACHE_MS ?? 15_000)) return hit;
     const r = await this.db.tenant(companyId, (tx) => tx.query('select plan, status from subscriptions where company_id = $1', [companyId]));
@@ -275,7 +284,8 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
         planNameEn: plan.nameEn,
         cycle: s.cycle,
         status: s.status,
-        readOnly: s.status === 'read_only',
+        readOnly: this.paymentsOpen && s.status === 'read_only',
+        paymentsOpen: this.paymentsOpen,
         trialEndsAt: iso(s.trial_ends_at),
         periodStart: s.period_start ? dateText(s.period_start) : null,
         periodEnd: s.period_end ? dateText(s.period_end) : null,
@@ -353,6 +363,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
 
   /** Choose a plan: Starter switches at once; paid plans make an invoice and a payment link. */
   checkout(user: AuthUser, dto: CheckoutDto) {
+    this.assertOpen();
     const cycle: Cycle = dto.cycle ?? 'monthly';
     const method = dto.method ?? 'card';
     return this.db.tenant(user.companyId, async (tx) => {
@@ -390,8 +401,13 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  private assertOpen(): void {
+    if (!this.paymentsOpen) throw new HttpException('Subscriptions are not open yet. Everything is free for now.', 409);
+  }
+
   /** A payment link for an invoice that is still open (a renewal that was not collected). */
   pay(user: AuthUser, id: string, dto: PayInvoiceDto) {
+    this.assertOpen();
     return this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query(`select * from invoices where id = $1 for update`, [id]);
       const inv = r.rows[0];
@@ -502,6 +518,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
 
   /** Ends trials, renews periods, retries failed charges and turns accounts read-only. */
   async runCycle(now: Date): Promise<{ companies: number }> {
+    if (!this.paymentsOpen) return this.holdTrials(now);
     const due = await this.db.transaction(async (tx) => (await tx.query('select company_id from billing_due($1)', [now])).rows.map((r) => r.company_id as string));
     for (const companyId of due) {
       try {
@@ -512,6 +529,24 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       this.cache.delete(companyId);
     }
     return { companies: due.length };
+  }
+
+  /**
+   * While payments are closed no trial runs down: each is kept at least TRIAL_DAYS long, so on
+   * the day payments open every company still has a full trial to choose a plan.
+   */
+  private async holdTrials(now: Date): Promise<{ companies: number }> {
+    const soon = new Date(now.getTime() + TRIAL_DAYS * DAY);
+    const until = new Date(soon.getTime() + DAY);
+    const due = await this.db.transaction(async (tx) => (await tx.query('select company_id from billing_due($1)', [soon])).rows.map((r) => r.company_id as string));
+    let companies = 0;
+    for (const companyId of due) {
+      const r = await this.db.tenant(companyId, (tx) =>
+        tx.query(`update subscriptions set trial_ends_at = $2, updated_at = now() where company_id = $1 and status = 'trialing'`, [companyId, until]),
+      );
+      companies += r.rowCount ?? 0;
+    }
+    return { companies };
   }
 
   private async advance(tx: Tx, companyId: string, now: Date): Promise<void> {

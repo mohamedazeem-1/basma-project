@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, I18n, TPipe, type Lang } from '../core/i18n';
+import { Site } from '../core/site';
 import { Logo } from '../shared/icon';
 import { LEGAL, PRIVACY, TERMS, type LegalSection } from './legal-text';
 
@@ -27,7 +28,7 @@ import { LEGAL, PRIVACY, TERMS, type LegalSection } from './legal-text';
           @for (p of s.paragraphs ?? []; track $index; let lastP = $last) {
             <p>
               {{ pick(p) }}
-              @if (last && lastP) { <a class="ltr" [href]="'mailto:' + legal.email">{{ legal.email }}</a>. }
+              @if (last && lastP && site.contactEmail()) { <a class="ltr" [href]="'mailto:' + site.contactEmail()">{{ site.contactEmail() }}</a>. }
             </p>
           }
           @if (s.bullets?.length) {
@@ -61,6 +62,7 @@ import { LEGAL, PRIVACY, TERMS, type LegalSection } from './legal-text';
 })
 export class LegalPage {
   protected readonly i18n = inject(I18n);
+  protected readonly site = inject(Site);
   protected readonly legal = LEGAL;
   /** From the route data. */
   readonly page = input<'privacy' | 'terms'>('privacy');
