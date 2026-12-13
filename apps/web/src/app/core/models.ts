@@ -22,6 +22,8 @@ export interface CompanySettings {
   workEnd: string;
   graceMinutes: number;
   weekendDays: number[];
+  /** Everyone works remotely: one-tap check-in, no office code. */
+  remoteWork?: boolean;
   geofence: { lat: number; lng: number; radiusM: number } | null;
   requireGeofence: boolean;
   casualLeaveDaysPerYear: number;

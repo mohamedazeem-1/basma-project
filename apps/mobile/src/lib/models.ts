@@ -19,6 +19,7 @@ export interface CompanySettings {
   workEnd: string;
   graceMinutes: number;
   weekendDays: number[];
+  remoteWork?: boolean;
   geofence: { lat: number; lng: number; radiusM: number } | null;
   requireGeofence: boolean;
 }

@@ -107,6 +107,16 @@ describe('contracts', () => {
     assert.equal(r.body.record.withinGeofence, null);
     assert.equal((await api.call('POST', '/attendance/check-in', { token: mona, body: { method: 'gps' } })).status >= 400, true, 'on-site staff still need a location');
   });
+
+  test('in a remote company everyone checks in with one tap', async () => {
+    assert.equal((await api.call('GET', '/attendance/consent', { token: mona })).body.remote, false);
+    assert.equal((await api.call('PATCH', '/company', { token: owner, body: { settings: { remoteWork: true } } })).status, 200);
+    assert.equal((await api.call('GET', '/attendance/consent', { token: mona })).body.remote, true);
+    const r = await api.call('POST', '/attendance/check-in', { token: mona, body: { method: 'gps' } });
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.body.record.withinGeofence, null);
+    await api.call('PATCH', '/company', { token: owner, body: { settings: { remoteWork: false } } });
+  });
 });
 
 describe('assets', () => {

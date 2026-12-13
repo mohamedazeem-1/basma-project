@@ -18,6 +18,7 @@ interface Form {
   workEnd: string;
   graceMinutes: number;
   weekend: string;
+  remoteWork: boolean;
   geofenceOn: boolean;
   lat: number | null;
   lng: number | null;
@@ -152,7 +153,11 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
         </section>
 
         <section class="card">
-          <h2 class="h3">{{ 'البصمة من الموبايل والإجازات' | t: 'Mobile check-in and leave' }}</h2>
+          <h2 class="h3">{{ 'تسجيل الحضور والإجازات' | t: 'Check-in and leave' }}</h2>
+          <label class="check"><input type="checkbox" name="remoteWork" [(ngModel)]="m().remoteWork" />{{ 'شركتنا شغالة ريموت ومفيش مكتب' | t: 'We work remotely, with no office' }}</label>
+          @if (m().remoteWork) {
+            <p class="caption">{{ 'كل موظف بيسجّل حضوره وانصرافه بضغطة واحدة من مكانه، من غير موقع ولا سيلفي ولا كود. التأخير بيتحسب على مواعيد الشغل عادي.' | t: 'Everyone checks in and out with one tap from wherever they are, with no location, selfie or code. Lateness still follows the working hours.' }}</p>
+          } @else {
           <label class="check"><input type="checkbox" name="geoOn" [(ngModel)]="m().geofenceOn" />{{ 'حدّد مكان المكتب للبصمة بالـGPS' | t: 'Set the office location for GPS check-in' }}</label>
           @if (m().geofenceOn) {
             <div class="form-grid">
@@ -164,6 +169,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
               <button class="btn sm" type="button" (click)="useMyLocation()">{{ 'استخدم مكاني الحالي' | t: 'Use my current location' }}</button>
               <label class="check"><input type="checkbox" name="req" [(ngModel)]="m().requireGeofence" />{{ 'ارفض البصمة من برّه المكتب' | t: 'Reject check-ins outside the office' }}</label>
             </div>
+          }
           }
           <label class="field">
             <span class="label">{{ 'أيام الإجازة العارضة في السنة' | t: 'Casual leave days a year' }}</span>
@@ -276,6 +282,7 @@ export class CompanySettings {
           workEnd: f.workEnd,
           graceMinutes: Number(f.graceMinutes),
           weekendDays,
+          remoteWork: f.remoteWork,
           geofence: f.geofenceOn && f.lat !== null && f.lng !== null ? { lat: Number(f.lat), lng: Number(f.lng), radiusM: Number(f.radiusM) } : null,
           requireGeofence: f.geofenceOn && f.requireGeofence,
           casualLeaveDaysPerYear: Number(f.casualLeaveDaysPerYear),
@@ -312,6 +319,7 @@ export class CompanySettings {
       workEnd: s?.workEnd ?? '17:00',
       graceMinutes: s?.graceMinutes ?? 15,
       weekend: wk ?? 'custom',
+      remoteWork: s?.remoteWork ?? false,
       geofenceOn: !!s?.geofence,
       lat: s?.geofence?.lat ?? null,
       lng: s?.geofence?.lng ?? null,

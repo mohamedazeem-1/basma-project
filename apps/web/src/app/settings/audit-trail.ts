@@ -126,6 +126,7 @@ const FIELD: Record<string, [string, string]> = {
   'settings.workEnd': ['نهاية الدوام', 'Work ends'],
   'settings.graceMinutes': ['سماحية التأخير', 'Grace minutes'],
   'settings.weekendDays': ['أيام الإجازة الأسبوعية', 'Weekend'],
+  'settings.remoteWork': ['الشركة شغالة ريموت', 'Remote company'],
   'settings.geofence': ['نطاق الموقع', 'Geofence'],
   'settings.requireGeofence': ['الحضور من الموقع بس', 'Require geofence'],
   'settings.casualLeaveDaysPerYear': ['أيام العارضة', 'Casual leave days'],

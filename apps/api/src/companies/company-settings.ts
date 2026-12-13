@@ -10,6 +10,8 @@ export interface CompanySettings {
   graceMinutes: number;
   /** Weekly rest days, 0 = Sunday … 6 = Saturday. Friday and Saturday by default. */
   weekendDays: number[];
+  /** Nobody works from an office: everyone checks in with one tap, with no location, selfie or code. */
+  remoteWork: boolean;
   /** Office location for GPS check-in. */
   geofence: { lat: number; lng: number; radiusM: number } | null;
   /** Reject GPS check-ins outside the geofence (otherwise they are accepted and flagged). */
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   workEnd: '17:00',
   graceMinutes: 15,
   weekendDays: [5, 6],
+  remoteWork: false,
   geofence: null,
   requireGeofence: false,
   casualLeaveDaysPerYear: 6,

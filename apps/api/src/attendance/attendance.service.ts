@@ -123,13 +123,15 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     clearInterval(this.purgeTimer);
   }
 
-  consent(user: AuthUser): Promise<{ consent: AttendanceConsent | null; version: string }> {
+  /** The employee's answer, and whether they are asked at all: remote staff check in with one tap. */
+  consent(user: AuthUser): Promise<{ consent: AttendanceConsent | null; version: string; remote: boolean }> {
     const employeeId = this.ownEmployee(user);
     return this.db.tenant(user.companyId, async (tx) => {
       const r = await tx.query('select granted, policy_version, decided_at from attendance_consents where employee_id = $1', [employeeId]);
       const row = r.rows[0];
       return {
         version: CONSENT_VERSION,
+        remote: await this.worksRemotely(tx, employeeId, await this.companies.settings(tx)),
         consent: row ? { granted: row.granted, decidedAt: row.decided_at.toISOString(), current: row.policy_version === CONSENT_VERSION } : null,
       };
     });
@@ -384,6 +386,12 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /** The whole company works remotely, or this employee's contract says so. */
+  private async worksRemotely(tx: Tx, employeeId: string, settings: CompanySettings): Promise<boolean> {
+    if (settings.remoteWork) return true;
+    return (await tx.query('select work_mode from employees where id = $1', [employeeId])).rows[0]?.work_mode === 'remote';
+  }
+
   private async assertConsent(tx: Tx, employeeId: string): Promise<void> {
     const r = await tx.query('select granted from attendance_consents where employee_id = $1', [employeeId]);
     if (!r.rows[0]?.granted) {
@@ -405,9 +413,9 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
       if (at < now - MAX_OFFLINE_DAYS * 86_400_000) throw new BadRequestException(`Punches older than ${MAX_OFFLINE_DAYS} days must be added by HR.`);
     }
     // GPS punches need the employee's consent to location; the QR code does not take any.
-    const remote = (await tx.query('select work_mode from employees where id = $1', [employeeId])).rows[0]?.work_mode === 'remote';
-    if (!trusted && ev.method === 'gps' && !(remote && ev.lat === undefined)) await this.assertConsent(tx, employeeId);
     const settings = await this.companies.settings(tx);
+    const remote = await this.worksRemotely(tx, employeeId, settings);
+    if (!trusted && ev.method === 'gps' && !(remote && ev.lat === undefined)) await this.assertConsent(tx, employeeId);
     const withinGeofence = remote && ev.method === 'gps' ? null : this.checkLocation(companyId, settings, ev);
 
     if (ev.clientRef) {

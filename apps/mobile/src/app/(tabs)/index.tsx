@@ -9,7 +9,7 @@ import { cairoToday, hhmm } from '@/lib/dates';
 import { errorText } from '@/lib/errors';
 import { LEAVE_STATUS, LEAVE_TYPE, useI18n } from '@/lib/i18n';
 import type { AttendanceRecord, LeaveBalance, LeaveRequest, Onboarding, Payslip } from '@/lib/models';
-import { loadConsent } from '@/lib/consent';
+import { loadConsent, worksRemotely } from '@/lib/consent';
 import { currentPosition, pendingPunches, punch, syncPunches } from '@/lib/punch';
 import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
@@ -20,6 +20,8 @@ interface HomeData {
   slip: Payslip | null;
   requests: LeaveRequest[];
   queued: number;
+  /** No office: one tap, no location or selfie. */
+  remote: boolean;
   team: { present: number; total: number; late: number; onLeave: number } | null;
   unread: number;
   /** Open new-hire checklist (documents and first week), if any. */
@@ -53,9 +55,10 @@ export default function Home() {
       api.get<{ unread: number }>('/notifications/unread').then((r) => r.unread).catch(() => 0),
       isEmployee ? api.get<Onboarding>('/onboarding/me').catch(() => null) : Promise.resolve(null),
     ]);
+    const remote = isEmployee ? await loadConsent().then(worksRemotely) : false;
     const mine = onboarding?.tasks.filter((x) => x.phase !== 'before') ?? [];
     const ob = mine.length && mine.some((x) => !x.doneAt) ? { done: mine.filter((x) => x.doneAt).length, total: mine.length } : null;
-    return { today: records.find((r) => r.employeeId === user?.employeeId) ?? null, balance, slip: slips[0] ?? null, requests: requests.slice(0, 3), queued: await pendingPunches(), team, unread, onboarding: ob };
+    return { today: records.find((r) => r.employeeId === user?.employeeId) ?? null, balance, slip: slips[0] ?? null, requests: requests.slice(0, 3), queued: await pendingPunches(), remote, team, unread, onboarding: ob };
   });
 
   const today = data?.today ?? null;
@@ -69,17 +72,18 @@ export default function Home() {
   async function onPunch() {
     setMessage(null);
     const consent = await loadConsent();
+    if (await worksRemotely()) return punchGps(true);
     if (!consent || !consent.current) return router.push({ pathname: '/consent', params: { next: 'checkin' } });
     if (!consent.granted) return router.push({ pathname: '/scan', params: { kind } });
     if (kind === 'in') return router.push('/selfie');
     await punchGps();
   }
 
-  async function punchGps() {
+  async function punchGps(remote = false) {
     setBusy(true);
     setMessage(null);
     try {
-      const pos = await currentPosition();
+      const pos = remote ? {} : await currentPosition();
       const r = await punch(kind, { method: 'gps', ...pos });
       if (r.status === 'queued') {
         setMessage({ tone: 'warning', text: t(`اتسجّلت بصمتك وانت من غير نت (${time(r.at)}). هتتبعت لوحدها أول ما النت يرجع.`, `Saved offline at ${time(r.at)}. It will be sent when you are back online.`) });
@@ -167,7 +171,7 @@ export default function Home() {
                 {t(`الدوام من ${hhmm(settings.workStart, lang)} لـ ${hhmm(settings.workEnd, lang)}`, `Hours ${hhmm(settings.workStart, lang)} – ${hhmm(settings.workEnd, lang)}`)}
               </Text>
             ) : null}
-            {!done ? (
+            {!done && data && !data.remote ? (
               <Link href={{ pathname: '/scan', params: { kind } }} asChild>
                 <Pressable accessibilityRole="link">
                   <Text v="label" style={{ color: '#5EEAD4', textDecorationLine: 'underline' }}>

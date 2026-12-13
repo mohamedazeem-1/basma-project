@@ -7,7 +7,7 @@ import type { AttendanceRecord } from '../core/models';
 import { Icon } from '../shared/icon';
 
 type Kind = 'in' | 'out';
-type How = { method: 'gps'; lat: number; lng: number } | { method: 'qr'; qrToken: string };
+type How = { method: 'gps'; lat?: number; lng?: number } | { method: 'qr'; qrToken: string };
 interface Consent {
   granted: boolean;
   /** False when the wording changed since the employee answered. */
@@ -28,6 +28,7 @@ function cairoDay(at = new Date()): string {
 /**
  * Checking in and out from the browser, with the same steps as the phone app: consent once, then
  * location and a selfie to check in, location to check out, or the office QR code for either.
+ * Remote staff have no office to prove: one tap, and nothing is collected.
  * The camera and location need HTTPS (or localhost).
  */
 @Component({
@@ -53,9 +54,9 @@ function cairoDay(at = new Date()): string {
           <button type="button" class="btn go" [disabled]="!ready() || busy()" (click)="start()">
             {{ busy() ? i18n.t('لحظة…', 'One moment…') : kind() === 'in' ? i18n.t('سجّل حضورك', 'Check in') : i18n.t('سجّل انصرافك', 'Check out') }}
           </button>
-          <button type="button" class="text" [disabled]="!ready() || busy()" (click)="show('scan')">{{ 'أو امسح كود المكتب' | t: 'Or scan the office code' }}</button>
+          @if (ready() && !remote()) { <button type="button" class="text" [disabled]="busy()" (click)="show('scan')">{{ 'أو امسح كود المكتب' | t: 'Or scan the office code' }}</button> }
         }
-        @if (consent.value()?.consent) {
+        @if (consent.hasValue() && consent.value().consent && !remote()) {
           <button type="button" class="text small" (click)="show('consent')">{{ 'موافقة الموقع والسيلفي' | t: 'Location and selfie consent' }}</button>
         }
       </div>
@@ -145,7 +146,8 @@ export class PunchCard {
     params: () => this.auth.user()?.employeeId ?? undefined,
     loader: ({ params: employeeId }) => this.api.get<AttendanceRecord[]>('/attendance', { employeeId, from: cairoDay(new Date(Date.now() - 86_400_000)), to: cairoDay() }),
   });
-  protected readonly consent = resource({ loader: () => this.api.get<{ consent: Consent | null }>('/attendance/consent') });
+  protected readonly consent = resource({ loader: () => this.api.get<{ consent: Consent | null; remote: boolean }>('/attendance/consent') });
+  protected readonly remote = computed(() => this.consent.hasValue() && this.consent.value().remote);
   protected readonly ready = computed(() => this.records.hasValue() && this.consent.hasValue());
 
   private readonly today = computed(() => (this.records.hasValue() ? this.records.value() : []).find((r) => r.workDate === cairoDay(this.now())) ?? null);
@@ -184,7 +186,8 @@ export class PunchCard {
   protected start(): void {
     this.notice.set(null);
     const consent = this.consent.value()?.consent;
-    if (!consent?.current) this.show('consent');
+    if (this.remote()) void this.run(async () => void (await this.send({ method: 'gps' })));
+    else if (!consent?.current) this.show('consent');
     else if (!consent.granted) this.show('scan');
     else if (this.kind() === 'in') this.show('selfie');
     else void this.run(async () => void (await this.send(await this.position())));
@@ -207,7 +210,7 @@ export class PunchCard {
   protected answer(granted: boolean): Promise<void> {
     return this.run(async () => {
       const first = !this.consent.value()?.consent?.current;
-      this.consent.set(await this.api.post<{ consent: Consent }>('/attendance/consent', { granted }));
+      this.consent.set({ ...(await this.api.post<{ consent: Consent }>('/attendance/consent', { granted })), remote: false });
       // The first answer came from tapping "check in": carry on with it.
       if (!first || this.finished()) this.hide();
       else if (!granted) this.show('scan');

@@ -29,7 +29,7 @@ const KEY = 'basma.firstSteps.hidden';
           </li>
           <li [class.done]="office()">
             <span class="mark">@if (office()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'حدّد مكان المكتب ومواعيد الشغل' | t: 'Set the office location and hours' }}</b><span>{{ 'عشان تعرف مين بصم من برّه ومين اتأخر.' | t: 'To know who checked in from outside and who was late.' }}</span></div>
+            <div><b>{{ 'حدّد مواعيد الشغل ومكانه' | t: 'Set your working hours and place' }}</b><span>{{ 'مكان المكتب، أو إن الشركة شغالة ريموت.' | t: 'The office location, or that you work remotely.' }}</span></div>
             @if (!office()) { <a class="btn sm" routerLink="/app/settings">{{ 'الإعدادات' | t: 'Settings' }}</a> }
           </li>
           <li [class.done]="attendance()">
@@ -69,7 +69,7 @@ export class FirstSteps {
   readonly employees = input(false);
   readonly attendance = input(false);
   readonly payroll = input(false);
-  protected readonly office = computed(() => !!this.auth.company()?.settings.geofence);
+  protected readonly office = computed(() => !!this.auth.company()?.settings.geofence || !!this.auth.company()?.settings.remoteWork);
   protected readonly done = computed(() => [this.employees(), this.office(), this.attendance(), this.payroll()].filter(Boolean).length);
 
   private readonly hiddenFor = signal(read());

@@ -10,6 +10,7 @@ export interface AttendanceConsent {
 }
 
 const KEY = 'attendanceConsent';
+const REMOTE_KEY = 'attendanceRemote';
 
 /**
  * The employee's answer on the consent screen. Read from the server, with the last known
@@ -17,12 +18,18 @@ const KEY = 'attendanceConsent';
  */
 export async function loadConsent(): Promise<AttendanceConsent | null> {
   try {
-    const r = await api.get<{ consent: AttendanceConsent | null }>('/attendance/consent');
+    const r = await api.get<{ consent: AttendanceConsent | null; remote?: boolean }>('/attendance/consent');
+    await prefs.set(REMOTE_KEY, !!r.remote);
     await prefs.set(KEY, r.consent);
     return r.consent;
   } catch {
     return prefs.get<AttendanceConsent | null>(KEY, null);
   }
+}
+
+/** Remote staff check in with one tap. The answer comes with loadConsent() and is kept for offline use. */
+export function worksRemotely(): Promise<boolean> {
+  return prefs.get<boolean>(REMOTE_KEY, false);
 }
 
 export async function saveConsent(granted: boolean): Promise<AttendanceConsent> {
@@ -33,6 +40,7 @@ export async function saveConsent(granted: boolean): Promise<AttendanceConsent> 
 
 export async function forgetConsent(): Promise<void> {
   await prefs.remove(KEY);
+  await prefs.remove(REMOTE_KEY);
 }
 
 /** Sends the check-in selfie. `uri` is a file URI on phones and a data URI on the web. */

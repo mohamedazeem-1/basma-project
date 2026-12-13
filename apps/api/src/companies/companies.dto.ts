@@ -37,6 +37,7 @@ export class CompanySettingsDto {
   @IsOptional() @Matches(HHMM) workEnd?: string;
   @IsOptional() @IsInt() @Min(0) @Max(120) graceMinutes?: number;
   @IsOptional() @IsArray() @ArrayMaxSize(6) @IsInt({ each: true }) @Min(0, { each: true }) @Max(6, { each: true }) weekendDays?: number[];
+  @IsOptional() @IsBoolean() remoteWork?: boolean;
   @IsOptional() @ValidateNested() @Type(() => GeofenceDto) geofence?: GeofenceDto | null;
   @IsOptional() @IsBoolean() requireGeofence?: boolean;
   @IsOptional() @IsInt() @Min(0) @Max(30) casualLeaveDaysPerYear?: number;

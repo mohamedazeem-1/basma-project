@@ -42,7 +42,7 @@ export async function currentPosition(): Promise<{ lat: number; lng: number }> {
  * Sends a punch now, or keeps it on the phone with its real time when there is no network.
  * The clientRef makes a resend harmless: the API counts it once.
  */
-export async function punch(kind: PunchKind, how: { method: 'gps'; lat: number; lng: number } | { method: 'qr'; qrToken: string }): Promise<PunchOutcome> {
+export async function punch(kind: PunchKind, how: { method: 'gps'; lat?: number; lng?: number } | { method: 'qr'; qrToken: string }): Promise<PunchOutcome> {
   const ev: QueuedPunch = { kind, at: new Date().toISOString(), clientRef: newRef(), ...how };
   try {
     const { at: _at, kind: _k, ...body } = ev;

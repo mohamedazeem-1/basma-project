@@ -40,7 +40,7 @@ function cairoToday(): string {
             @if (team.value()?.holiday; as h) { · <span class="badge accent">{{ i18n.t('إجازة رسمية: ' + h.nameAr, 'Official holiday: ' + h.nameEn) }}</span> }
           </span>
         </div>
-        @if (canQr()) {
+        @if (canQr() && !remote()) {
           <div class="actions">
             <a class="btn" routerLink="/app/attendance/qr">{{ 'شاشة QR للمكتب' | t: 'Office QR screen' }}</a>
           </div>
@@ -91,7 +91,7 @@ function cairoToday(): string {
                   <td>{{ r.record?.checkOut ? (r.record!.checkOut | d: 'time') : '—' }}</td>
                   <td>
                     <span class="method">
-                      {{ method(r.record) }}
+                      {{ method(r.record, r.employee) }}
                       @if (r.record?.selfieId; as sid) {
                         <button class="btn ghost icon-btn" type="button" (click)="openSelfie(r, sid)" [attr.aria-label]="('سيلفي الحضور' | t: 'Check-in selfie') + ' · ' + r.employee.fullName">
                           <app-icon name="camera" [size]="17" />
@@ -197,6 +197,7 @@ export class Attendance {
   protected readonly filter = signal<Filter>('all');
   protected readonly query = signal('');
   protected readonly isHr = computed(() => this.auth.hasRole('owner', 'hr'));
+  protected readonly remote = computed(() => !!this.auth.company()?.settings.remoteWork);
   protected readonly canQr = computed(() => this.auth.hasRole('owner', 'hr', 'manager'));
 
   protected readonly employees = resource({ loader: () => this.api.get<Employee[]>('/employees') });
@@ -251,11 +252,12 @@ export class Attendance {
     return m > 0 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : null;
   }
 
-  protected method(r: AttendanceRecord | null): string {
+  protected method(r: AttendanceRecord | null, e: Employee): string {
     if (!r?.method) return '—';
     if (r.method === 'qr') return this.i18n.t('كود QR في المكتب', 'Office QR code');
     if (r.method === 'manual') return this.i18n.t('تسجيل يدوي', 'Manual entry');
     if (r.withinGeofence === false) return this.i18n.t('الموبايل · برّه المكتب', 'Phone · outside office');
+    if (r.withinGeofence === null && (this.remote() || e.workMode === 'remote')) return this.i18n.t('ريموت', 'Remote');
     return this.i18n.t('الموبايل · GPS', 'Phone · GPS');
   }
 
