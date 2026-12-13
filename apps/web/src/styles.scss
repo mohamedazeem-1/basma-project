@@ -30,6 +30,10 @@ $light: (
   danger-soft: #fee2e2,
   on-danger: #ffffff,
   rating: #b45309,
+  /* Attendance charts: checked for colour blindness and contrast on surface-card. */
+  chart-ontime: #0d9488,
+  chart-late: #d97706,
+  chart-absent: #b91c1c,
   shadow-card: (0 1px 2px rgba(27, 42, 74, 0.06), 0 4px 12px rgba(27, 42, 74, 0.06)),
   shadow-pop: 0 8px 24px rgba(27, 42, 74, 0.14),
 );
@@ -59,6 +63,9 @@ $dark: (
   danger-soft: #3f1515,
   on-danger: #1b0a0a,
   rating: #fbbf24,
+  chart-ontime: #14a193,
+  chart-late: #d48806,
+  chart-absent: #dc4a5a,
   shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5),
   shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.6),
 );

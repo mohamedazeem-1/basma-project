@@ -98,3 +98,26 @@ test('the home page payslip matches the payroll engine and refuses nonsense', as
   assert.ok(r.body.law.minimumWage >= 7000);
   for (const bad of ['', '0', '-5', 'abc', '99999999']) assert.equal((await api.call('GET', `/site/payslip?gross=${bad}`)).status, 400, bad);
 });
+
+test('the dashboard trend counts people due in, ends yesterday, and is for staff only', async () => {
+  const owner = (await api.call('POST', '/auth/register', { body: { acceptTerms: true, companyName: 'Trend Co', ownerName: 'Owner', email: 'owner@trend.test', password: PASSWORD } })).body.accessToken;
+  const hire = await api.call('POST', '/employees', { token: owner, body: { code: 'T-1', fullName: 'Trend Person', hireDate: '2024-01-01', basicSalary: 9000, gender: 'male', login: { email: 'trend@launch.test', password: PASSWORD, role: 'employee' } } });
+  assert.equal(hire.status, 201, hire.text);
+  const days = (await api.call('GET', '/attendance/trend?days=14', { token: owner })).body;
+  assert.equal(days.length, 14);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  assert.ok(days[13].date < today);
+  const work = days.filter((d: any) => ![5, 6].includes(new Date(d.date).getUTCDay()));
+  assert.ok(days.filter((d: any) => !work.includes(d)).every((d: any) => d.absent === 0), 'nobody is absent on a rest day');
+  const day = work.at(-1);
+  const before = day.absent;
+  assert.ok(before >= 1);
+  for (const [kind, at] of [['in', '10:30'], ['out', '17:00']]) {
+    const r = await api.call('POST', '/attendance/manual', { token: owner, body: { employeeId: hire.body.id, kind, at: `${day.date}T${at}:00+02:00` } });
+    assert.equal(r.status, 201, r.text);
+  }
+  const after = (await api.call('GET', '/attendance/trend?days=14', { token: owner })).body.find((d: any) => d.date === day.date);
+  assert.deepEqual([after.absent, after.late], [before - 1, 1]);
+  const staff = (await api.call('POST', '/auth/login', { body: { email: 'trend@launch.test', password: PASSWORD } })).body.accessToken;
+  assert.equal((await api.call('GET', '/attendance/trend', { token: staff })).status, 403);
+});

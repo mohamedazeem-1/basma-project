@@ -352,6 +352,38 @@ export class AttendanceService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * The last `days` full days, ending yesterday (today is still going on): who was due in and
+   * what they did. Today's staff only; a manager sees the same people as in today().
+   */
+  trend(user: AuthUser, days = 14): Promise<Array<{ date: string; onTime: number; late: number; absent: number; onLeave: number }>> {
+    const to = addDays(todayInCairo(), -1);
+    const from = addDays(to, 1 - days);
+    return this.db.tenant(user.companyId, async (tx) => {
+      const params: unknown[] = [to];
+      const scope = user.role === 'manager' ? `and (manager_id = $${params.push(user.employeeId)} or id = $${params.length})` : '';
+      const staff = (await tx.query<{ id: string; hire_date: string }>(`select id, hire_date from employees where status = 'active' and hire_date <= $1 ${scope}`, params)).rows;
+      const ids = staff.map((e) => e.id);
+      const records = await tx.query('select employee_id, work_date, late_minutes from attendance_records where work_date between $1 and $2 and check_in is not null and employee_id = any($3)', [from, to, ids]);
+      const leaves = await tx.query("select employee_id, start_date, end_date from leave_requests where status = 'approved' and start_date <= $2 and end_date >= $1 and employee_id = any($3)", [from, to, ids]);
+      const late = new Map<string, boolean>(records.rows.map((r) => [`${r.employee_id}|${r.work_date}`, r.late_minutes > 0]));
+      const plans = await this.schedule.plans(tx, from, to, ids);
+      return Array.from({ length: days }, (_, i) => {
+        const date = addDays(from, i);
+        const day = { date, onTime: 0, late: 0, absent: 0, onLeave: 0 };
+        for (const e of staff) {
+          if (e.hire_date > date) continue;
+          const came = late.get(`${e.id}|${date}`);
+          if (came !== undefined) day[came ? 'late' : 'onTime']++;
+          else if ((plans.get(e.id)?.get(date)?.dayType ?? 'work') !== 'work') continue;
+          else if (leaves.rows.some((l) => l.employee_id === e.id && l.start_date <= date && l.end_date >= date)) day.onLeave++;
+          else day.absent++;
+        }
+        return day;
+      });
+    });
+  }
+
   private async assertConsent(tx: Tx, employeeId: string): Promise<void> {
     const r = await tx.query('select granted from attendance_consents where employee_id = $1', [employeeId]);
     if (!r.rows[0]?.granted) {

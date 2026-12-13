@@ -2,17 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource } from '
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api';
 import { Auth } from '../core/auth';
-import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
+import { DatePipe, EgpPipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
 import { CountUp } from '../shared/count-up';
+import { AttendanceTrend } from './attendance-trend';
+import { FirstSteps } from './first-steps';
 import { MyHome } from './my-home';
 import { PunchCard } from '../me/punch-card';
-import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringContracts } from '../core/models';
+import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringContracts } from '../core/models';
 
 /** Screen 02-web-hr/01-dashboard, with the HR modules that exist today. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp, MyHome, PunchCard],
+  imports: [RouterLink, TPipe, DatePipe, EgpPipe, InitialsPipe, CountUp, MyHome, PunchCard, AttendanceTrend, FirstSteps],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -31,13 +33,16 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
       @if (!staff()) {
         <app-my-home />
       } @else {
-      @if (auth.user()?.employeeId) { <app-punch-card (punched)="today.reload()" /> }
+      @if (auth.user()?.employeeId) { <app-punch-card (punched)="today.reload(); team.reload()" /> }
+      @if (isHr()) {
+        <app-first-steps [ready]="today.hasValue() && trend.hasValue() && runs.hasValue()" [employees]="!!today.value()?.total" [attendance]="anyAttendance()" [payroll]="!!lastRun()" />
+      }
       <div class="stats">
         <div class="stat">
           <div class="label">{{ 'الحاضرين النهارده' | t: 'Present today' }}</div>
           <div class="value"><span [countUp]="today.value()?.present"></span>&nbsp;<span class="of">{{ 'من' | t: 'of' }} {{ today.value()?.total ?? '—' }}</span></div>
           @if (today.value()?.late) {
-            <div class="note late">{{ today.value()!.late }} {{ 'متأخرين عن الدوام' | t: 'late' }}</div>
+            <div class="note late">{{ 'اتأخروا:' | t: 'Late:' }} {{ today.value()!.late }}</div>
           }
         </div>
         <div class="stat">
@@ -54,38 +59,29 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
         @if (canPayroll()) {
           <div class="stat">
             <div class="label">{{ 'مسير رواتب' | t: 'Payroll' }} {{ lastRun()?.period | d: 'month' }}</div>
-            <div class="value">
-              @if (!lastRun()) { — } @else if (lastRun()!.status === 'approved') { {{ 'معتمد' | t: 'Approved' }} } @else { {{ 'جاهز' | t: 'Ready' }} }
-            </div>
-            @if (lastRun()) {
-              <a class="note" [routerLink]="['/app/payroll', lastRun()!.id]">{{ lastRun()!.status === 'draft' ? ('راجعه واعتمده' | t: 'Review and approve') : ('افتح' | t: 'Open') }}</a>
+            @if (lastRun(); as run) {
+              <div class="value sm">{{ run.totals.net | egp }}</div>
+              <div class="caption">
+                {{ 'صافي المرتبات' | t: 'Net pay' }}
+                @if (payChange(); as c) { · {{ i18n.t((c > 0 ? 'أعلى ' : 'أقل ') + abs(c) + '% من الشهر اللي قبله', abs(c) + '% ' + (c > 0 ? 'above' : 'below') + ' the month before') }} }
+              </div>
+              <a class="note" [routerLink]="['/app/payroll', run.id]">{{ run.status === 'draft' ? ('مسودة: راجعها واعتمدها' | t: 'Draft: review and approve') : ('معتمد: افتح' | t: 'Approved: open') }}</a>
+            } @else {
+              <div class="value">—</div>
+              <a class="note" routerLink="/app/payroll">{{ 'اعمل أول مسير' | t: 'Run the first one' }}</a>
             }
           </div>
         }
       </div>
 
-      <div class="grid-2">
-        <section class="card">
-          <div class="card-head">
-            <h2 class="h3">{{ 'مستني مراجعتك' | t: 'Waiting for you' }}</h2>
-            <a routerLink="/app/leave" class="link">{{ 'كل الطلبات' | t: 'All requests' }}</a>
-          </div>
-          @for (r of pending.value()?.slice(0, 5); track r.id) {
-            <div class="row">
-              <span class="avatar">{{ r.employeeName | initials }}</span>
-              <div class="grow">
-                <div class="title">{{ 'إجازة' | t: 'Leave' }} {{ typeLabel(r) }} · {{ r.days }} {{ 'يوم' | t: 'day(s)' }}</div>
-                <div class="caption">{{ r.employeeName }} · {{ r.startDate | d: 'day' }}</div>
-              </div>
-              <a class="btn sm" routerLink="/app/leave">{{ 'راجع' | t: 'Review' }}</a>
-            </div>
-          } @empty {
-            <div class="empty">{{ 'مفيش طلبات مستنية' | t: 'Nothing waiting' }}</div>
-          }
-        </section>
+      <div class="wide">
+        <app-attendance-trend [days]="trend.value() ?? []" />
 
         <section class="card">
-          <div class="card-head"><h2 class="h3">{{ 'الحضور النهارده' | t: 'Attendance today' }}</h2></div>
+          <div class="card-head">
+            <h2 class="h3">{{ 'الحضور النهارده' | t: 'Attendance today' }}</h2>
+            <a routerLink="/app/attendance" class="link">{{ 'كل الموظفين' | t: 'Everyone' }}</a>
+          </div>
           @if (today.value(); as t) {
             <div class="bar" role="img" [attr.aria-label]="'توزيع الحضور' | t: 'Attendance breakdown'">
               <span class="ok" [style.flex-grow]="t.present - t.late"></span>
@@ -97,13 +93,47 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
               <span><i class="ok"></i>{{ 'حاضر في الموعد' | t: 'On time' }} <b>{{ t.present - t.late }}</b></span>
               <span><i class="late"></i>{{ 'متأخر' | t: 'Late' }} <b>{{ t.late }}</b></span>
               <span><i class="leave"></i>{{ 'إجازة' | t: 'Leave' }} <b>{{ t.onLeave }}</b></span>
-              <span><i class="absent"></i>{{ 'غايب' | t: 'Absent' }} <b>{{ t.absent }}</b></span>
+              <span><i class="absent"></i>{{ 'لسه ماجاش' | t: 'Not in yet' }} <b>{{ t.absent }}</b></span>
             </div>
+            @for (m of missing().slice(0, 5); track m.employeeId) {
+              <a class="row plain" [routerLink]="['/app/employees', m.employeeId]">
+                <span class="avatar">{{ m.fullName | initials }}</span>
+                <div class="grow">
+                  <div class="title">{{ m.fullName }}</div>
+                  <div class="caption">{{ m.checkIn ? (m.checkIn | d: 'time') : ('مابصمش' | t: 'No check-in') }}</div>
+                </div>
+                @if (m.status === 'late') {
+                  <span class="badge warning">{{ i18n.t('متأخر ' + m.lateMinutes + ' د', 'Late ' + m.lateMinutes + ' min') }}</span>
+                } @else {
+                  <span class="badge danger">{{ 'لسه ماجاش' | t: 'Not in yet' }}</span>
+                }
+              </a>
+            }
+            @if (missing().length > 5) { <a routerLink="/app/attendance" class="link">{{ i18n.t('و' + (missing().length - 5) + ' كمان', 'And ' + (missing().length - 5) + ' more') }}</a> }
           }
         </section>
       </div>
 
-      <div class="grid-2">
+      <div class="thirds">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="h3">{{ 'مستني مراجعتك' | t: 'Waiting for you' }}</h2>
+            <a routerLink="/app/leave" class="link">{{ 'كل الطلبات' | t: 'All requests' }}</a>
+          </div>
+          @for (r of pending.value()?.slice(0, 5); track r.id) {
+            <div class="row">
+              <span class="avatar">{{ r.employeeName | initials }}</span>
+              <div class="grow">
+                <div class="title">{{ typeLabel(r) }} · {{ r.days }} {{ 'يوم' | t: r.days === 1 ? 'day' : 'days' }}</div>
+                <div class="caption">{{ r.employeeName }} · {{ r.startDate | d: 'day' }}</div>
+              </div>
+              <a class="btn sm" routerLink="/app/leave">{{ 'راجع' | t: 'Review' }}</a>
+            </div>
+          } @empty {
+            <div class="empty">{{ 'مفيش طلبات مستنية' | t: 'Nothing waiting' }}</div>
+          }
+        </section>
+
         <section class="card">
           <div class="card-head">
             <h2 class="h3">{{ 'آخر الإعلانات' | t: 'Latest announcements' }}</h2>
@@ -155,6 +185,9 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
     </div>
   `,
   styles: `
+    .wide { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-5); }
+    @media (max-width: 1000px) { .wide { grid-template-columns: minmax(0, 1fr); } }
+    .thirds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-5); align-items: start; }
     .of { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
     .note.late { color: var(--warning); }
     .note.danger { color: var(--danger); }
@@ -166,7 +199,7 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-inline-end: 6px; vertical-align: middle; }
     .title { font-weight: 600; font-size: 14px; }
     .bar { display: flex; height: 10px; border-radius: 9999px; overflow: hidden; background: var(--surface-sunken); span { min-width: 0; } }
-    .ok { background: var(--success); } .late { background: var(--brand-amber); } .leave { background: var(--brand-teal); } .absent { background: var(--danger); }
+    .bar, .legend { .ok { background: var(--chart-ontime); } .late { background: var(--chart-late); } .leave { background: var(--line-strong); } .absent { background: var(--chart-absent); } }
     .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font-size: 13px;
       span { display: flex; align-items: center; gap: 8px; } b { margin-inline-start: auto; }
       i { width: 8px; height: 8px; border-radius: 2px; } }
@@ -175,7 +208,7 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
 export class Dashboard {
   protected readonly auth = inject(Auth);
   private readonly api = inject(Api);
-  private readonly i18n = inject(I18n);
+  protected readonly i18n = inject(I18n);
 
   protected readonly isHr = computed(() => this.auth.hasRole('owner', 'hr'));
   protected readonly canPayroll = computed(() => this.auth.hasRole('owner', 'hr', 'accountant'));
@@ -186,6 +219,15 @@ export class Dashboard {
   protected readonly today = resource({
     params: () => (this.staff() ? true : undefined),
     loader: () => this.api.get<AttendanceToday>('/attendance/today'),
+  });
+  protected readonly trend = resource({
+    params: () => (this.staff() ? true : undefined),
+    loader: () => this.api.get<AttendanceDay[]>('/attendance/trend', { days: 14 }),
+  });
+  /** Names behind today's numbers (accountants see only the numbers). */
+  protected readonly team = resource({
+    params: () => (this.auth.hasRole('owner', 'hr', 'manager') ? true : undefined),
+    loader: () => this.api.get<AttendanceTeam>('/attendance/team'),
   });
   protected readonly pending = resource({
     params: () => (this.staff() ? true : undefined),
@@ -206,6 +248,18 @@ export class Dashboard {
   });
 
   protected readonly lastRun = computed(() => this.runs.value()?.[0] ?? null);
+  /** Net pay against the run before, in whole percent; null when there is nothing to compare. */
+  protected readonly payChange = computed(() => {
+    const [now, before] = this.runs.value() ?? [];
+    return now && before?.totals.net ? Math.round((now.totals.net / before.totals.net - 1) * 100) || null : null;
+  });
+  protected readonly anyAttendance = computed(() => !!this.today.value()?.present || (this.trend.value() ?? []).some((d) => d.onTime + d.late > 0));
+  /** Not in yet, then the latest arrivals. */
+  protected readonly missing = computed(() =>
+    (this.team.value()?.members ?? [])
+      .filter((m) => m.status === 'absent' || m.status === 'late')
+      .sort((a, b) => Number(b.status === 'absent') - Number(a.status === 'absent') || b.lateMinutes - a.lateMinutes),
+  );
   protected readonly oldPending = computed(
     () => (this.pending.value() ?? []).filter((r) => Date.now() - Date.parse(r.createdAt) > 2 * 86_400_000).length,
   );
@@ -215,8 +269,12 @@ export class Dashboard {
     return h < 12 ? this.i18n.t('صباح الخير يا', 'Good morning,') : this.i18n.t('مساء الخير يا', 'Good evening,');
   });
 
+  protected abs(n: number): number {
+    return Math.abs(n);
+  }
+
   protected typeLabel(r: LeaveRequest): string {
     const [ar, en] = LEAVE_TYPE[r.type];
-    return this.i18n.t(ar, en);
+    return this.i18n.t(`إجازة ${ar}`, `${en} leave`);
   }
 }

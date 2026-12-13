@@ -3,7 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { UploadedFile as File } from '../documents/documents.service.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 import { AttendanceService, SELFIE_MAX_BYTES } from './attendance.service.js';
-import { AttendanceQuery, ConsentDto, TeamQuery, ManualAttendanceDto, PunchDto, SelfieDto, SyncDto } from './attendance.dto.js';
+import { AttendanceQuery, ConsentDto, TeamQuery, ManualAttendanceDto, TrendQuery, PunchDto, SelfieDto, SyncDto } from './attendance.dto.js';
 
 @Controller('attendance')
 export class AttendanceController {
@@ -17,6 +17,13 @@ export class AttendanceController {
   @Get('today')
   today(@CurrentUser() user: AuthUser) {
     return this.attendance.today(user);
+  }
+
+  /** Day by day for the dashboard chart. */
+  @Roles('owner', 'hr', 'accountant', 'manager')
+  @Get('trend')
+  trend(@CurrentUser() user: AuthUser, @Query() q: TrendQuery) {
+    return this.attendance.trend(user, q.days);
   }
 
   @Get('consent')

@@ -293,6 +293,27 @@ export interface AttendanceRecord {
   selfieId?: string | null;
 }
 
+/** One finished day in the dashboard chart. */
+export interface AttendanceDay {
+  date: string;
+  onTime: number;
+  late: number;
+  absent: number;
+  onLeave: number;
+}
+
+/** Everyone the user leads, with their day. */
+export interface AttendanceTeam {
+  members: Array<{
+    employeeId: string;
+    fullName: string;
+    checkIn: string | null;
+    lateMinutes: number;
+    withinGeofence: boolean | null;
+    status: 'onTime' | 'late' | 'leave' | 'absent' | 'off' | 'holiday';
+  }>;
+}
+
 export interface AttendanceToday {
   date: string;
   total: number;

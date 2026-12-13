@@ -5,13 +5,16 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsISO8601,
   IsLatitude,
   IsLongitude,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -48,6 +51,10 @@ export class AttendanceQuery {
   @IsOptional() @IsISO8601({ strict: true }) from?: string;
   @IsOptional() @IsISO8601({ strict: true }) to?: string;
   @IsOptional() @IsUUID() employeeId?: string;
+}
+
+export class TrendQuery {
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(62) days?: number;
 }
 
 export class TeamQuery {
