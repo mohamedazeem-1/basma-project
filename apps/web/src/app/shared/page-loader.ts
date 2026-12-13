@@ -50,6 +50,7 @@ export class PageLoader {
 
   private readonly router = inject(Router);
   private startedAt = performance.now();
+  private forward = false;
   private poll = 0;
   private fade = 0;
 
@@ -61,6 +62,7 @@ export class PageLoader {
         // Filters and in-page links only change what follows the path.
         if (first || path(e.url) !== path(this.router.url)) this.show(e.url);
         first = false;
+        this.forward = e.navigationTrigger === 'imperative';
       } else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError || e instanceof NavigationSkipped) {
         this.hideWhenReady();
       }
@@ -93,6 +95,8 @@ export class PageLoader {
 
   private hide(): void {
     this.stopTimers();
+    // A new page starts at its top; Back returns to where the browser was.
+    if (this.forward && !location.hash) scrollTo({ top: 0, behavior: 'instant' });
     document.documentElement.classList.remove('page-loading');
     this.phase.set('leaving');
     this.fade = window.setTimeout(() => this.phase.set('off'), FADE_MS);

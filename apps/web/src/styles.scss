@@ -1,7 +1,7 @@
 /*
  * Basma design system — generated from docs/design/tokens.json.
- * Colors are only used through these variables. Light is the default; dark follows the
- * OS setting unless the user picked a theme (data-theme on <html>).
+ * Colors are only used through these variables. The site is always dark; the light set is for
+ * printing (payslips, invoices) only.
  */
 @use 'sass:map';
 
@@ -78,8 +78,8 @@ $dark: (
 }
 
 :root {
-  @include theme($light);
-  color-scheme: light;
+  @include theme($dark);
+  color-scheme: dark;
 
   /* Sidebar: the brand navy surface (same in both themes). */
   --nav-bg: #1b2a4a;
@@ -104,15 +104,46 @@ $dark: (
   --radius-full: 9999px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    @include theme($dark);
-    color-scheme: dark;
+@media print {
+  :root {
+    @include theme($light);
+    color-scheme: light;
   }
 }
-:root[data-theme='dark'] {
-  @include theme($dark);
-  color-scheme: dark;
+
+/* ── Scrollbars ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background: linear-gradient(#2dd4bf, #0f766e) padding-box;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5eead4 padding-box;
+  background-clip: padding-box;
+}
+/* Firefox. Chrome would drop the rounded bar above if it saw these. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #14b8a6 transparent;
+  }
+}
+
+/* The links in the home page's header glide to their section. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(app-landing) {
+    scroll-behavior: smooth;
+  }
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
