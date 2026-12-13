@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { I18n } from './core/i18n';
 import { Seo } from './core/seo';
+import { PageLoader } from './shared/page-loader';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, PageLoader],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<router-outlet />',
+  template: '<app-page-loader /><router-outlet />',
 })
 export class App {
   // Created here so <html dir/lang> is set before the first screen renders.

@@ -6,6 +6,7 @@ import { Auth } from '../core/auth';
 import { Billing } from '../core/billing';
 import { I18n, InitialsPipe, TPipe, type Lang } from '../core/i18n';
 import type { Role } from '../core/models';
+import { Copyright } from '../shared/copyright';
 import { Icon, Logo, type IconName } from '../shared/icon';
 import { NotificationBell } from './notification-bell';
 
@@ -51,7 +52,7 @@ const NAV: NavItem[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, TPipe, InitialsPipe, NotificationBell],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, TPipe, InitialsPipe, NotificationBell, Copyright],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="layout" [class.nav-open]="navOpen()">
@@ -94,6 +95,7 @@ const NAV: NavItem[] = [
             <app-icon name="logout" [size]="18" />
           </button>
         </div>
+        <app-copyright class="owner" />
       </nav>
       <div class="scrim" (click)="navOpen.set(false)"></div>
       <div class="content">
@@ -271,6 +273,12 @@ const NAV: NavItem[] = [
           color: #ffffff;
         }
       }
+    }
+    .owner {
+      padding: 10px 8px 0;
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--nav-ink);
     }
     .content {
       flex: 1;

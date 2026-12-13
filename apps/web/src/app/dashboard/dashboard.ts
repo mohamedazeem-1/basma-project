@@ -188,6 +188,8 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
     .wide { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-5); }
     @media (max-width: 1000px) { .wide { grid-template-columns: minmax(0, 1fr); } }
     .thirds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-5); align-items: start; }
+    .wide > *, .thirds > * { animation: rise-in var(--dur-slow) var(--ease-out) both; }
+    .wide > :nth-child(2), .thirds > :nth-child(2) { animation-delay: 80ms; } .thirds > :nth-child(3) { animation-delay: 160ms; }
     .of { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
     .note.late { color: var(--warning); }
     .note.danger { color: var(--danger); }

@@ -39,7 +39,7 @@ import type { AttendanceDay } from '../core/models';
             @for (t of ticks(); track t) { <span [style.bottom.%]="(t / top()) * 100"><i>{{ t }}</i></span> }
           </div>
           @for (d of worked(); track d.date) {
-            <button type="button" class="day" [class.on]="active() === d" [attr.aria-label]="label(d)" (mouseenter)="active.set(d)" (focus)="active.set(d)" (blur)="active.set(null)" (click)="active.set(d)">
+            <button type="button" class="day" [class.on]="active() === d" [attr.aria-label]="label(d)" (mouseenter)="active.set(d)" (focus)="active.set(d)" (blur)="active.set(null)" (click)="active.set(d)" [style.--i]="$index">
               <span class="stack">
                 @if (d.absent) { <span class="absent" [style.height.%]="(d.absent / top()) * 100"></span> }
                 @if (d.late) { <span class="late" [style.height.%]="(d.late / top()) * 100"></span> }
@@ -75,7 +75,7 @@ import type { AttendanceDay } from '../core/models';
     .grid i { position: absolute; inset-inline-end: 100%; top: -10px; width: 26px; padding-inline-end: 8px; text-align: end; font-style: normal; font-size: 11px; line-height: 20px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     .day { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: none; cursor: default; }
     .day.on { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-    .stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; width: min(20px, 64%); margin: 0 auto; }
+    .stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; width: min(20px, 64%); margin: 0 auto; transform-origin: bottom; animation: grow-y 560ms var(--ease-out) calc(160ms + var(--i) * 45ms) both; }
     .stack > :first-child { border-radius: 4px 4px 0 0; }
     .ontime { background: var(--chart-ontime); } .late { background: var(--chart-late); } .absent { background: var(--chart-absent); }
     .axis { display: flex; padding-inline-start: 26px; span { flex: 1; text-align: center; font-size: 11px; color: var(--ink-muted); font-variant-numeric: tabular-nums; } }

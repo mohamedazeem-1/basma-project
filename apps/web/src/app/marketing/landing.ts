@@ -6,6 +6,8 @@ import type { Cycle, Plan, PlansInfo } from '../core/billing';
 import { I18n, TPipe, type Lang } from '../core/i18n';
 import { Site } from '../core/site';
 import { Icon, Logo } from '../shared/icon';
+import { Copyright } from '../shared/copyright';
+import { Reveal } from '../shared/reveal';
 import { HeroPayslip, type SitePayslip } from './hero-payslip';
 import { ProductDay } from './product-day';
 
@@ -67,7 +69,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
 /** The public site: what Basma is, transparent prices in EGP, and the free trial. */
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, TPipe, Icon, Logo, HeroPayslip, ProductDay],
+  imports: [RouterLink, TPipe, Icon, Logo, HeroPayslip, ProductDay, Reveal, Copyright],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="top">
@@ -92,8 +94,8 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     <section class="hero">
       <svg class="arcs" viewBox="0 0 640 400" aria-hidden="true">
         <g fill="none" stroke="#2DD4BF" stroke-width="15" stroke-linecap="round">
-          <path d="M320 400 V350" /><path d="M260 400 V350 A60 60 0 0 1 380 350 V400" /><path d="M200 400 V350 A120 120 0 0 1 440 350 V400" />
-          <path d="M140 400 V350 A180 180 0 0 1 500 350 V400" /><path d="M80 400 V350 A240 240 0 0 1 560 350 V400" /><path d="M20 400 V350 A300 300 0 0 1 620 350 V400" />
+          <path pathLength="1" d="M320 400 V350" /><path pathLength="1" d="M260 400 V350 A60 60 0 0 1 380 350 V400" /><path pathLength="1" d="M200 400 V350 A120 120 0 0 1 440 350 V400" />
+          <path pathLength="1" d="M140 400 V350 A180 180 0 0 1 500 350 V400" /><path pathLength="1" d="M80 400 V350 A240 240 0 0 1 560 350 V400" /><path pathLength="1" d="M20 400 V350 A300 300 0 0 1 620 350 V400" />
         </g>
       </svg>
       <div class="inner">
@@ -112,12 +114,12 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
     </section>
 
-    <section id="day" class="section">
+    <section reveal id="day" class="section">
       <h2>{{ 'يوم شغل عادي على بصمة' | t: 'An ordinary day on Basma' }}</h2>
       <app-product-day />
     </section>
 
-    <section id="law" class="law">
+    <section reveal id="law" class="law">
       <div class="section law-grid">
         <div>
           <h2>{{ 'القانون بيتغيّر، وحساباتك بتفضل صح' | t: 'The law changes, your numbers stay right' }}</h2>
@@ -144,7 +146,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
     </section>
 
-    <section class="section">
+    <section reveal class="section">
       <h2>{{ 'كل واحد بيشوف اللي يخصه' | t: 'Everyone sees what is theirs' }}</h2>
       <div class="roles">
         @for (r of roles; track r.title[1]) {
@@ -158,7 +160,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
     </section>
 
-    <section id="pricing" class="section pricing">
+    <section reveal id="pricing" class="section pricing">
       <h2>{{ 'أسعار واضحة بالجنيه' | t: 'Clear prices in EGP' }}</h2>
       @if (site.free()) {
         <p class="launch">{{ 'بصمة مجاني بكل المميزات في فترة الإطلاق. الأسعار دي لما الاشتراكات تفتح، وساعتها هيبقى معاك 14 يوم تجربة كاملة.' | t: 'Basma is free with every feature during the launch period. These prices apply once subscriptions open, and you will have a full 14-day trial from that day.' }}</p>
@@ -177,7 +179,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
 
       <div class="plans">
-        @for (p of plans.value()?.plans ?? []; track p.id) {
+        @for (p of plans.hasValue() ? plans.value().plans : []; track p.id) {
           <div class="plan" [class.featured]="p.id === 'pro'">
             @if (p.id === 'pro') { <span class="ribbon">{{ 'ننصح بيها' | t: 'Our pick' }}</span> }
             <h3>{{ i18n.lang() === 'ar' ? p.nameAr : p.nameEn }}</h3>
@@ -223,7 +225,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       }
     </section>
 
-    <section id="faq" class="section faq">
+    <section reveal id="faq" class="section faq">
       <h2>{{ 'أسئلة بتتسأل كتير' | t: 'Common questions' }}</h2>
       @for (q of faq(); track $index) {
         <details>
@@ -233,13 +235,13 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       }
     </section>
 
-    <section class="final">
+    <section reveal class="final">
       <h2>{{ 'خلّي مسير الشهر الجاي على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
       <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
     </section>
 
     <footer class="foot">
-      <span>© {{ year }} {{ 'بصمة' | t: 'Basma' }}</span>
+      <app-copyright />
       <span class="links">
         <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
         <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
@@ -247,7 +249,6 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
           <a [href]="'mailto:' + email">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
         }
       </span>
-      <span>{{ 'صُنع في مصر' | t: 'Made in Egypt' }}</span>
     </footer>
   `,
   styles: `
@@ -268,6 +269,12 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
 
     .hero { position: relative; overflow: hidden; background: var(--nav-bg); color: #fff; }
     .arcs { position: absolute; inset-inline-end: -60px; bottom: 0; width: min(820px, 110vw); opacity: 0.16; }
+    .arcs path { stroke-dasharray: 1; animation: ridge 900ms var(--ease-out) both; }
+    .arcs path:nth-child(2) { animation-delay: 90ms; } .arcs path:nth-child(3) { animation-delay: 180ms; } .arcs path:nth-child(4) { animation-delay: 270ms; } .arcs path:nth-child(5) { animation-delay: 360ms; } .arcs path:nth-child(6) { animation-delay: 450ms; }
+    @keyframes ridge { from { stroke-dashoffset: 1; opacity: 0; } }
+    .hero-text > * { animation: rise-in 560ms var(--ease-out) both; }
+    .hero-text > :nth-child(2) { animation-delay: 90ms; } .hero-text > :nth-child(3) { animation-delay: 180ms; } .hero-text > :nth-child(4) { animation-delay: 270ms; }
+    app-hero-payslip { display: block; animation: rise-in 700ms var(--ease-out) 220ms both; }
     .inner { position: relative; display: grid; grid-template-columns: 1.15fr minmax(0, 430px); gap: clamp(32px, 6vw, 88px); align-items: center; max-width: 1240px; margin: 0 auto; padding: clamp(36px, 5vw, 68px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 84px); }
     h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.3; font-weight: 700; margin: 0 0 18px; text-wrap: balance; }
     .lead { font-size: 18px; color: var(--nav-ink); line-height: 1.85; margin: 0; max-width: 52ch; }
@@ -343,7 +350,6 @@ export class Landing {
   protected readonly site = inject(Site);
 
   protected readonly faq = computed(() => [...PRODUCT_FAQ, ...(this.site.free() ? FREE_FAQ : FAQ)]);
-  protected readonly year = new Date().getFullYear();
   protected readonly employees = signal(25);
   protected readonly cycle = signal<Cycle>('monthly');
   protected readonly signedIn = computed(() => !!this.auth.user());

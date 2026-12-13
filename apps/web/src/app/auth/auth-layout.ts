@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18n, TPipe } from '../core/i18n';
+import { Copyright } from '../shared/copyright';
 import { Icon, Logo } from '../shared/icon';
 
 /** Two-column layout of the sign-in screens (02-web-hr/02-login): brand panel + form. */
 @Component({
   selector: 'app-auth-layout',
-  imports: [TPipe, Icon, Logo],
+  imports: [TPipe, Icon, Logo, Copyright],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap">
@@ -21,7 +22,7 @@ import { Icon, Logo } from '../shared/icon';
             <path d="M120 300 A90 90 0 0 1 300 300" /><path d="M90 300 A120 120 0 0 1 330 300" />
           </g>
         </svg>
-        <span class="foot">{{ 'مصر' | t: 'Egypt' }}</span>
+        <app-copyright class="foot" />
       </section>
       <section class="form-side">
         <div class="inner">
