@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TPipe } from '../core/i18n';
 
-/** Who owns Basma. The one place to change the name or the wording. */
+/** Who owns Basma, the same line in both languages. The one place to change it. */
 @Component({
   selector: 'app-copyright',
-  imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `© {{ year }} {{ 'محمد عبد العظيم. جميع الحقوق محفوظة.' | t: 'Mohamed Abdelaziem. All rights reserved.' }}`,
+  template: `<bdi dir="ltr" lang="en">Copyright © {{ year }} Mohamed Abdelaziem</bdi>`,
 })
 export class Copyright {
   protected readonly year = new Date().getFullYear();
