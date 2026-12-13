@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../core/api';
 import { DatePipe, I18n, TPipe } from '../core/i18n';
 import type { AttendanceRecord } from '../core/models';
+import { PunchCard } from './punch-card';
 
 function cairoMonth(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
@@ -13,22 +14,23 @@ function lastDay(month: string): string {
   return `${month}-${String(new Date(Date.UTC(y!, m!, 0)).getUTCDate()).padStart(2, '0')}`;
 }
 
-/** The employee's own attendance, one month at a time. Punching in and out is done in the phone app. */
+/** The employee's own attendance, one month at a time, and checking in and out. */
 @Component({
   selector: 'app-my-attendance',
-  imports: [TPipe, DatePipe, FormsModule],
+  imports: [TPipe, DatePipe, FormsModule, PunchCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'حضوري' | t: 'My attendance' }}</h1>
-          <span class="caption">{{ 'البصمة (حضور وانصراف) بتتعمل من تطبيق بصمة على الموبايل.' | t: 'You check in and out with the Basma phone app.' }}</span>
         </div>
         <div class="actions">
           <input class="input" type="month" [ngModel]="month()" (ngModelChange)="month.set($event || current)" [max]="current" [attr.aria-label]="'الشهر' | t: 'Month'" />
         </div>
       </header>
+
+      <app-punch-card (punched)="records.reload()" />
 
       <div class="stats">
         <div class="stat"><div class="label">{{ 'أيام الحضور' | t: 'Days present' }}</div><div class="value">{{ summary().days }}</div></div>

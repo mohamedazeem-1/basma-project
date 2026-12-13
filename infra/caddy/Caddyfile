@@ -27,7 +27,8 @@
 		header {
 			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 			Referrer-Policy "strict-origin-when-cross-origin"
-			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			# Checking in from the browser needs the camera (selfie, office code) and the location.
+			Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
 		}
 	}
 

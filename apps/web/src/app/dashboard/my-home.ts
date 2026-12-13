@@ -5,13 +5,15 @@ import { DatePipe, EgpPipe, I18n, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
 import type { Announcement, AttendanceRecord, LeaveBalance, LeaveRequest, MyPayslip } from '../core/models';
 import type { MyReports } from '../core/reports';
+import { PunchCard } from '../me/punch-card';
 
 /** Home for a plain employee: my day, my report, my leave and my last payslip. */
 @Component({
   selector: 'app-my-home',
-  imports: [RouterLink, TPipe, DatePipe, EgpPipe],
+  imports: [RouterLink, TPipe, DatePipe, EgpPipe, PunchCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <app-punch-card (punched)="attendance.reload()" />
     <div class="stats">
       <a class="stat plain" routerLink="/app/my-attendance">
         <div class="label">{{ 'حضوري النهارده' | t: 'My day' }}</div>
@@ -24,7 +26,6 @@ import type { MyReports } from '../core/reports';
           }
         } @else {
           <div class="value sm">{{ 'لسه مابصمتش' | t: 'Not checked in' }}</div>
-          <div class="note muted">{{ 'البصمة من تطبيق الموبايل' | t: 'Use the phone app' }}</div>
         }
       </a>
       <a class="stat plain" routerLink="/app/reports">
@@ -107,7 +108,7 @@ export class MyHome {
   protected readonly i18n = inject(I18n);
   private readonly today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 
-  private readonly attendance = resource({ loader: () => this.api.get<AttendanceRecord[]>('/attendance', { from: this.today, to: this.today }) });
+  protected readonly attendance = resource({ loader: () => this.api.get<AttendanceRecord[]>('/attendance', { from: this.today, to: this.today }) });
   private readonly reports = resource({ loader: () => this.api.get<MyReports>('/reports/me') });
   protected readonly balance = resource({ loader: () => this.api.get<LeaveBalance>('/leave/balance/me') });
   private readonly slips = resource({ loader: () => this.api.get<MyPayslip[]>('/payroll/payslips/me') });

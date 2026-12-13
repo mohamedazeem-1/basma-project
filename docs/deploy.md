@@ -144,6 +144,10 @@ behind Caddy. Everything else comes from `deploy/.env`.
 
 ## The phone app
 
+The app is not needed to launch: employees sign in to the website on their phone and check in there
+(location and selfie, or the office QR code). That needs HTTPS, which Caddy sets up. Only the app
+keeps punches while the phone is offline.
+
 Store builds need the server's address:
 `EXPO_PUBLIC_API_URL=https://<domain>/api/v1` and `EXPO_PUBLIC_WEB_URL=https://<domain>`.
 

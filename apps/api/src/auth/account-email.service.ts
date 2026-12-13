@@ -141,12 +141,12 @@ export class AccountEmailService {
           ? [
               `أهلاً ${owner.fullName}،`,
               `حساب ${companyName} اتعمل، ومعاك 14 يوم تجربة للباقة الاحترافية من غير كارت.`,
-              'عشان تبدأ: ضيف الأقسام والموظفين، اظبط مواعيد الشغل وأماكن الحضور، وابعت للموظفين يحمّلوا تطبيق بصمة.',
+              'عشان تبدأ: ضيف الأقسام والموظفين، اظبط مواعيد الشغل وأماكن الحضور، وابعت للموظفين لينك بصمة يبصموا منه من موبايلهم.',
             ]
           : [
               `Hi ${owner.fullName},`,
               `${companyName} is set up, with a 14-day trial of the Pro plan and no card needed.`,
-              'To start: add departments and employees, set work hours and check-in places, and ask your team to get the Basma app.',
+              'To start: add departments and employees, set work hours and check-in places, and send your team the Basma link so they can check in from their phones.',
             ],
         { label: ar ? 'ادخل حسابك' : 'Open Basma', url: `${config.appUrl}/app` },
       ),

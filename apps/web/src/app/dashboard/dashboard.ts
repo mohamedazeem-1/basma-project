@@ -6,12 +6,13 @@ import { DatePipe, I18n, InitialsPipe, TPipe } from '../core/i18n';
 import { LEAVE_TYPE } from '../core/labels';
 import { CountUp } from '../shared/count-up';
 import { MyHome } from './my-home';
+import { PunchCard } from '../me/punch-card';
 import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringContracts } from '../core/models';
 
 /** Screen 02-web-hr/01-dashboard, with the HR modules that exist today. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp, MyHome],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, CountUp, MyHome, PunchCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -30,6 +31,7 @@ import type { AttendanceToday, LeaveRequest, PayrollRun, Announcement, ExpiringC
       @if (!staff()) {
         <app-my-home />
       } @else {
+      @if (auth.user()?.employeeId) { <app-punch-card (punched)="today.reload()" /> }
       <div class="stats">
         <div class="stat">
           <div class="label">{{ 'الحاضرين النهارده' | t: 'Present today' }}</div>

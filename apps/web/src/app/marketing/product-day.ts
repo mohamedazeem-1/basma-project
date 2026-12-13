@@ -12,7 +12,7 @@ import { Icon } from '../shared/icon';
       <div class="words">
         <span class="when">{{ '8:57 الصبح' | t: '8:57 am' }}</span>
         <h3>{{ 'الموظف بيبصم من موبايله' | t: 'People clock in from their phone' }}</h3>
-        <p>{{ 'بصمة بتتأكد إنه في مكان الشغل، أو يمسح كود QR على شاشة المكتب. لو النت قطع، البصمة بتتسجل وتتبعت لما يرجع.' | t: 'Basma checks they are at work, or they scan a QR code on the office screen. If the internet drops, the punch is saved and sent later.' }}</p>
+        <p>{{ 'بصمة بتتأكد إنه في مكان الشغل، أو يمسح كود QR على شاشة المكتب. من المتصفح أو من التطبيق.' | t: 'Basma checks they are at work, or they scan a QR code on the office screen. In the browser or in the app.' }}</p>
         <p>{{ 'التأخير والإضافي والغياب بيتحسبوا من غير ما حد يفتح شيت.' | t: 'Lateness, overtime and absence are worked out without anyone opening a sheet.' }}</p>
       </div>
       <div class="show" aria-hidden="true">

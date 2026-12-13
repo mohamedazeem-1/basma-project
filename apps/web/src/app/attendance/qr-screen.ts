@@ -7,7 +7,7 @@ import { TPipe } from '../core/i18n';
 import { Logo } from '../shared/icon';
 
 /**
- * Office screen with the rotating attendance code. Employees scan it from the mobile app;
+ * Office screen with the rotating attendance code. Employees scan it from Basma on their phone (app or website);
  * the API accepts each code for about a minute, so a photo sent to someone at home is useless.
  */
 @Component({
@@ -17,7 +17,7 @@ import { Logo } from '../shared/icon';
   template: `
     <div class="screen">
       <div class="head"><app-logo [size]="40" /><span>{{ auth.company()?.name }}</span></div>
-      <h1>{{ 'امسح الكود من تطبيق بصمة عشان تسجّل حضورك' | t: 'Scan with the Basma app to check in' }}</h1>
+      <h1>{{ 'افتح بصمة على موبايلك وامسح الكود عشان تسجّل حضورك' | t: 'Open Basma on your phone and scan the code to check in' }}</h1>
       <div class="qr">
         @if (svg()) {
           <img [src]="svg()" [alt]="'كود الحضور' | t: 'Attendance code'" width="360" height="360" />
