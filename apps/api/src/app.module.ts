@@ -30,6 +30,7 @@ import { RequisitionsModule } from './requisitions/requisitions.module.js';
 import { BillingModule, SubscriptionGuard } from './billing/billing.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { TasksModule } from './tasks/tasks.module.js';
 import { HealthController } from './health.controller.js';
 import { SiteController } from './site.controller.js';
 import { ClientErrorsController } from './monitoring/client-errors.controller.js';
@@ -56,6 +57,7 @@ import { ClientErrorsController } from './monitoring/client-errors.controller.js
     BillingModule,
     ReportsModule,
     ReviewsModule,
+    TasksModule,
     NotificationsModule,
     RulesModule,
     CompaniesModule,

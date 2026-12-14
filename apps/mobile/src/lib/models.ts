@@ -304,3 +304,29 @@ export interface PerformanceReview {
   acknowledgedAt: string | null;
   updatedAt: string;
 }
+
+export type TaskStatus = 'todo' | 'doing' | 'review' | 'done';
+export type TaskPriority = 'low' | 'normal' | 'high';
+
+export interface Task {
+  id: string;
+  title: string;
+  details: string | null;
+  project: string | null;
+  link: string | null;
+  priority: TaskPriority;
+  dueDate: string | null;
+  status: TaskStatus;
+  employeeId: string;
+  employeeName: string;
+  createdByName: string | null;
+  comments: number;
+  /** The signed-in user may edit, delete and accept it. */
+  canManage: boolean;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+export interface TaskDetail extends Task {
+  events: Array<{ id: string; kind: 'comment' | TaskStatus; body: string | null; by: string | null; at: string }>;
+}

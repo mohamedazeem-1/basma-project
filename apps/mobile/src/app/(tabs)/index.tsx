@@ -215,6 +215,18 @@ export default function Home() {
         </PressScale>
       ) : null}
       {isEmployee ? (
+        <PressScale onPress={() => router.push('/tasks')} accessibilityRole="button">
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Icon name="list" color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <Text v="strong">{t('تاسكاتي', 'My tasks')}</Text>
+              <Text v="caption">{t('المطلوب منك ووصل لفين', 'What you were asked to do')}</Text>
+            </View>
+            <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
+          </Card>
+        </PressScale>
+      ) : null}
+      {isEmployee ? (
         <PressScale onPress={() => router.push('/daily-report')} accessibilityRole="button">
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <Icon name="file" color={c.accent} />

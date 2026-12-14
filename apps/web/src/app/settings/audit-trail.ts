@@ -57,6 +57,7 @@ const ACTION: Record<string, [string, string]> = {
   'announcement.delete': ['مسح إعلان', 'Deleted an announcement'],
   'requisition.approve': ['وافق على طلب احتياج', 'Approved a requisition'],
   'requisition.reject': ['رفض طلب احتياج', 'Declined a requisition'],
+  'task.delete': ['مسح تاسك', 'Deleted a task'],
 };
 
 const FIELD: Record<string, [string, string]> = {

@@ -24,7 +24,7 @@ interface NavItem {
 /** Roles that look after other people. A plain employee sees only their own things. */
 const STAFF: Role[] = ['owner', 'hr', 'accountant', 'manager'];
 
-/** The modules that exist today. Tasks, CRM … join the menu as they are built. */
+/** The modules that exist today. CRM … join the menu as they are built. */
 const NAV: NavItem[] = [
   { path: '/app', icon: 'home', ar: 'الرئيسية', en: 'Home', exact: true },
   { path: '/app/me', icon: 'user', ar: 'ملفي', en: 'My profile', self: true },
@@ -34,6 +34,7 @@ const NAV: NavItem[] = [
   { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance', roles: STAFF },
   { path: '/app/my-attendance', icon: 'clock', ar: 'حضوري', en: 'My attendance', roles: ['employee'] },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
+  { path: '/app/tasks', icon: 'check', ar: 'التاسكات', en: 'Tasks' },
   { path: '/app/reports', icon: 'note', ar: 'التقارير اليومية', en: 'Daily reports' },
   { path: '/app/reviews', icon: 'star', ar: 'تقييم الأداء', en: 'Performance' },
   { path: '/app/my-pay', icon: 'wallet', ar: 'مرتبي', en: 'My pay', self: true },

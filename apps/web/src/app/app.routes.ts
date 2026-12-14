@@ -74,6 +74,7 @@ export const routes: Routes = [
       },
       { path: 'deductions', canActivate: [PAYROLL], loadComponent: () => import('./payroll/deductions').then((m) => m.Deductions) },
       { path: 'raises', canActivate: [HR], loadComponent: () => import('./payroll/raises').then((m) => m.Raises) },
+      { path: 'tasks', loadComponent: () => import('./people/tasks').then((m) => m.Tasks) },
       { path: 'reports', loadComponent: () => import('./people/daily-reports').then((m) => m.DailyReports) },
       { path: 'reviews', loadComponent: () => import('./people/reviews').then((m) => m.Reviews) },
       { path: 'reviews/:id', loadComponent: () => import('./people/review').then((m) => m.ReviewPage) },
