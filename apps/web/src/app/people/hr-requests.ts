@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { DatePipe, I18n, TPipe } from '../core/i18n';
+import { htmlPdf } from '../core/pdf';
+import { PdfButton } from '../shared/pdf-button';
 import { HR_REQUEST_TYPE } from '../core/labels';
 import type { Employee, HrRequest, HrRequestType } from '../core/models';
 
@@ -11,7 +13,7 @@ type Filter = 'pending' | 'all';
 /** Requests to HR: salary certificates, employment letters, experience certificates. */
 @Component({
   selector: 'app-hr-requests',
-  imports: [FormsModule, RouterLink, TPipe, DatePipe],
+  imports: [FormsModule, RouterLink, TPipe, DatePipe, PdfButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -66,6 +68,7 @@ type Filter = 'pending' | 'all';
                       <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="reject(r)">{{ 'ارفض' | t: 'Decline' }}</button>
                     } @else if (r.hasLetter) {
                       <button class="btn sm" type="button" (click)="open(r)">{{ 'اطبع' | t: 'Print' }}</button>
+                      <app-pdf-button [small]="true" [make]="pdf" [of]="r" />
                     }
                   </td>
                 </tr>
@@ -171,6 +174,9 @@ export class HrRequests {
     if (note === null) return;
     await this.act(() => this.api.post(`/requests/${r.id}/reject`, note ? { note } : {}));
   }
+
+  protected readonly pdf = async (r: HrRequest): Promise<void> =>
+    htmlPdf(await this.api.text(`/requests/${r.id}/letter`), `${this.i18n.t(...HR_REQUEST_TYPE[r.type])} ${r.employeeName}`);
 
   protected async open(r: HrRequest): Promise<void> {
     await this.act(() => this.api.open(`/requests/${r.id}/letter`), false);

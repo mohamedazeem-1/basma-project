@@ -111,6 +111,26 @@ $dark: (
   }
 }
 
+/* A copy of something on the page, drawn as it looks on paper for a PDF (core/pdf.ts). */
+.on-paper {
+  @include theme($light);
+  --brand-block: #1b2a4a;
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  color-scheme: light;
+  color: var(--ink);
+  background: #fff;
+  .card {
+    box-shadow: none;
+  }
+  &,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* ── Scrollbars ───────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 12px;

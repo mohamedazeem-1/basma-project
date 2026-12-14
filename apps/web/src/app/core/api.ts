@@ -31,6 +31,11 @@ export class Api {
     return firstValueFrom(this.http.delete<T>(API_BASE + path));
   }
 
+  /** A printable HTML page (contract, HR letter). */
+  text(path: string): Promise<string> {
+    return firstValueFrom(this.http.get(API_BASE + path, { responseType: 'text' }));
+  }
+
   /** Opens a file response (a PDF) in a new tab. */
   async open(path: string): Promise<void> {
     const blob = await firstValueFrom(this.http.get(API_BASE + path, { responseType: 'blob' }));

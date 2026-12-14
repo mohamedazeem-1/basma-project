@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../core/api';
 import { Auth } from '../core/auth';
 import { DatePipe, I18n, MoneyPipe, TPipe } from '../core/i18n';
+import { htmlPdf } from '../core/pdf';
+import { PdfButton } from '../shared/pdf-button';
 import { ASSET_CATEGORY, CONTRACT_PATTERN, CONTRACT_TERM, RETURN_CONDITION } from '../core/labels';
 import type { AssetHolding, Contract, Employee } from '../core/models';
 
@@ -15,7 +17,7 @@ const WARNING: Record<string, [string, string]> = {
 /** Employee profile → contract and assets. */
 @Component({
   selector: 'app-employee-contracts',
-  imports: [FormsModule, TPipe, DatePipe, MoneyPipe],
+  imports: [FormsModule, TPipe, DatePipe, MoneyPipe, PdfButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (notice().length) {
@@ -48,7 +50,7 @@ const WARNING: Record<string, [string, string]> = {
                 <td>@if (c.endDate) { <span [class.warn]="c.status === 'active' && soon(c.endDate)">{{ c.endDate | d: 'date' }}</span> } @else { — }</td>
                 <td>@if (c.probationEnds) { {{ 'لحد' | t: 'until' }} {{ c.probationEnds | d: 'date' }} } @else { — }</td>
                 <td class="end">{{ c.basicSalary + c.allowances | money }}</td>
-                <td class="end"><button class="btn ghost sm" type="button" (click)="print(c)">{{ 'اطبع' | t: 'Print' }}</button></td>
+                <td class="end" style="white-space: nowrap"><button class="btn ghost sm" type="button" (click)="print(c)">{{ 'اطبع' | t: 'Print' }}</button> <app-pdf-button [small]="true" [make]="pdf" [of]="c" /></td>
               </tr>
             } @empty {
               <tr><td colspan="6" class="empty">{{ 'مفيش عقد متسجل' | t: 'No contract on file' }}</td></tr>
@@ -205,6 +207,9 @@ export class EmployeeContracts {
       this.busy.set(false);
     }
   }
+
+  protected readonly pdf = async (c: Contract): Promise<void> =>
+    htmlPdf(await this.api.text(`/contracts/${c.id}/document`), `${this.i18n.t('عقد عمل', 'Contract')} ${this.employee().fullName} ${c.startDate}`);
 
   protected async print(c: Contract): Promise<void> {
     this.error.set(null);

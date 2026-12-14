@@ -1,12 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { Api, errorMessage } from '../core/api';
+import { Auth } from '../core/auth';
 import { DatePipe, EgpPipe, I18n, MoneyPipe, TPipe } from '../core/i18n';
 import type { Loan, MyPayslip, Penalty } from '../core/models';
+import { elementPdf } from '../core/pdf';
+import { PdfButton } from '../shared/pdf-button';
 
 /** The employee's own pay: payslips of approved payroll runs, loans and penalties. */
 @Component({
   selector: 'app-my-pay',
-  imports: [TPipe, DatePipe, MoneyPipe, EgpPipe],
+  imports: [TPipe, DatePipe, MoneyPipe, EgpPipe, PdfButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -18,6 +21,7 @@ import type { Loan, MyPayslip, Penalty } from '../core/models';
         @if (slip()) {
           <div class="actions no-print">
             <button class="btn" type="button" (click)="print()">{{ 'اطبع القسيمة' | t: 'Print payslip' }}</button>
+            <app-pdf-button [make]="pdf" />
           </div>
         }
       </header>
@@ -36,10 +40,10 @@ import type { Loan, MyPayslip, Penalty } from '../core/models';
         </div>
 
         @if (slip(); as s) {
-          <section class="card slip">
+          <section #sheet class="card slip">
             <div class="card-head">
               <h2 class="h3">{{ 'قسيمة مرتب' | t: 'Payslip' }} {{ s.period | d: 'month' }}</h2>
-              <span class="caption">{{ s.employeeName }} · {{ s.employeeCode }}</span>
+              <span class="caption">{{ companyName() }} · {{ s.employeeName }} · <span style="white-space: nowrap">{{ s.employeeCode }}</span></span>
             </div>
             <div class="grid-2">
               <div class="kv">
@@ -130,6 +134,17 @@ export class MyPay {
   protected fmt(n: number): string {
     return new MoneyPipe().transform(n);
   }
+
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
+  private readonly auth = inject(Auth);
+  protected readonly companyName = computed(() => {
+    const c = this.auth.company();
+    return (this.i18n.lang() === 'en' && c?.nameEn) || c?.name || '';
+  });
+  protected readonly pdf = (): Promise<void> => {
+    const s = this.slip()!;
+    return elementPdf(this.sheet()!.nativeElement, `${this.i18n.t('قسيمة مرتب', 'Payslip')} ${s.employeeName} ${s.period}`);
+  };
 
   protected print(): void {
     window.print();

@@ -147,7 +147,7 @@ function letterBody(type: RequestType, d: LetterData, addressedTo: string | null
   }
   return {
     title: TYPE_AR[type],
-    html: `<p class="meta">رقم ${esc(d.ref)} · ${esc(longDate(d.issuedOn, 'ar'))}</p><p><strong>${to}</strong></p><h1>${TYPE_AR[type]}</h1><p>${p}</p><div class="sign"><div>إدارة الموارد البشرية<br>${esc(d.company)}</div></div>`,
+    html: `<p class="meta">رقم <bdi>${esc(d.ref)}</bdi> · ${esc(longDate(d.issuedOn, 'ar'))}</p><p><strong>${to}</strong></p><h1>${TYPE_AR[type]}</h1><p>${p}</p><div class="sign"><div>إدارة الموارد البشرية<br>${esc(d.company)}</div></div>`,
   };
 }
 

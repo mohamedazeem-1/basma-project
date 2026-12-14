@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, resource, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { METHOD_LABELS, type PrintableInvoice } from '../core/billing';
 import { DatePipe, I18n, MoneyPipe, TPipe } from '../core/i18n';
+import { elementPdf } from '../core/pdf';
+import { PdfButton } from '../shared/pdf-button';
 
 const PLAN_NAMES: Record<string, [string, string]> = {
   basic: ['الباقة الأساسية', 'Basic plan'],
@@ -13,18 +15,23 @@ const PLAN_NAMES: Record<string, [string, string]> = {
 /** A Basma invoice laid out for printing or saving as PDF. */
 @Component({
   selector: 'app-invoice-print',
-  imports: [TPipe, DatePipe, MoneyPipe, RouterLink],
+  imports: [TPipe, DatePipe, MoneyPipe, RouterLink, PdfButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <div class="toolbar no-print">
         <a routerLink="/app/billing" class="btn sm">{{ '→ الفواتير' | t: '← Invoices' }}</a>
-        <button type="button" class="btn primary sm" (click)="print()">{{ 'اطبع / PDF' | t: 'Print / PDF' }}</button>
+        @if (inv.hasValue()) {
+          <div class="acts">
+            <button type="button" class="btn primary sm" (click)="print()">{{ 'اطبع' | t: 'Print' }}</button>
+            <app-pdf-button [small]="true" [make]="pdf" />
+          </div>
+        }
       </div>
       @if (inv.error(); as e) {
         <div class="alert danger" role="alert">{{ message(e) }}</div>
       } @else if (inv.value(); as v) {
-        <article class="sheet">
+        <article #sheet class="sheet">
           <header>
             <div>
               <h1>{{ 'فاتورة ضريبية' | t: 'Tax invoice' }}</h1>
@@ -91,6 +98,7 @@ const PLAN_NAMES: Record<string, [string, string]> = {
   `,
   styles: `
     .toolbar { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .acts { display: flex; gap: 8px; align-items: flex-start; }
     .sheet { background: #fff; color: #111; border: 1px solid var(--line); border-radius: 12px; padding: 32px; max-width: 820px; margin: 0 auto; }
     header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #111; padding-bottom: 16px; }
     h1 { margin: 0 0 4px; font-size: 26px; }
@@ -131,6 +139,10 @@ export class InvoicePrint {
   protected pct(rate: number): number {
     return Math.round(rate * 10000) / 100;
   }
+
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
+  protected readonly pdf = (): Promise<void> =>
+    elementPdf(this.sheet()!.nativeElement, `${this.i18n.t('فاتورة', 'Invoice')} ${this.inv.value()!.number}`);
 
   protected print(): void {
     window.print();
