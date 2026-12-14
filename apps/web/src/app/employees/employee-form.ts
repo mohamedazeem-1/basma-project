@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, re
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
+import { Auth } from '../core/auth';
 import { I18n, TPipe } from '../core/i18n';
 import { ROLE } from '../core/labels';
 import type { Department, Employee, Role, Shift } from '../core/models';
@@ -220,7 +221,7 @@ const NEW_DEPARTMENT = '__new__';
               <label class="field">
                 <span class="label">{{ 'الدور في بصمة' | t: 'Role in Basma' }}</span>
                 <select class="input" name="loginRole" [(ngModel)]="m().loginRole">
-                  @for (r of roles; track r) {
+                  @for (r of roles(); track r) {
                     <option [value]="r">{{ roleLabel(r) }}</option>
                   }
                 </select>
@@ -243,6 +244,7 @@ const NEW_DEPARTMENT = '__new__';
   styles: `.checks { justify-content: flex-end; gap: 10px; }`,
 })
 export class EmployeeForm {
+  private readonly auth = inject(Auth);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
@@ -251,7 +253,8 @@ export class EmployeeForm {
   readonly id = input<string>();
 
   protected readonly NEW_DEPARTMENT = NEW_DEPARTMENT;
-  protected readonly roles: Array<Exclude<Role, 'owner'>> = ['employee', 'manager', 'hr', 'accountant'];
+  /** Only the owner hands out the HR role. */
+  protected readonly roles = computed<Array<Exclude<Role, 'owner'>>>(() => (this.auth.hasRole('owner') ? ['employee', 'manager', 'hr', 'accountant'] : ['employee', 'manager', 'accountant']));
   protected readonly m = signal<Model>({ ...EMPTY });
   protected newDepartment = '';
   protected readonly busy = signal(false);

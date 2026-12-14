@@ -22,12 +22,11 @@ const STYLES = `${AUTH_FORM_STYLES}
       @if (site.noResetEmail()) {
         <div class="done">
           <h2>{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</h2>
+          <p>{{ 'لو انت موظف: كلّم الموارد البشرية في شركتك، وهيعملولك كلمة سر جديدة من ملفك في ثواني.' | t: 'Employees: ask HR in your company. They can set a new password from your profile in seconds.' }}</p>
           <p>
             @if (site.contactEmail(); as address) {
-              {{ 'ابعتلنا من إيميل حسابك، وبعد ما نتأكد إنه انت هنبعتلك لينك تختار بيه كلمة سر جديدة:' | t: 'Write to us from your account email. Once we confirm it is you, we will send you a link to choose a new password:' }}
+              {{ 'لو انت صاحب الشركة: ابعتلنا من إيميل حسابك، وبعد ما نتأكد إنه انت هنبعتلك لينك تختار بيه كلمة سر جديدة:' | t: 'Company owners: write to us from your account email. Once we confirm it is you, we will send you a link to choose a new password:' }}
               <a class="ltr" [href]="'mailto:' + address">{{ address }}</a>
-            } @else {
-              {{ 'كلّم مسؤول الحساب في شركتك.' | t: 'Ask your company admin.' }}
             }
           </p>
           <span class="switch"><a routerLink="/login">{{ 'رجوع للدخول' | t: 'Back to sign in' }}</a></span>

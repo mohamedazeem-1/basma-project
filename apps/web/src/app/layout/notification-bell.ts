@@ -16,14 +16,18 @@ interface AppNotification {
   read: boolean;
 }
 
+/** Notifications about the person's own papers, and their tab on the "My requests" page. */
+const MINE = ['letters', 'documents', 'assets', 'resign'];
+
 /** Where a notification's link goes in the dashboard. */
 function route(link: string | null): string | null {
   if (!link) return null;
+  if (MINE.includes(link)) return `/app/my-requests?tab=${link}`;
   if (link.startsWith('employee:')) return `/app/employees/${link.slice(9)}`;
   if (link === 'approvals' || link === 'requests') return '/app/leave';
   if (link === 'hr-requests') return '/app/requests';
   if (link === 'requisitions') return '/app/hiring/requisitions';
-  if (link === 'assets') return '/app/assets';
+  if (link === 'account') return '/app/account';
   if (link === 'billing') return '/app/billing';
   if (link === 'tasks') return '/app/tasks';
   if (link === 'reports') return '/app/reports';

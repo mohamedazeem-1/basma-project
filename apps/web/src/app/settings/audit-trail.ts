@@ -28,6 +28,9 @@ const ACTION: Record<string, [string, string]> = {
   'employee.create': ['ضاف موظف', 'Added an employee'],
   'employee.update': ['عدّل بيانات موظف', 'Edited an employee'],
   'employee.terminate': ['أنهى خدمة موظف', 'Ended employment'],
+  'login.create': ['عمل حساب لموظف', 'Created a sign-in'],
+  'login.update': ['غيّر حساب موظف', 'Changed a sign-in'],
+  'login.password': ['غيّر كلمة سر موظف', 'Set a new password'],
   'employee.export': ['نزّل بيانات موظف', 'Downloaded employee data'],
   'payroll.calculate': ['حسب المسير', 'Calculated payroll'],
   'payroll.recalculate': ['أعاد حساب المسير', 'Recalculated payroll'],
@@ -81,6 +84,9 @@ const FIELD: Record<string, [string, string]> = {
   jobTitle: ['الوظيفة', 'Job title'],
   hireDate: ['تاريخ التعيين', 'Hire date'],
   lastDay: ['آخر يوم', 'Last day'],
+  role: ['الدور', 'Role'],
+  active: ['الحساب شغال', 'Account on'],
+  twoFactor: ['التحقق بخطوتين', 'Two-factor sign-in'],
   terminationType: ['سبب الإنهاء', 'Reason'],
   employees: ['عدد الموظفين', 'Employees'],
   shiftId: ['الوردية', 'Shift'],
@@ -290,6 +296,7 @@ export class AuditTrail {
       const t = v as { net?: number; employees?: number };
       return `${this.i18n.t('الصافي', 'net')} ${formatMoney(t.net)} · ${t.employees ?? 0} ${this.i18n.t('موظف', 'employees')}`;
     }
+    if (field === 'role' && typeof v === 'string' && v in ROLE) return this.i18n.t(...ROLE[v as Role]);
     if (typeof v === 'object') return JSON.stringify(v);
     return String(v);
   }

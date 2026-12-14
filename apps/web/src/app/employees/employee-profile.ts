@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource, 
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { EmployeeDocuments } from './employee-documents';
+import { EmployeeLogin } from './employee-login';
 import { AuditTrail } from '../settings/audit-trail';
 import { EmployeePay } from './employee-pay';
 import { EmployeeContracts } from './employee-contracts';
@@ -32,7 +33,7 @@ const REASON: Record<string, [string, string]> = {
 /** Screen 02-web-hr/05-employee-profile. */
 @Component({
   selector: 'app-employee-profile',
-  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, AuditTrail, EmployeePay, EmployeeContracts, EmployeeRoles, EmployeeReports, EmployeeReviews],
+  imports: [RouterLink, TPipe, DatePipe, InitialsPipe, MoneyPipe, EmployeeDocuments, EmployeeLogin, AuditTrail, EmployeePay, EmployeeContracts, EmployeeRoles, EmployeeReports, EmployeeReviews],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -162,12 +163,17 @@ const REASON: Record<string, [string, string]> = {
                   <div><span>{{ 'تاريخ التعيين' | t: 'Hire date' }}</span><span>{{ e.hireDate | d }}</span></div>
                   <div><span>{{ 'القسم' | t: 'Department' }}</span><span>{{ e.departmentName || '—' }}</span></div>
                   <div><span>{{ 'المدير المباشر' | t: 'Manager' }}</span><span>{{ e.managerName || '—' }}</span></div>
-                  <div><span>{{ 'حساب على بصمة' | t: 'Basma account' }}</span><span>{{ e.userId ? ('موجود' | t: 'Yes') : ('مفيش' | t: 'No') }}</span></div>
+                  @if (!isHr()) {
+                    <div><span>{{ 'حساب على بصمة' | t: 'Basma account' }}</span><span>{{ e.userId ? ('موجود' | t: 'Yes') : ('مفيش' | t: 'No') }}</span></div>
+                  }
                   @if (e.terminationType) {
                     <div><span>{{ 'سبب الإنهاء' | t: 'Reason for leaving' }}</span><span>{{ termination(e.terminationType) }}</span></div>
                   }
                 </div>
               </section>
+              @if (isHr()) {
+                <app-employee-login [employee]="e" (changed)="employee.reload()" />
+              }
               @if (e.basicSalary !== undefined) {
                 <section class="card">
                   <h3 class="h3">{{ 'الراتب الشهري' | t: 'Monthly pay' }}</h3>

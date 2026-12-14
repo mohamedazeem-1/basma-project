@@ -44,6 +44,7 @@ export const routes: Routes = [
       { path: 'me', canActivate: [myProfileGuard], children: [] },
       { path: 'my-attendance', loadComponent: () => import('./me/my-attendance').then((m) => m.MyAttendance) },
       { path: 'account', loadComponent: () => import('./me/account-security').then((m) => m.AccountSecurity) },
+      { path: 'my-requests', loadComponent: () => import('./me/my-requests').then((m) => m.MyRequests) },
       { path: 'my-pay', loadComponent: () => import('./me/my-pay').then((m) => m.MyPay) },
       { path: 'employees', canActivate: [STAFF], loadComponent: () => import('./employees/employee-list').then((m) => m.EmployeeList) },
       { path: 'employees/new', canActivate: [HR], loadComponent: () => import('./employees/employee-form').then((m) => m.EmployeeForm) },

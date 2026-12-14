@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { errorText } from './error-text';
 
 export const API_BASE = '/api/v1';
 
@@ -69,14 +70,11 @@ function toParams(query?: Query): HttpParams {
   return p;
 }
 
-/** A readable message from an API error. */
+/** A readable message from an API error, in the interface's language. */
 export function errorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     const m = (err.error as { message?: string | string[] } | null)?.message;
-    if (Array.isArray(m)) return m.join(' · ');
-    if (m) return m;
-    if (err.status === 0) return 'Cannot reach the server.';
-    return err.statusText || `Error ${err.status}`;
+    return errorText(err.status, m ? [m].flat() : [], document.documentElement.lang === 'en' ? 'en' : 'ar');
   }
   return (err as Error)?.message ?? String(err);
 }

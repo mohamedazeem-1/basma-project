@@ -161,8 +161,8 @@ export class AssetsService {
         category: 'people',
         titleAr: `استلمت عهدة: ${a.name}`,
         titleEn: `You were given: ${a.name}`,
-        bodyAr: 'أكّد الاستلام من التطبيق',
-        bodyEn: 'Confirm you received it in the app',
+        bodyAr: 'أكّد إنك استلمتها من «طلباتي ومستنداتي»',
+        bodyEn: 'Confirm you received it, from My requests',
         link: 'assets',
       }, user.userId);
       return this.one(tx, id);

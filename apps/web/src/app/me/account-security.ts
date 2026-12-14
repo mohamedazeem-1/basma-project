@@ -8,12 +8,6 @@ import type { SessionUser } from '../core/models';
 
 type Msg = { tone: 'success' | 'danger'; text: string } | null;
 
-/** The API's answers this page can get, in both languages. */
-const KNOWN: Record<string, [string, string]> = {
-  'Wrong verification code.': ['الكود غلط. اكتب الكود اللي ظاهر دلوقتي في التطبيق.', 'Wrong code. Enter the code the app shows now.'],
-  'Current password is wrong.': ['كلمة السر الحالية غلط.', 'The current password is wrong.'],
-};
-
 /** The signed-in person's own account: password, two-factor sign-in, other devices. Every role. */
 @Component({
   selector: 'app-account-security',
@@ -193,9 +187,7 @@ export class AccountSecurity {
       const text = await fn();
       if (text) msg.set({ tone: 'success', text });
     } catch (err) {
-      const m = errorMessage(err);
-      const known = KNOWN[m];
-      msg.set({ tone: 'danger', text: known ? this.i18n.t(known[0], known[1]) : m });
+      msg.set({ tone: 'danger', text: errorMessage(err) });
     } finally {
       this.busy.set(false);
     }
