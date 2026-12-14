@@ -2,11 +2,15 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Que
 import type { Response } from 'express';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth-user.js';
 import { EmployeesService } from './employees.service.js';
-import { CreateEmployeeDto, ListEmployeesQuery, TerminateEmployeeDto, UpdateEmployeeDto } from './employees.dto.js';
+import { LoginsService } from './logins.service.js';
+import { CreateEmployeeDto, EmployeeLoginDto, ListEmployeesQuery, LoginPasswordDto, TerminateEmployeeDto, UpdateEmployeeDto, UpdateLoginDto } from './employees.dto.js';
 
 @Controller('employees')
 export class EmployeesController {
-  constructor(private readonly employees: EmployeesService) {}
+  constructor(
+    private readonly employees: EmployeesService,
+    private readonly logins: LoginsService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() q: ListEmployeesQuery) {
@@ -52,5 +56,30 @@ export class EmployeesController {
   @Post(':id/terminate')
   terminate(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: TerminateEmployeeDto) {
     return this.employees.terminate(user, id, dto);
+  }
+
+  @Roles('owner', 'hr')
+  @Get(':id/login')
+  login(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.logins.get(user, id);
+  }
+
+  @Roles('owner', 'hr')
+  @Post(':id/login')
+  createLogin(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: EmployeeLoginDto) {
+    return this.logins.create(user, id, dto);
+  }
+
+  @Roles('owner', 'hr')
+  @Patch(':id/login')
+  updateLogin(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateLoginDto) {
+    return this.logins.update(user, id, dto);
+  }
+
+  @Roles('owner', 'hr')
+  @HttpCode(200)
+  @Post(':id/login/password')
+  setPassword(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: LoginPasswordDto) {
+    return this.logins.setPassword(user, id, dto.password);
   }
 }

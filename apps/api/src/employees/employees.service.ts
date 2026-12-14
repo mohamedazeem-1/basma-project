@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { recordSalaryChange } from '../salaries/salaries.module.js';
 import { DbService, type Tx } from '../db/db.service.js';
 import { isHr, type AuthUser } from '../common/auth-user.js';
@@ -8,6 +8,7 @@ import { AuditService, diff } from '../audit/audit.module.js';
 import { blindIndex, openText, sealText } from '../common/crypto.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
 import { addDays, todayInCairo } from '../common/dates.js';
+import { assertCanGiveRole, isEmailTaken } from './logins.service.js';
 import type { CreateEmployeeDto, ListEmployeesQuery, TerminateEmployeeDto, UpdateEmployeeDto } from './employees.dto.js';
 
 export interface Employee {
@@ -177,10 +178,16 @@ export class EmployeesService {
     {
       let userId: string | null = null;
       if (dto.login) {
-        const u = await tx.query<{ id: string }>(
+        assertCanGiveRole(user, dto.login.role);
+        const u = await tx
+          .query<{ id: string }>(
           `insert into users (company_id, email, password_hash, full_name, role) values ($1, $2, $3, $4, $5) returning id`,
           [user.companyId, dto.login.email.trim(), await hashPassword(dto.login.password), dto.fullName, dto.login.role ?? 'employee'],
-        );
+        )
+          .catch((err: unknown) => {
+            if (isEmailTaken(err)) throw new ConflictException('This email is already registered.');
+            throw err;
+          });
         userId = u.rows[0]!.id;
       }
       const cols = Object.keys(values);

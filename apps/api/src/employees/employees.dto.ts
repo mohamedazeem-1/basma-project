@@ -26,6 +26,18 @@ export class EmployeeLoginDto {
   @IsOptional() @IsIn(['hr', 'accountant', 'manager', 'employee']) role?: 'hr' | 'accountant' | 'manager' | 'employee';
 }
 
+/** Changes to an existing sign-in. Turning two-factor off is for someone who lost their phone. */
+export class UpdateLoginDto {
+  @IsOptional() @IsEmail() @MaxLength(254) email?: string;
+  @IsOptional() @IsIn(['hr', 'accountant', 'manager', 'employee']) role?: 'hr' | 'accountant' | 'manager' | 'employee';
+  @IsOptional() @IsBoolean() active?: boolean;
+  @IsOptional() @IsBoolean() twoFactorOff?: boolean;
+}
+
+export class LoginPasswordDto {
+  @IsString() @MinLength(10) @MaxLength(200) password: string;
+}
+
 export class CreateEmployeeDto {
   @IsString() @Length(1, 30) code: string;
   @IsString() @Length(2, 200) fullName: string;
