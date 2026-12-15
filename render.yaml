@@ -52,7 +52,7 @@ services:
       # Same address for the site and the API. Change the host if Render gave the API another name.
       - type: rewrite
         source: /api/*
-        destination: https://basma-api.onrender.com/api/*
+        destination: https://basma-api-b5s1.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
