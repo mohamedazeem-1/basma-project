@@ -412,7 +412,6 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     .plan li app-icon { color: var(--success); margin-top: 2px; }
     .pay-note { color: var(--ink-muted); font-size: 14px; margin-top: 24px; }
 
-    .faq details { max-width: 820px; }
     details { background: var(--surface-card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-top: 12px; }
     summary { font-weight: 600; cursor: pointer; }
     details p { color: var(--ink-muted); line-height: 1.7; margin: 10px 0 0; }
