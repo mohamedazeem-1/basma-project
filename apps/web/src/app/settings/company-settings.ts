@@ -138,7 +138,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
 
         <section class="card">
           <h2 class="h3">{{ 'الإضافي والغياب' | t: 'Overtime and absence' }}</h2>
-          <label class="check"><input type="checkbox" name="otAuto" [(ngModel)]="m().overtimeFromAttendance" />{{ 'احسب الإضافي من الحضور في المسير' | t: 'Take overtime hours from attendance in payroll' }}</label>
+          <label class="check"><input type="checkbox" name="otAuto" [(ngModel)]="m().overtimeFromAttendance" />{{ 'احسب الإضافي من الحضور في كشف الرواتب' | t: 'Take overtime hours from attendance in payroll' }}</label>
           <div class="form-grid">
             <label class="field">
               <span class="label">{{ 'أقل إضافي يتحسب (دقيقة)' | t: 'Minimum overtime (minutes)' }}</span>
@@ -148,7 +148,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             <label class="field"><span class="label">{{ 'الليل من' | t: 'Night from' }}</span><input class="input" type="time" name="nightStart" required [(ngModel)]="m().nightStart" /></label>
             <label class="field"><span class="label">{{ 'لحد' | t: 'Until' }}</span><input class="input" type="time" name="nightEnd" required [(ngModel)]="m().nightEnd" /></label>
           </div>
-          <p class="caption">{{ 'النهاري +35% والليلي +70% وأيام الراحة والعطلات +100% حسب القانون 14/2025. الساعات اللي بتتكتب يدوي في المسير بتغلب.' | t: 'Day +35%, night +70%, rest days and holidays +100% under Law 14/2025. Hours typed into a payroll run win.' }}</p>
+          <p class="caption">{{ 'النهاري +35% والليلي +70% وأيام الراحة والعطلات +100% حسب القانون 14/2025. الساعات اللي بتتكتب يدوي في كشف الرواتب بتغلب.' | t: 'Day +35%, night +70%, rest days and holidays +100% under Law 14/2025. Hours typed into a payroll run win.' }}</p>
           <label class="check"><input type="checkbox" name="absence" [(ngModel)]="m().deductAbsence" />{{ 'اخصم يوم عن كل يوم غياب (يوم شغل من غير بصمة ولا إجازة)' | t: 'Deduct a day for each absence (a working day with no check-in and no leave)' }}</label>
         </section>
 

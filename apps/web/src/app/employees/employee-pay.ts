@@ -81,7 +81,7 @@ const KIND: Record<SalaryChange['kind'], [string, string]> = {
               <th>{{ 'التاريخ' | t: 'Date' }}</th>
               <th>{{ 'السبب' | t: 'Reason' }}</th>
               <th class="end">{{ 'الخصم' | t: 'Deduction' }}</th>
-              <th>{{ 'مسير' | t: 'Payroll' }}</th>
+              <th>{{ 'كشف رواتب' | t: 'Payroll' }}</th>
             </tr></thead>
             <tbody>
               @for (p of penalties.value() ?? []; track p.id) {

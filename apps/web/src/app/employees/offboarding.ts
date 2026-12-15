@@ -98,7 +98,7 @@ import type { AssetHolding, Employee, Settlement, TerminationType } from '../cor
             <button class="btn primary" type="button" [disabled]="!settlement() || saving()" (click)="confirm()">{{ 'اعتمد الإنهاء' | t: 'Confirm termination' }}</button>
             <a class="btn" [routerLink]="['/app/employees', id()]">{{ 'رجوع' | t: 'Back' }}</a>
           </div>
-          <p class="caption">{{ 'الاعتماد بيقفل حساب الموظف على بصمة. التسوية نفسها بتتصرف مع مسير آخر شهر.' | t: 'Confirming disables the employee’s Basma sign-in. The settlement is paid with the final payroll.' }}</p>
+          <p class="caption">{{ 'الاعتماد بيقفل حساب الموظف على بصمة. التسوية نفسها بتتصرف مع كشف رواتب آخر شهر.' | t: 'Confirming disables the employee’s Basma sign-in. The settlement is paid with the final payroll.' }}</p>
         </section>
       </div>
     </div>

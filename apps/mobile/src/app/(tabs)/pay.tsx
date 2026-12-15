@@ -48,7 +48,7 @@ export default function Pay() {
       <Text v="h2">{t('راتبي', 'My pay')}</Text>
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.length ? <Empty text={t('لسه مفيش قسائم. القسيمة بتظهر هنا بعد ما الشركة تعتمد مسير الشهر.', 'No payslips yet. A payslip appears here once the company approves the month.')} /> : null}
+      {data && !data.length ? <Empty text={t('لسه مفيش قسائم. القسيمة بتظهر هنا بعد ما الشركة تعتمد كشف رواتب الشهر.', 'No payslips yet. A payslip appears here once the company approves the month.')} /> : null}
       {data && data.length > 1 ? <Chips value={runId ?? ''} onChange={setRunId} options={data.slice(0, 6).map((s) => [s.runId, date(s.period, 'month')] as [string, string])} /> : null}
 
       {slip ? (

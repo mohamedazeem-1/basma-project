@@ -11,7 +11,7 @@ type Tab = 'loans' | 'penalties';
 const WARNING_TEXT: Record<DeductionWarning['code'], [string, string]> = {
   LOAN_OVER_10_PERCENT: ['القسط أكتر من 10% من المرتب، والقانون بيحدد اللي يتخصم للسلف كل شهر', 'The instalment is over 10% of the wage; the law limits monthly loan deductions'],
   NOT_INVESTIGATED: ['لازم الموظف يتبلّغ كتابة ويتسمع قبل الجزاء', 'The employee must be told in writing and heard before a penalty'],
-  PENALTY_OVER_MONTH_LIMIT: ['جزاءات الشهر عدّت أجر 5 أيام، والمسير هياخد 5 أيام بس', "This month's penalties exceed 5 days' wage; payroll takes 5 days at most"],
+  PENALTY_OVER_MONTH_LIMIT: ['جزاءات الشهر عدّت أجر 5 أيام، وكشف الرواتب هياخد 5 أيام بس', "This month's penalties exceed 5 days' wage; payroll takes 5 days at most"],
 };
 
 function thisMonth(): string {
@@ -28,7 +28,7 @@ function thisMonth(): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'السلف والجزاءات' | t: 'Loans and penalties' }}</h1>
-          <span class="caption">{{ 'بتتخصم لوحدها في مسير الشهر بعد الضريبة' | t: 'Taken automatically by the month’s payroll, after tax' }}</span>
+          <span class="caption">{{ 'بتتخصم لوحدها في كشف رواتب الشهر بعد الضريبة' | t: 'Taken automatically by the month’s payroll, after tax' }}</span>
         </div>
         <div class="actions">
           @if (tab() === 'loans') {
@@ -87,7 +87,7 @@ function thisMonth(): string {
                     <td>{{ l.startPeriod | d: 'month' }}</td>
                     <td class="end">
                       {{ l.paid | money }}
-                      @if (l.pending) { <div class="caption">+ {{ l.pending | money }} {{ 'في مسير مش معتمد' | t: 'in a draft run' }}</div> }
+                      @if (l.pending) { <div class="caption">+ {{ l.pending | money }} {{ 'في كشف رواتب مش معتمد' | t: 'in a draft run' }}</div> }
                     </td>
                     <td class="end strong">{{ l.remaining | money }}</td>
                     <td class="end">
@@ -110,7 +110,7 @@ function thisMonth(): string {
       } @else {
         <section class="card">
           <div class="toolbar">
-            <label class="field month"><span class="label">{{ 'شهر المسير' | t: 'Payroll month' }}</span>
+            <label class="field month"><span class="label">{{ 'شهر كشف الرواتب' | t: 'Payroll month' }}</span>
               <input class="input" type="month" [ngModel]="period()" (ngModelChange)="period.set($event)" name="pf" />
             </label>
           </div>
@@ -141,7 +141,7 @@ function thisMonth(): string {
                       @if (p.status === 'cancelled') {
                         <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span>
                       } @else if (p.locked) {
-                        <span class="caption">{{ 'المسير اتعمد' | t: 'Payroll approved' }}</span>
+                        <span class="caption">{{ 'كشف الرواتب اتعمد' | t: 'Payroll approved' }}</span>
                       } @else {
                         <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelPenalty(p)">{{ 'إلغاء' | t: 'Cancel' }}</button>
                       }
@@ -201,7 +201,7 @@ function thisMonth(): string {
         </label>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'تاريخ المخالفة' | t: 'Date of the incident' }}</span><input class="input" type="date" name="pd" required [(ngModel)]="penalty.incidentDate" /></label>
-          <label class="field"><span class="label">{{ 'يتخصم في مسير' | t: 'Deduct in payroll of' }}</span><input class="input" type="month" name="pp" [(ngModel)]="penalty.period" /></label>
+          <label class="field"><span class="label">{{ 'يتخصم في كشف رواتب' | t: 'Deduct in payroll of' }}</span><input class="input" type="month" name="pp" [(ngModel)]="penalty.period" /></label>
         </div>
         <label class="field"><span class="label">{{ 'السبب' | t: 'Reason' }}</span><input class="input" name="pr" required minlength="3" maxlength="500" [(ngModel)]="penalty.reason" /></label>
         <div class="chips" role="radiogroup">

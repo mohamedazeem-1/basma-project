@@ -236,7 +236,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     </section>
 
     <section reveal class="final">
-      <h2>{{ 'خلّي مسير الشهر الجاي على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
+      <h2>{{ 'خلّي كشف رواتب الشهر الجاي على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
       <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
     </section>
 

@@ -58,7 +58,7 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
         </div>
         @if (canPayroll()) {
           <div class="stat">
-            <div class="label">{{ 'مسير رواتب' | t: 'Payroll' }} {{ lastRun()?.period | d: 'month' }}</div>
+            <div class="label">{{ 'كشف رواتب' | t: 'Payroll' }} {{ lastRun()?.period | d: 'month' }}</div>
             @if (lastRun(); as run) {
               <div class="value sm">{{ run.totals.net | egp }}</div>
               <div class="caption">
@@ -68,7 +68,7 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
               <a class="note" [routerLink]="['/app/payroll', run.id]">{{ run.status === 'draft' ? ('مسودة: راجعها واعتمدها' | t: 'Draft: review and approve') : ('معتمد: افتح' | t: 'Approved: open') }}</a>
             } @else {
               <div class="value">—</div>
-              <a class="note" routerLink="/app/payroll">{{ 'اعمل أول مسير' | t: 'Run the first one' }}</a>
+              <a class="note" routerLink="/app/payroll">{{ 'اعمل أول كشف رواتب' | t: 'Run the first one' }}</a>
             }
           </div>
         }

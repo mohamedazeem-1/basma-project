@@ -16,7 +16,7 @@ import { PdfButton } from '../shared/pdf-button';
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'مرتبي' | t: 'My pay' }}</h1>
-          <span class="caption">{{ 'قسايم المرتب بتظهر هنا بعد ما الشركة تعتمد مسير الرواتب.' | t: 'Payslips appear here once the company approves the payroll.' }}</span>
+          <span class="caption">{{ 'قسايم المرتب بتظهر هنا بعد ما الشركة تعتمد كشف الرواتب.' | t: 'Payslips appear here once the company approves the payroll.' }}</span>
         </div>
         @if (slip()) {
           <div class="actions no-print">

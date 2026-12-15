@@ -54,18 +54,18 @@ import { Icon } from '../shared/icon';
     <article>
       <div class="words">
         <span class="when">{{ 'آخر الشهر' | t: 'Payday' }}</span>
-        <h3>{{ 'المسير بيطلع من الحضور نفسه' | t: 'Payroll comes straight from attendance' }}</h3>
+        <h3>{{ 'كشف الرواتب بيطلع من الحضور نفسه' | t: 'Payroll comes straight from attendance' }}</h3>
         <p>{{ 'الأيام والإضافي والسلف والجزاءات داخلين الحساب لوحدهم. تراجع، تعتمد، وتنزّل ملف البنك وملفات التأمينات والضرايب.' | t: 'Days, overtime, loans and penalties are already in. Review, approve, then download the bank, insurance and tax files.' }}</p>
         <p>{{ 'وكل موظف بيشوف قسيمته على موبايله.' | t: 'Each employee sees their payslip on their phone.' }}</p>
       </div>
       <div class="show" aria-hidden="true">
         <div class="sheet wide">
-          <div class="line"><b>{{ 'مسير ديسمبر' | t: 'December payroll' }}</b><span class="tag">{{ 'جاهز للاعتماد' | t: 'Ready to approve' }}</span></div>
+          <div class="line"><b>{{ 'كشف رواتب ديسمبر' | t: 'December payroll' }}</b><span class="tag">{{ 'جاهز للاعتماد' | t: 'Ready to approve' }}</span></div>
           <div class="row th"><span>{{ 'الموظف' | t: 'Employee' }}</span><span>{{ 'الإجمالي' | t: 'Gross' }}</span><span>{{ 'الخصومات' | t: 'Deductions' }}</span><span>{{ 'الصافي' | t: 'Net' }}</span></div>
           @for (p of people; track p.en) {
             <div class="row"><span>{{ p.ar | t: p.en }}</span><span>{{ p.gross }}</span><span>{{ p.cut }}</span><b>{{ p.net }}</b></div>
           }
-          <div class="acts"><span class="yes">{{ 'اعتمد المسير' | t: 'Approve payroll' }}</span><span><app-icon name="download" [size]="16" />{{ 'ملف البنك' | t: 'Bank file' }}</span></div>
+          <div class="acts"><span class="yes">{{ 'اعتمد كشف الرواتب' | t: 'Approve payroll' }}</span><span><app-icon name="download" [size]="16" />{{ 'ملف البنك' | t: 'Bank file' }}</span></div>
         </div>
       </div>
     </article>

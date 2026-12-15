@@ -19,7 +19,7 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
           <div class="titles">
             <h1 class="h1">{{ 'تفاصيل الراتب' | t: 'Pay details' }}</h1>
             <span class="breadcrumb">
-              <a [routerLink]="['/app/payroll', runId()]">{{ 'مسير' | t: 'Payroll' }} {{ run.value()?.period | d: 'month' }}</a> / {{ l.employeeName }}
+              <a [routerLink]="['/app/payroll', runId()]">{{ 'كشف رواتب' | t: 'Payroll' }} {{ run.value()?.period | d: 'month' }}</a> / {{ l.employeeName }}
             </span>
           </div>
           <div class="actions">
@@ -109,7 +109,7 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
           <label class="field"><span class="label">{{ 'مكافأة (ج.م)' | t: 'Bonus (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="b" [(ngModel)]="adj.bonus" /></label>
           <label class="field"><span class="label">{{ 'خصومات أخرى (ج.م)' | t: 'Other deductions (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="o" [(ngModel)]="adj.otherDeductions" /></label>
         </div>
-        <p class="caption">{{ 'نسب الإضافي من حزمة قوانين مصر. المسير هيتحسب تاني بعد الحفظ.' | t: 'Overtime premiums come from the Egypt rule pack. The run is recalculated on save.' }}</p>
+        <p class="caption">{{ 'نسب الإضافي من حزمة قوانين مصر. كشف الرواتب هيتحسب تاني بعد الحفظ.' | t: 'Overtime premiums come from the Egypt rule pack. The run is recalculated on save.' }}</p>
         @if (error()) {
           <div class="alert danger" role="alert">{{ error() }}</div>
         }

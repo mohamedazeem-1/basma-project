@@ -15,11 +15,11 @@ import type { PayrollRun } from '../core/models';
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'الرواتب' | t: 'Payroll' }}</h1>
-          <span class="caption">{{ 'كل المسيرات الشهرية' | t: 'All monthly payroll runs' }}</span>
+          <span class="caption">{{ 'كل كشوف الرواتب الشهرية' | t: 'All monthly payroll runs' }}</span>
         </div>
         <div class="actions">
           <button class="btn" (click)="openTax()">{{ 'ملف ضريبة كسب العمل' | t: 'Salary tax file' }}</button>
-          <button class="btn primary" (click)="openNew()">{{ '+ مسير جديد' | t: '+ New payroll run' }}</button>
+          <button class="btn primary" (click)="openNew()">{{ '+ كشف رواتب جديد' | t: '+ New payroll run' }}</button>
         </div>
       </header>
 
@@ -43,7 +43,7 @@ import type { PayrollRun } from '../core/models';
 
       <section class="card">
         <div class="toolbar">
-          <h2 class="h3">{{ 'المسيرات' | t: 'Runs' }}</h2>
+          <h2 class="h3">{{ 'كشوف الرواتب' | t: 'Runs' }}</h2>
           <select class="input year" [ngModel]="year()" (ngModelChange)="year.set($event)" [attr.aria-label]="'السنة' | t: 'Year'">
             @for (y of years(); track y) {
               <option [value]="y">{{ y }}</option>
@@ -53,7 +53,7 @@ import type { PayrollRun } from '../core/models';
         <div class="table-wrap">
           <table class="table">
             <thead><tr>
-              <th>{{ 'المسير' | t: 'Run' }}</th>
+              <th>{{ 'كشف الرواتب' | t: 'Run' }}</th>
               <th class="end">{{ 'الموظفين' | t: 'Employees' }}</th>
               <th class="end">{{ 'الإجمالي' | t: 'Gross' }}</th>
               <th class="end">{{ 'صافي التحويل' | t: 'Net transfer' }}</th>
@@ -78,7 +78,7 @@ import type { PayrollRun } from '../core/models';
                 </tr>
               } @empty {
                 <tr><td colspan="6" class="empty">
-                  {{ runs.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('لسه مفيش مسيرات. ابدأ بمسير الشهر ده.' | t: 'No payroll runs yet. Start with this month.') }}
+                  {{ runs.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('لسه مفيش كشوف رواتب. ابدأ بكشف رواتب الشهر ده.' | t: 'No payroll runs yet. Start with this month.') }}
                 </td></tr>
               }
             </tbody>
@@ -89,7 +89,7 @@ import type { PayrollRun } from '../core/models';
 
     <dialog #newDialog class="card dialog">
       <form (submit)="$event.preventDefault(); create()">
-        <h2 class="h3">{{ 'مسير جديد' | t: 'New payroll run' }}</h2>
+        <h2 class="h3">{{ 'كشف رواتب جديد' | t: 'New payroll run' }}</h2>
         <label class="field">
           <span class="label">{{ 'الشهر' | t: 'Month' }}</span>
           <input class="input" type="month" name="period" required [(ngModel)]="period" />
@@ -99,7 +99,7 @@ import type { PayrollRun } from '../core/models';
           <div class="alert danger" role="alert">{{ error() }}</div>
         }
         <div class="form-actions">
-          <button class="btn primary" type="submit" [disabled]="busy() || !period">{{ 'احسب المسير' | t: 'Calculate' }}</button>
+          <button class="btn primary" type="submit" [disabled]="busy() || !period">{{ 'احسب كشف الرواتب' | t: 'Calculate' }}</button>
           <button class="btn" type="button" (click)="newDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
         </div>
       </form>
@@ -108,7 +108,7 @@ import type { PayrollRun } from '../core/models';
     <dialog #taxDialog class="card dialog">
       <form (submit)="$event.preventDefault(); taxFile()">
         <h2 class="h3">{{ 'ملف ضريبة كسب العمل' | t: 'Salary tax file' }}</h2>
-        <p class="caption">{{ 'أرقام الإقرار الربع سنوي (نموذج 4) لكل موظف من المسيرات المعتمدة في الربع.' | t: 'Figures for the quarterly salary tax return (Form 4) per employee, from the approved runs of the quarter.' }}</p>
+        <p class="caption">{{ 'أرقام الإقرار الربع سنوي (نموذج 4) لكل موظف من كشوف الرواتب المعتمدة في الربع.' | t: 'Figures for the quarterly salary tax return (Form 4) per employee, from the approved runs of the quarter.' }}</p>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'السنة' | t: 'Year' }}</span>
             <select class="input" name="ty" [(ngModel)]="taxYear">@for (y of years(); track y) { <option [value]="y">{{ y }}</option> }</select>

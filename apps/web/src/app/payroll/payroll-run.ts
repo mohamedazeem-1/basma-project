@@ -19,7 +19,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
       <div class="page">
         <header class="page-header">
           <div class="titles">
-            <h1 class="h1">{{ 'مسير' | t: 'Payroll' }} {{ r.period | d: 'month' }}</h1>
+            <h1 class="h1">{{ 'كشف رواتب' | t: 'Payroll' }} {{ r.period | d: 'month' }}</h1>
             <span class="breadcrumb">
               <a routerLink="/app/payroll">{{ 'الرواتب' | t: 'Payroll' }}</a> /
               {{ auth.company()?.name }} · {{ r.totals.employees }} {{ 'موظفين' | t: 'employees' }}
@@ -31,7 +31,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
             @if (r.status === 'draft') {
               <button class="btn" (click)="recalculate(r)" [disabled]="busy()">{{ 'أعد الحساب' | t: 'Recalculate' }}</button>
               @if (canApprove()) {
-                <button class="btn primary" (click)="approve(r)" [disabled]="busy()">{{ 'اعتمد المسير' | t: 'Approve payroll' }}</button>
+                <button class="btn primary" (click)="approve(r)" [disabled]="busy()">{{ 'اعتمد كشف الرواتب' | t: 'Approve payroll' }}</button>
               }
             } @else if (canApprove()) {
               <button class="btn primary" (click)="bankFile(r)">{{ 'ملف التحويل البنكي' | t: 'Bank transfer file' }}</button>
@@ -124,7 +124,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
         </section>
       </div>
     } @else if (run.error()) {
-      <div class="page"><div class="alert danger">{{ 'المسير مش موجود' | t: 'Payroll run not found' }}</div></div>
+      <div class="page"><div class="alert danger">{{ 'كشف الرواتب مش موجود' | t: 'Payroll run not found' }}</div></div>
     }
   `,
   styles: `.sub { font-size: 12px; color: var(--ink-muted); font-weight: 400; } .sub.warn { color: var(--warning); }`,
@@ -209,7 +209,7 @@ export class PayrollRunPage {
   }
 
   protected async approve(r: PayrollRun): Promise<void> {
-    const msg = this.i18n.t(`اعتماد مسير ${r.period}؟ بعد الاعتماد مش هينفع يتعدّل.`, `Approve payroll ${r.period}? It cannot be changed afterwards.`);
+    const msg = this.i18n.t(`اعتماد كشف رواتب ${r.period}؟ بعد الاعتماد مش هينفع يتعدّل.`, `Approve payroll ${r.period}? It cannot be changed afterwards.`);
     if (!confirm(msg)) return;
     await this.act(() => this.api.post(`/payroll/runs/${r.id}/approve`));
   }

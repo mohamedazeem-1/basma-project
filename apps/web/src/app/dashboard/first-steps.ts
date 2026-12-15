@@ -39,7 +39,7 @@ const KEY = 'basma.firstSteps.hidden';
           </li>
           <li [class.done]="payroll()">
             <span class="mark">@if (payroll()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'اعمل أول مسير رواتب' | t: 'Run your first payroll' }}</b><span>{{ 'بيتحسب كمسودة، ومفيش حاجة بتتعتمد غير لما توافق.' | t: 'It is worked out as a draft; nothing is final until you approve.' }}</span></div>
+            <div><b>{{ 'اعمل أول كشف رواتب' | t: 'Run your first payroll' }}</b><span>{{ 'بيتحسب كمسودة، ومفيش حاجة بتتعتمد غير لما توافق.' | t: 'It is worked out as a draft; nothing is final until you approve.' }}</span></div>
             @if (!payroll()) { <a class="btn sm" routerLink="/app/payroll">{{ 'الرواتب' | t: 'Payroll' }}</a> }
           </li>
         </ol>
