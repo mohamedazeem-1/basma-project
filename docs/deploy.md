@@ -8,8 +8,9 @@ them and Paymob's callback goes to the same address.
 
 ## What you need
 
-- A Linux server (Ubuntu 24.04 or similar) with **2 vCPU, 4 GB RAM and 40 GB disk** to start,
-  Docker Engine and the Compose plugin installed, and ports 80 and 443 open.
+- A Linux server (Ubuntu 24.04) with **2 vCPU, 4 GB RAM and 40 GB disk** to start, a public IP
+  and root (or sudo) access over SSH. Egyptian hosts that take Fawry, InstaPay or Vodafone Cash
+  work as well as any other; ask for KVM, Ubuntu 24.04 and the data centre's country in writing.
   Under Law 151/2020 the server's country matters: see `docs/legal-review.md`.
 - A domain whose DNS **A record** points at the server.
   Without a domain yet, use the server's IP as `203-0-113-10.sslip.io`: it works over HTTPS at
@@ -22,6 +23,7 @@ turned on later, one by one: see [Turning services on](#turning-services-on).
 
 ```bash
 git clone https://github.com/mohamedazeem-1/basma-project.git basma && cd basma
+sudo sh deploy/prepare-server.sh   # Docker, firewall (SSH, 80, 443 only), swap, security updates
 sh deploy/setup.sh      # asks for the address and a contact email; makes every secret itself
 docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
 docker compose -f docker-compose.prod.yml --env-file deploy/.env logs -f api

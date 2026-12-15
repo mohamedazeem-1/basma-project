@@ -56,6 +56,14 @@ jobs:
         run: docker build -f apps/web/Dockerfile -t basma-web .
       - name: Backup image
         run: docker build -t basma-backup infra/backup
+      - name: Server preparation script, twice, on a fresh Ubuntu
+        run: |
+          docker run --rm -v "$PWD/deploy:/d:ro" ubuntu:24.04 sh -c '
+            apt-get update -qq && apt-get install -yqq openssh-server >/dev/null
+            sh /d/prepare-server.sh
+            docker compose version
+            test -f /etc/docker/daemon.json
+            sh /d/prepare-server.sh | grep -q "already installed"'
       - name: First launch with no service keys (as docs/deploy.md says)
         run: |
           sh deploy/setup.sh 127-0-0-1.sslip.io ci@example.com
