@@ -14,20 +14,20 @@ import type { AdminCompany } from './rule-fields';
       <header class="head">
         <div>
           <h1 class="h1">{{ 'الشركات' | t: 'Companies' }}</h1>
-          <p class="muted">{{ 'كل الشركات المسجّلة على بصمة. أرقام إجمالية بس، من غير بيانات موظفين.' | t: 'Every company on Basma. Totals only, no employee data.' }}</p>
+          <p class="muted">{{ 'كل الشركات المسجّلة على بصمة. أرقام إجمالية فقط، بدون بيانات الموظفين.' | t: 'Every company on Basma. Totals only, no employee data.' }}</p>
         </div>
       </header>
 
       <div class="stats">
         <div class="stat"><div class="label">{{ 'شركات' | t: 'Companies' }}</div><div class="value" [countUp]="totals().companies"></div></div>
-        <div class="stat"><div class="label">{{ 'موظفين نشطين' | t: 'Active employees' }}</div><div class="value" [countUp]="totals().employees"></div></div>
+        <div class="stat"><div class="label">{{ 'موظفون نشطون' | t: 'Active employees' }}</div><div class="value" [countUp]="totals().employees"></div></div>
         <div class="stat"><div class="label">{{ 'شغّلت رواتب' | t: 'Ran payroll' }}</div><div class="value" [countUp]="totals().payroll"></div></div>
-        <div class="stat"><div class="label">{{ 'صفحة وظائف شغّالة' | t: 'Careers page on' }}</div><div class="value" [countUp]="totals().careers"></div></div>
+        <div class="stat"><div class="label">{{ 'صفحة وظائف مفعّلة' | t: 'Careers page on' }}</div><div class="value" [countUp]="totals().careers"></div></div>
       </div>
 
       <section class="card">
         <div class="tools">
-          <input class="input" type="search" [placeholder]="'دوّر باسم الشركة' | t: 'Search by company name'" [value]="q()" (input)="q.set($any($event.target).value)" />
+          <input class="input" type="search" [placeholder]="'ابحث باسم الشركة' | t: 'Search by company name'" [value]="q()" (input)="q.set($any($event.target).value)" />
         </div>
         @if (list.error(); as e) {
           <div class="alert danger" role="alert">{{ message(e) }}</div>
@@ -39,8 +39,8 @@ import type { AdminCompany } from './rule-fields';
               <thead>
                 <tr>
                   <th>{{ 'الشركة' | t: 'Company' }}</th>
-                  <th>{{ 'اتسجلت' | t: 'Joined' }}</th>
-                  <th class="num">{{ 'موظفين' | t: 'Employees' }}</th>
+                  <th>{{ 'تاريخ التسجيل' | t: 'Joined' }}</th>
+                  <th class="num">{{ 'موظفون' | t: 'Employees' }}</th>
                   <th class="num">{{ 'مستخدمين' | t: 'Users' }}</th>
                   <th>{{ 'آخر رواتب' | t: 'Last payroll' }}</th>
                   <th class="num">{{ 'وظائف مفتوحة' | t: 'Open jobs' }}</th>
@@ -61,7 +61,7 @@ import type { AdminCompany } from './rule-fields';
                     <td class="num">{{ c.openJobs }}</td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="6" class="muted center">{{ 'مفيش شركات' | t: 'No companies' }}</td></tr>
+                  <tr><td colspan="6" class="muted center">{{ 'لا توجد شركات' | t: 'No companies' }}</td></tr>
                 }
               </tbody>
             </table>

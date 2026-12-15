@@ -23,11 +23,11 @@ import { Icon, Logo } from '../shared/icon';
         <a routerLink="/admin/billing" routerLinkActive="active" #b="routerLinkActive" [attr.aria-current]="b.isActive ? 'page' : null">
           <app-icon name="card" [size]="18" />{{ 'الاشتراكات' | t: 'Subscriptions' }}
         </a>
-        <span class="soon" [title]="'لسه' | t: 'Not built yet'">{{ 'الاشتراكات' | t: 'Subscriptions' }}</span>
+        <span class="soon" [title]="'ليس بعد' | t: 'Not built yet'">{{ 'الاشتراكات' | t: 'Subscriptions' }}</span>
         <a routerLink="/admin/rules" routerLinkActive="active" #r="routerLinkActive" [attr.aria-current]="r.isActive ? 'page' : null">
           <app-icon name="scale" [size]="18" />{{ 'قوانين الدول' | t: 'Country rules' }}
         </a>
-        <span class="soon" [title]="'لسه' | t: 'Not built yet'">{{ 'الدعم' | t: 'Support' }}</span>
+        <span class="soon" [title]="'ليس بعد' | t: 'Not built yet'">{{ 'الدعم' | t: 'Support' }}</span>
       </nav>
       <div class="end">
         <select class="lang" [attr.aria-label]="'اللغة' | t: 'Language'" [value]="i18n.lang()" (change)="i18n.lang.set($any($event.target).value)">

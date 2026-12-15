@@ -37,7 +37,7 @@ function lastDay(month: string): string {
         <div class="stat"><div class="label">{{ 'مرات التأخير' | t: 'Late arrivals' }}</div><div class="value">{{ summary().late }}</div>
           @if (summary().lateMinutes) { <div class="note late">{{ i18n.t(summary().lateMinutes + ' دقيقة في الشهر', summary().lateMinutes + ' min this month') }}</div> }
         </div>
-        <div class="stat"><div class="label">{{ 'ساعات الشغل' | t: 'Hours worked' }}</div><div class="value">{{ hours(summary().worked) }}</div></div>
+        <div class="stat"><div class="label">{{ 'ساعات العمل' | t: 'Hours worked' }}</div><div class="value">{{ hours(summary().worked) }}</div></div>
         <div class="stat"><div class="label">{{ 'وقت إضافي' | t: 'Overtime' }}</div><div class="value">{{ hours(summary().overtime) }}</div></div>
       </div>
 
@@ -68,16 +68,16 @@ function lastDay(month: string): string {
                       @if (overtime(r); as ot) { <span class="badge accent">{{ i18n.t('إضافي ' + hours(ot), 'Overtime ' + hours(ot)) }}</span> }
                       @if (r.dayType === 'holiday') { <span class="badge plain">{{ 'إجازة رسمية' | t: 'Holiday' }}</span> }
                       @if (r.dayType === 'rest') { <span class="badge plain">{{ 'يوم راحة' | t: 'Rest day' }}</span> }
-                      @if (r.checkIn && !r.checkOut && r.workDate !== today) { <span class="badge danger">{{ 'مفيش انصراف' | t: 'No check-out' }}</span> }
+                      @if (r.checkIn && !r.checkOut && r.workDate !== today) { <span class="badge danger">{{ 'لا يوجد انصراف' | t: 'No check-out' }}</span> }
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="5" class="empty">{{ records.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش حضور مسجل في الشهر ده.' | t: 'No attendance this month.') }}</td></tr>
+                  <tr><td colspan="5" class="empty">{{ records.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا يوجد حضور مسجّل في هذا الشهر.' | t: 'No attendance this month.') }}</td></tr>
                 }
               </tbody>
             </table>
           </div>
-          <p class="caption">{{ 'لو في بصمة غلط أو ناقصة كلّم الـ HR يصلّحها.' | t: 'If a punch is wrong or missing, ask HR to fix it.' }}</p>
+          <p class="caption">{{ 'إذا كانت هناك بصمة خاطئة أو ناقصة، تواصل مع الموارد البشرية لتصحيحها.' | t: 'If a punch is wrong or missing, ask HR to fix it.' }}</p>
         }
       </section>
     </div>

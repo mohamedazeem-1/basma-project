@@ -29,7 +29,7 @@ import type { AssetHolding, Employee, Settlement, TerminationType } from '../cor
       @if (held().length) {
         <div class="alert warning assets-alert" role="status">
           <div>
-            <strong>{{ 'لسه معاه عهد مارجعتش:' | t: 'Assets not yet returned:' }}</strong>
+            <strong>{{ 'ما زالت معه عُهد لم تُرجع:' | t: 'Assets not yet returned:' }}</strong>
             @for (h of held(); track h.assignmentId; let last = $last) { {{ h.assetName }}@if (h.serial) { ({{ h.serial }}) }@if (!last) {، } }
           </div>
           <a class="btn sm" routerLink="/app/assets">{{ 'استلمها' | t: 'Take them back' }}</a>
@@ -53,15 +53,15 @@ import type { AssetHolding, Employee, Settlement, TerminationType } from '../cor
               <input class="input" type="date" [(ngModel)]="lastDay" (ngModelChange)="calculate()" />
             </label>
             <label class="field">
-              <span class="label">{{ 'أيام اشتغلها في آخر شهر' | t: 'Days worked in the last month' }}</span>
+              <span class="label">{{ 'أيام عمله في آخر شهر' | t: 'Days worked in the last month' }}</span>
               <input class="input ltr" type="number" min="0" max="31" [(ngModel)]="finalMonthDays" (ngModelChange)="calculate()" [placeholder]="'تلقائي' | t: 'Automatic'" />
             </label>
             <label class="field">
-              <span class="label">{{ 'رصيد إجازات مش مستخدم' | t: 'Unused leave days' }}</span>
+              <span class="label">{{ 'رصيد إجازات غير مستخدم' | t: 'Unused leave days' }}</span>
               <input class="input ltr" type="number" min="0" step="0.5" [(ngModel)]="unusedLeave" (ngModelChange)="calculate()" [placeholder]="'من الرصيد' | t: 'From balance'" />
             </label>
             <label class="field">
-              <span class="label">{{ 'باقي سلف عليه' | t: 'Outstanding advances' }}</span>
+              <span class="label">{{ 'سلف متبقية عليه' | t: 'Outstanding advances' }}</span>
               <input class="input ltr" type="number" min="0" step="0.01" [(ngModel)]="advances" (ngModelChange)="calculate()" />
             </label>
           </div>
@@ -84,21 +84,21 @@ import type { AssetHolding, Employee, Settlement, TerminationType } from '../cor
             <div class="net-bar"><span>{{ 'الصافي المستحق' | t: 'Net due' }}</span><span class="num">{{ s.net | egp }}</span></div>
             <p class="caption note">
               {{ 'مدة الخدمة' | t: 'Service' }} {{ s.serviceYears.toFixed(2) }} {{ 'سنة.' | t: 'years.' }}
-              {{ 'التعويض بيتحسب بس في الإنهاء لأسباب اقتصادية حسب قانون العمل 14 لسنة 2025: شهر عن كل سنة من أول 5 سنين، وشهر ونص عن كل سنة بعدهم. أي تعويض تاني بيتضاف يدوي.' | t: 'Severance is only calculated for economic termination under Labour Law 14/2025: one month per year for the first 5 years, then 1.5. Any other compensation is added manually.' }}
+              {{ 'يُحسب التعويض فقط عند الإنهاء لأسباب اقتصادية وفقًا لقانون العمل 14 لسنة 2025: شهر عن كل سنة من أول 5 سنوات، وشهر ونصف عن كل سنة بعدها. أي تعويض آخر يُضاف يدويًا.' | t: 'Severance is only calculated for economic termination under Labour Law 14/2025: one month per year for the first 5 years, then 1.5. Any other compensation is added manually.' }}
             </p>
           } @else if (busy()) {
-            <div class="empty">{{ 'بيحسب…' | t: 'Calculating…' }}</div>
+            <div class="empty">{{ 'جارٍ الحساب…' | t: 'Calculating…' }}</div>
           } @else {
-            <div class="empty">{{ 'اختار آخر يوم عمل عشان نحسب' | t: 'Pick the last working day to calculate' }}</div>
+            <div class="empty">{{ 'اختر آخر يوم عمل لنحسب' | t: 'Pick the last working day to calculate' }}</div>
           }
           @if (error()) {
             <div class="alert danger" role="alert">{{ error() }}</div>
           }
           <div class="form-actions">
-            <button class="btn primary" type="button" [disabled]="!settlement() || saving()" (click)="confirm()">{{ 'اعتمد الإنهاء' | t: 'Confirm termination' }}</button>
+            <button class="btn primary" type="button" [disabled]="!settlement() || saving()" (click)="confirm()">{{ 'اعتماد الإنهاء' | t: 'Confirm termination' }}</button>
             <a class="btn" [routerLink]="['/app/employees', id()]">{{ 'رجوع' | t: 'Back' }}</a>
           </div>
-          <p class="caption">{{ 'الاعتماد بيقفل حساب الموظف على بصمة. التسوية نفسها بتتصرف مع كشف رواتب آخر شهر.' | t: 'Confirming disables the employee’s Basma sign-in. The settlement is paid with the final payroll.' }}</p>
+          <p class="caption">{{ 'الاعتماد يغلق حساب الموظف على بصمة. تُصرف التسوية نفسها مع كشف رواتب آخر شهر.' | t: 'Confirming disables the employee’s Basma sign-in. The settlement is paid with the final payroll.' }}</p>
         </section>
       </div>
     </div>

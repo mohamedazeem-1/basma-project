@@ -32,7 +32,7 @@ interface OfferForm {
               <span class="breadcrumb"><a routerLink="/app/hiring">{{ 'التوظيف' | t: 'Hiring' }}</a> / <a [routerLink]="['/app/hiring/jobs', c.jobId]">{{ c.jobTitle }}</a></span>
               <h1 class="h1">{{ c.fullName }}</h1>
               <span class="caption">
-                @if (c.yearsExperience !== null) { {{ c.yearsExperience }} {{ 'سنين خبرة' | t: 'yrs experience' }} · }
+                @if (c.yearsExperience !== null) { {{ c.yearsExperience }} {{ 'سنوات خبرة' | t: 'yrs experience' }} · }
                 {{ sourceLabel() }}
                 @if (c.email) { · <span class="ltr">{{ c.email }}</span> }
                 @if (c.phone) { · <span class="ltr">{{ c.phone }}</span> }
@@ -41,16 +41,16 @@ interface OfferForm {
           </div>
           <div class="actions">
             @if (c.hasCv) {
-              <button class="btn" (click)="openCv()">{{ 'السي في' | t: 'CV' }}</button>
+              <button class="btn" (click)="openCv()">{{ 'السيرة الذاتية' | t: 'CV' }}</button>
             }
             @if (c.stage === 'hired' && c.employeeId) {
-              <a class="btn primary" [routerLink]="['/app/employees', c.employeeId, 'onboarding']">{{ 'قايمة التعيين' | t: 'Onboarding checklist' }}</a>
+              <a class="btn primary" [routerLink]="['/app/employees', c.employeeId, 'onboarding']">{{ 'قائمة التعيين' | t: 'Onboarding checklist' }}</a>
             } @else {
               @if (c.stage !== 'rejected' && c.stage !== 'withdrawn') {
                 <button class="btn ghost-danger" (click)="move('rejected')">{{ 'رفض' | t: 'Reject' }}</button>
               }
               @if (c.offer?.status === 'accepted') {
-                <button class="btn primary" (click)="openHire()">{{ 'قبل العرض: حوّله لموظف' | t: 'Offer accepted: hire' }}</button>
+                <button class="btn primary" (click)="openHire()">{{ 'قبِل العرض: حوّله إلى موظف' | t: 'Offer accepted: hire' }}</button>
               }
             }
           </div>
@@ -67,7 +67,7 @@ interface OfferForm {
         @if (c.stage === 'rejected' || c.stage === 'withdrawn') {
           <div class="alert warning">
             <strong>{{ i18n.t(stage[c.stage][0], stage[c.stage][1]) }}</strong>
-            <span>{{ 'اضغط على أي مرحلة فوق عشان ترجّعه.' | t: 'Press any stage above to bring them back.' }}</span>
+            <span>{{ 'اضغط على أي مرحلة بالأعلى لإرجاعه إليها.' | t: 'Press any stage above to bring them back.' }}</span>
           </div>
         }
         @if (error()) {
@@ -92,7 +92,7 @@ interface OfferForm {
                   @if (e.note) { <p class="quote">«{{ e.note }}»</p> }
                 </div>
               } @empty {
-                <div class="caption">{{ 'لسه مفيش مقابلات.' | t: 'No interviews yet.' }}</div>
+                <div class="caption">{{ 'لا توجد مقابلات بعد.' | t: 'No interviews yet.' }}</div>
               }
               <form class="mini" (submit)="$event.preventDefault(); addInterview()">
                 <div class="form-grid">
@@ -105,15 +105,15 @@ interface OfferForm {
                   }
                 </div>
                 <textarea class="input" name="ivNote" maxlength="2000" [placeholder]="'رأي المقابل' | t: 'Interviewer notes'" [(ngModel)]="iv.note"></textarea>
-                <button class="btn sm" type="submit" [class.busy]="busy() === 'iv'">{{ iv.rating ? ('سجّل التقييم' | t: 'Save rating') : ('حدد مقابلة' | t: 'Schedule interview') }}</button>
+                <button class="btn sm" type="submit" [class.busy]="busy() === 'iv'">{{ iv.rating ? ('سجّل التقييم' | t: 'Save rating') : ('حدّد مقابلة' | t: 'Schedule interview') }}</button>
               </form>
             </section>
 
             <section class="card">
               <h2 class="h3">{{ 'سجل النشاط' | t: 'Activity' }}</h2>
               <form class="note-form" (submit)="$event.preventDefault(); addNote()">
-                <input class="input" name="note" maxlength="2000" [placeholder]="'اكتب ملاحظة…' | t: 'Add a note…'" [(ngModel)]="note" />
-                <button class="btn sm" type="submit" [disabled]="!note.trim()">{{ 'ضيف' | t: 'Add' }}</button>
+                <input class="input" name="note" maxlength="2000" [placeholder]="'أضف ملاحظة…' | t: 'Add a note…'" [(ngModel)]="note" />
+                <button class="btn sm" type="submit" [disabled]="!note.trim()">{{ 'إضافة' | t: 'Add' }}</button>
               </form>
               <ul class="timeline">
                 @for (e of activity(); track e.id) {
@@ -125,10 +125,10 @@ interface OfferForm {
                 }
               </ul>
               @if (c.consentAt) {
-                <p class="caption">{{ 'وافق على الاحتفاظ ببياناته للتوظيف بس' | t: 'Consented to keeping the data for hiring only' }} · {{ c.consentAt | d: 'short' }}</p>
+                <p class="caption">{{ 'وافق على الاحتفاظ ببياناته لأغراض التوظيف فقط' | t: 'Consented to keeping the data for hiring only' }} · {{ c.consentAt | d: 'short' }}</p>
               }
               @if (c.stage !== 'hired') {
-                <button class="btn ghost-danger sm erase" (click)="erase()">{{ 'امسح بيانات المتقدم' | t: 'Erase applicant data' }}</button>
+                <button class="btn ghost-danger sm erase" (click)="erase()">{{ 'حذف بيانات المتقدم' | t: 'Erase applicant data' }}</button>
               }
             </section>
           </div>
@@ -159,13 +159,13 @@ interface OfferForm {
                   <input class="input" type="date" name="startDate" [disabled]="locked()" [(ngModel)]="offer.startDate" />
                 </label>
                 <label class="field">
-                  <span class="label">{{ 'فترة الاختبار (شهور)' | t: 'Probation (months)' }}</span>
+                  <span class="label">{{ 'فترة الاختبار (أشهر)' | t: 'Probation (months)' }}</span>
                   <input class="input" type="number" min="0" max="6" name="probation" [disabled]="locked()" [(ngModel)]="offer.probationMonths" />
-                  <span class="hint">{{ 'عادةً 3 شهور. الحد الأقصى القانوني في قايمة المراجعة القانونية.' | t: 'Usually 3 months. The legal maximum is on the legal review list.' }}</span>
+                  <span class="hint">{{ 'عادةً 3 أشهر. الحد الأقصى القانوني في قائمة المراجعة القانونية.' | t: 'Usually 3 months. The legal maximum is on the legal review list.' }}</span>
                 </label>
                 @if (offer.contractType === 'fixed_term') {
                   <label class="field">
-                    <span class="label">{{ 'مدة العقد (شهور)' | t: 'Term (months)' }}</span>
+                    <span class="label">{{ 'مدة العقد (أشهر)' | t: 'Term (months)' }}</span>
                     <input class="input" type="number" min="1" max="120" name="term" [disabled]="locked()" [(ngModel)]="offer.termMonths" />
                   </label>
                 }
@@ -185,7 +185,7 @@ interface OfferForm {
 
               @if (estimate(); as e) {
                 <div class="kv est" aria-live="polite">
-                  <div><span>{{ 'إجمالي المرتب الشهري' | t: 'Monthly gross' }}</span><span>{{ e.gross | egp }}</span></div>
+                  <div><span>{{ 'إجمالي الراتب الشهري' | t: 'Monthly gross' }}</span><span>{{ e.gross | egp }}</span></div>
                   <div><span>{{ 'تأمينات حصة الموظف' | t: 'Employee insurance' }}</span><span>−{{ e.employeeInsurance | money }}</span></div>
                   <div><span>{{ 'ضريبة كسب العمل (تقديري)' | t: 'Salary tax (estimate)' }}</span><span>−{{ e.incomeTax | money }}</span></div>
                   <div><span>{{ 'صندوق الشهداء' | t: 'Martyrs Fund' }}</span><span>−{{ e.martyrsFund | money }}</span></div>
@@ -198,16 +198,16 @@ interface OfferForm {
                 <div class="form-actions">
                   @if (!c.offer || c.offer.status === 'draft' || c.offer.status === 'declined') {
                     <button class="btn" type="button" [class.busy]="busy() === 'draft'" (click)="saveOffer('draft')">{{ 'احفظ مسودة' | t: 'Save draft' }}</button>
-                    <button class="btn primary" type="button" [class.busy]="busy() === 'sent'" (click)="saveOffer('sent')">{{ 'اتبعت للمرشح' | t: 'Mark as sent' }}</button>
+                    <button class="btn primary" type="button" [class.busy]="busy() === 'sent'" (click)="saveOffer('sent')">{{ 'أُرسل للمرشح' | t: 'Mark as sent' }}</button>
                   } @else if (c.offer.status === 'sent') {
-                    <button class="btn primary" type="button" [class.busy]="busy() === 'accepted'" (click)="saveOffer('accepted')">{{ 'المرشح قبل' | t: 'Candidate accepted' }}</button>
-                    <button class="btn ghost-danger" type="button" (click)="saveOffer('declined')">{{ 'المرشح رفض' | t: 'Candidate declined' }}</button>
-                    <button class="btn ghost" type="button" (click)="saveOffer('draft')">{{ 'رجّعه مسودة وعدّل' | t: 'Back to draft to edit' }}</button>
+                    <button class="btn primary" type="button" [class.busy]="busy() === 'accepted'" (click)="saveOffer('accepted')">{{ 'قبِل المرشح' | t: 'Candidate accepted' }}</button>
+                    <button class="btn ghost-danger" type="button" (click)="saveOffer('declined')">{{ 'رفض المرشح' | t: 'Candidate declined' }}</button>
+                    <button class="btn ghost" type="button" (click)="saveOffer('draft')">{{ 'أعده مسودة وعدّله' | t: 'Back to draft to edit' }}</button>
                   } @else if (c.offer.status === 'accepted') {
-                    <button class="btn primary" type="button" (click)="openHire()">{{ 'حوّله لموظف' | t: 'Hire' }}</button>
+                    <button class="btn primary" type="button" (click)="openHire()">{{ 'حوّله إلى موظف' | t: 'Hire' }}</button>
                   }
                 </div>
-                <p class="caption">{{ 'بصمة مش بتبعت العرض بالإيميل لسه: ابعته انت، وسجّل هنا لما يتبعت ولما المرشح يرد.' | t: 'Basma does not email the offer yet: send it yourself and record here when it is sent and answered.' }}</p>
+                <p class="caption">{{ 'بصمة لا ترسل العرض بالبريد بعد: أرسله بنفسك، وسجّل هنا عند الإرسال وعند رد المرشح.' | t: 'Basma does not email the offer yet: send it yourself and record here when it is sent and answered.' }}</p>
               }
             </form>
           </section>
@@ -217,7 +217,7 @@ interface OfferForm {
       <dialog #hireDialog class="card dialog" id="hire">
         <form (submit)="$event.preventDefault(); hire()">
           <h2 class="h3">{{ 'تعيين' | t: 'Hire' }} {{ c.fullName }}</h2>
-          <p class="caption">{{ 'هيتعمل ملف موظف بالمرتب والمسمى اللي في العرض، وقايمة تعيين فيها التأمينات والمستندات.' | t: 'An employee file is created with the pay and title from the offer, plus an onboarding checklist (insurance, documents).' }}</p>
+          <p class="caption">{{ 'سيُنشأ ملف موظف بالراتب والمسمى الموجودين في العرض، وقائمة تعيين تشمل التأمينات والمستندات.' | t: 'An employee file is created with the pay and title from the offer, plus an onboarding checklist (insurance, documents).' }}</p>
           <div class="form-grid">
             <label class="field">
               <span class="label">{{ 'كود الموظف' | t: 'Employee code' }}</span>
@@ -242,24 +242,24 @@ interface OfferForm {
               </select>
             </label>
             <label class="field">
-              <span class="label">{{ 'أول يوم شغل' | t: 'First working day' }}</span>
+              <span class="label">{{ 'أول يوم عمل' | t: 'First working day' }}</span>
               <input class="input" type="date" name="hireDate" required [(ngModel)]="hireForm.hireDate" />
             </label>
           </div>
           <label class="check">
             <input type="checkbox" name="withLogin" [(ngModel)]="hireForm.withLogin" />
-            {{ 'اعمله حساب على تطبيق بصمة' | t: 'Create a Basma app account' }}
+            {{ 'أنشئ له حسابًا على تطبيق بصمة' | t: 'Create a Basma app account' }}
           </label>
           @if (hireForm.withLogin) {
             <div class="form-grid">
               <label class="field">
-                <span class="label">{{ 'إيميل الدخول' | t: 'Sign-in email' }}</span>
+                <span class="label">{{ 'بريد الدخول' | t: 'Sign-in email' }}</span>
                 <input class="input ltr" type="email" name="loginEmail" required [(ngModel)]="hireForm.email" />
               </label>
               <label class="field">
-                <span class="label">{{ 'كلمة سر مؤقتة' | t: 'Temporary password' }}</span>
+                <span class="label">{{ 'كلمة مرور مؤقتة' | t: 'Temporary password' }}</span>
                 <input class="input ltr" type="text" name="loginPw" minlength="10" required autocomplete="off" [(ngModel)]="hireForm.password" />
-                <span class="hint">{{ '10 حروف على الأقل. اديها للموظف واطلب منه يغيّرها.' | t: 'At least 10 characters. Give it to the employee and ask them to change it.' }}</span>
+                <span class="hint">{{ '10 أحرف على الأقل. أعطها للموظف واطلب منه تغييرها.' | t: 'At least 10 characters. Give it to the employee and ask them to change it.' }}</span>
               </label>
             </div>
           }
@@ -267,7 +267,7 @@ interface OfferForm {
             <div class="alert danger" role="alert">{{ hireError() }}</div>
           }
           <div class="form-actions">
-            <button class="btn primary" type="submit" [class.busy]="busy() === 'hire'">{{ 'عيّن وافتح قايمة التعيين' | t: 'Hire and open the checklist' }}</button>
+            <button class="btn primary" type="submit" [class.busy]="busy() === 'hire'">{{ 'عيّنه وافتح قائمة التعيين' | t: 'Hire and open the checklist' }}</button>
             <button class="btn" type="button" (click)="hireDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
           </div>
         </form>
@@ -377,17 +377,17 @@ export class CandidatePage {
 
   protected sourceLabel(): string {
     const s = this.c()?.source;
-    return s ? this.i18n.t(`جه من: ${SOURCE[s][0]}`, `Source: ${SOURCE[s][1]}`) : '';
+    return s ? this.i18n.t(`المصدر: ${SOURCE[s][0]}`, `Source: ${SOURCE[s][1]}`) : '';
   }
 
   protected eventText(e: CandidateEvent): string {
     if (e.kind === 'stage' && e.title && e.title in STAGE) {
       const s = STAGE[e.title as Stage];
-      return this.i18n.t(`اتنقل لمرحلة: ${s[0]}`, `Moved to: ${s[1]}`);
+      return this.i18n.t(`انتقل إلى مرحلة: ${s[0]}`, `Moved to: ${s[1]}`);
     }
     if (e.kind === 'offer') {
       const s = OFFER_STATUS[e.title as OfferStatus];
-      return s ? this.i18n.t(`عرض العمل: ${s[0]}`, `Offer: ${s[1]}`) : this.i18n.t('عرض العمل اتعدّل', 'Offer updated');
+      return s ? this.i18n.t(`عرض العمل: ${s[0]}`, `Offer: ${s[1]}`) : this.i18n.t('تم تعديل عرض العمل', 'Offer updated');
     }
     return e.kind === 'note' ? this.i18n.t('ملاحظة', 'Note') : (e.title ?? '');
   }
@@ -512,7 +512,7 @@ export class CandidatePage {
 
   protected async erase(): Promise<void> {
     const ok = confirm(
-      this.i18n.t('هتتمسح كل بيانات المتقدم والسي في نهائيًا. متأكد؟', 'All of this applicant’s data and CV will be deleted for good. Are you sure?'),
+      this.i18n.t('ستُحذف كل بيانات المتقدم وسيرته الذاتية نهائيًا. هل أنت متأكد؟', 'All of this applicant’s data and CV will be deleted for good. Are you sure?'),
     );
     if (!ok) return;
     const jobId = this.c()?.jobId;

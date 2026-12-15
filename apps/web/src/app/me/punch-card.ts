@@ -46,10 +46,10 @@ function cairoDay(at = new Date()): string {
       </div>
       <div class="side">
         @if (records.error() || consent.error()) {
-          <span class="soft">{{ 'مش قادرين نعرف بصمتك النهارده.' | t: 'We cannot load your day.' }}</span>
-          <button type="button" class="btn" (click)="records.reload(); consent.reload()">{{ 'جرّب تاني' | t: 'Try again' }}</button>
+          <span class="soft">{{ 'تعذّر معرفة بصمتك اليوم.' | t: 'We cannot load your day.' }}</span>
+          <button type="button" class="btn" (click)="records.reload(); consent.reload()">{{ 'حاول مرة أخرى' | t: 'Try again' }}</button>
         } @else if (finished(); as r) {
-          <span class="done"><app-icon name="check" [size]="18" />{{ 'خلّصت يومك' | t: 'Day done' }}: {{ r.checkIn | d: 'time' }} – {{ r.checkOut | d: 'time' }}</span>
+          <span class="done"><app-icon name="check" [size]="18" />{{ 'أنهيت يومك' | t: 'Day done' }}: {{ r.checkIn | d: 'time' }} – {{ r.checkOut | d: 'time' }}</span>
         } @else {
           <button type="button" class="btn go" [disabled]="!ready() || busy()" (click)="start()">
             {{ busy() ? i18n.t('لحظة…', 'One moment…') : kind() === 'in' ? i18n.t('سجّل حضورك', 'Check in') : i18n.t('سجّل انصرافك', 'Check out') }}
@@ -69,27 +69,27 @@ function cairoDay(at = new Date()): string {
         @case ('consent') {
           <h2 class="h2" id="punch-title">{{ 'موافقتك قبل أول بصمة' | t: 'Your consent before the first check-in' }}</h2>
           <ul>
-            <li><b>{{ 'موقعك لحظة البصمة بس' | t: 'Your location only when you punch' }}</b>{{ 'مش بنتابع مكانك طول اليوم. بنشوف الموقع مرة وقت ما تسجّل.' | t: 'We do not track you during the day. We read your location once, when you punch.' }}</li>
-            <li><b>{{ 'سيلفي مع الحضور' | t: 'A selfie with each check-in' }}</b>{{ 'بيشوفها مديرك والموارد البشرية بس، وبتتمسح لوحدها بعد 90 يوم.' | t: 'Only your manager and HR can see it, and it is deleted automatically after 90 days.' }}</li>
-            <li><b>{{ 'تقدر تغيّر ردّك' | t: 'You can change your answer' }}</b>{{ 'من نفس المكان ده في أي وقت.' | t: 'From this same place, at any time.' }}</li>
+            <li><b>{{ 'موقعك لحظة البصمة فقط' | t: 'Your location only when you punch' }}</b>{{ 'لا نتابع موقعك طوال اليوم. نرى الموقع مرة واحدة وقت التسجيل.' | t: 'We do not track you during the day. We read your location once, when you punch.' }}</li>
+            <li><b>{{ 'سيلفي مع الحضور' | t: 'A selfie with each check-in' }}</b>{{ 'يراها مديرك والموارد البشرية فقط، وتُحذف تلقائيًا بعد 90 يومًا.' | t: 'Only your manager and HR can see it, and it is deleted automatically after 90 days.' }}</li>
+            <li><b>{{ 'يمكنك تغيير ردّك' | t: 'You can change your answer' }}</b>{{ 'من هذا المكان نفسه في أي وقت.' | t: 'From this same place, at any time.' }}</li>
           </ul>
           @if (error()) { <div class="alert danger" role="alert">{{ error() }}</div> }
           <button type="button" class="btn primary" [disabled]="busy()" (click)="answer(true)">{{ 'موافق' | t: 'I agree' }}</button>
-          <button type="button" class="btn" [disabled]="busy()" (click)="answer(false)">{{ 'مش موافق، هبصم بكود المكتب بس' | t: 'No, I will use the office code only' }}</button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="answer(false)">{{ 'لا أوافق، سأسجّل بكود المكتب فقط' | t: 'No, I will use the office code only' }}</button>
         }
         @case ('selfie') {
           <h2 class="h2" id="punch-title">{{ 'سيلفي الحضور' | t: 'Check-in selfie' }}</h2>
-          <p class="caption">{{ 'خلّي وشّك جوّه الدايرة. بيشوفها مديرك والموارد البشرية بس، وبتتمسح بعد 90 يوم.' | t: 'Keep your face inside the circle. Only your manager and HR see it; it is deleted after 90 days.' }}</p>
+          <p class="caption">{{ 'اجعل وجهك داخل الدائرة. يراها مديرك والموارد البشرية فقط، وتُحذف بعد 90 يومًا.' | t: 'Keep your face inside the circle. Only your manager and HR see it; it is deleted after 90 days.' }}</p>
           <div class="view"><video #video data-step="selfie" class="mirror" playsinline></video><span class="face" aria-hidden="true"></span></div>
           @if (error()) { <div class="alert danger" role="alert">{{ error() }}</div> }
           <button type="button" class="btn primary" [disabled]="!cameraOn() || busy()" (click)="capture()">
-            <app-icon name="camera" [size]="18" />{{ busy() ? i18n.t('بيسجّل…', 'Checking in…') : i18n.t('صوّر وسجّل حضورك', 'Take photo and check in') }}
+            <app-icon name="camera" [size]="18" />{{ busy() ? i18n.t('جارٍ التسجيل…', 'Checking in…') : i18n.t('صوّر وسجّل حضورك', 'Take photo and check in') }}
           </button>
-          <button type="button" class="btn" [disabled]="busy()" (click)="show('scan')">{{ 'امسح كود المكتب بداله' | t: 'Scan the office code instead' }}</button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="show('scan')">{{ 'امسح كود المكتب بدلًا من ذلك' | t: 'Scan the office code instead' }}</button>
         }
         @case ('scan') {
           <h2 class="h2" id="punch-title">{{ kind() === 'in' ? i18n.t('الحضور بكود المكتب', 'Check in with the office code') : i18n.t('الانصراف بكود المكتب', 'Check out with the office code') }}</h2>
-          <p class="caption">{{ 'وجّه الكاميرا على الكود اللي على شاشة المكتب. مش بنحفظ أي صورة.' | t: 'Point the camera at the code on the office screen. No picture is saved.' }}</p>
+          <p class="caption">{{ 'وجّه الكاميرا إلى الكود الظاهر على شاشة المكتب. لا نحفظ أي صورة.' | t: 'Point the camera at the code on the office screen. No picture is saved.' }}</p>
           <div class="view"><video #video data-step="scan" playsinline></video></div>
           @if (error()) { <div class="alert danger" role="alert">{{ error() }}</div> }
         }
@@ -230,7 +230,7 @@ export class PunchCard {
       // The check-in counts even if the photo fails; HR sees it without one.
       await this.api.post('/attendance/selfie', form).catch(() => {
         const n = this.notice();
-        this.notice.set({ ok: false, text: `${n?.text ?? ''} ${this.i18n.t('الصورة ماوصلتش، ومش محتاج تعمل حاجة.', 'The photo did not upload; nothing else to do.')}` });
+        this.notice.set({ ok: false, text: `${n?.text ?? ''} ${this.i18n.t('لم تُرفع الصورة، ولا تحتاج إلى فعل شيء.', 'The photo did not upload; nothing else to do.')}` });
       });
     });
   }
@@ -267,10 +267,10 @@ export class PunchCard {
     this.notice.set({
       ok: !outside,
       text: outside
-        ? this.i18n.t('اتسجّل حضورك، بس انت برّه مكان المكتب. مديرك هيشوف ده.', 'Checked in, but you are outside the office. Your manager will see this.')
+        ? this.i18n.t('تم تسجيل حضورك، لكنك خارج مكان المكتب. سيرى مديرك ذلك.', 'Checked in, but you are outside the office. Your manager will see this.')
         : kind === 'in'
-          ? this.i18n.t('اتسجّل حضورك. يومك سعيد!', 'Checked in. Have a good day!')
-          : this.i18n.t('اتسجّل انصرافك. تتعوض!', 'Checked out. See you tomorrow!'),
+          ? this.i18n.t('تم تسجيل حضورك. يومك سعيد!', 'Checked in. Have a good day!')
+          : this.i18n.t('تم تسجيل انصرافك. شكرًا لمجهودك!', 'Checked out. See you tomorrow!'),
     });
     this.now.set(new Date());
     this.records.reload();
@@ -329,7 +329,7 @@ export class PunchCard {
       if (!code || code === refused) continue;
       const token = code.startsWith(QR_PREFIX) ? code.slice(QR_PREFIX.length) : '';
       if (!/^\d+\.[\w-]{10,60}$/.test(token)) {
-        this.error.set(this.i18n.t('ده مش كود الحضور بتاع بصمة.', 'This is not a Basma attendance code.'));
+        this.error.set(this.i18n.t('هذا ليس كود الحضور الخاص ببصمة.', 'This is not a Basma attendance code.'));
         continue;
       }
       await this.run(async () => {
@@ -348,23 +348,23 @@ export class PunchCard {
     const t = (ar: string, en: string) => this.i18n.t(ar, en);
     const message = errorMessage(err);
     if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
-      return t('مفيش اتصال بالسيرفر، والبصمة لسه ماتأكدتش. جرّب تاني.', 'Cannot reach the server, so the punch is not confirmed. Try again.');
+      return t('لا يوجد اتصال بالخادم، ولم تُؤكَّد البصمة بعد. حاول مرة أخرى.', 'Cannot reach the server, so the punch is not confirmed. Try again.');
     }
     switch (message) {
       case 'location-denied':
-        return t('المتصفح مانع الموقع. اسمح لبصمة بالموقع من إعدادات المتصفح، أو امسح كود المكتب.', 'Location is blocked. Allow it for Basma in your browser settings, or scan the office code.');
+        return t('المتصفح يمنع الوصول إلى الموقع. اسمح لبصمة بالوصول إلى الموقع من إعدادات المتصفح، أو امسح كود المكتب.', 'Location is blocked. Allow it for Basma in your browser settings, or scan the office code.');
       case 'no-location':
-        return t('مش قادرين نحدد مكانك. شغّل الـ GPS وجرّب تاني، أو امسح كود المكتب.', 'We cannot find your location. Turn on GPS and try again, or scan the office code.');
+        return t('تعذّر تحديد موقعك. شغّل الـ GPS وحاول مرة أخرى، أو امسح كود المكتب.', 'We cannot find your location. Turn on GPS and try again, or scan the office code.');
       case 'camera-denied':
-        return t('المتصفح مانع الكاميرا. اسمح لبصمة بالكاميرا من إعدادات المتصفح وجرّب تاني.', 'The camera is blocked. Allow it for Basma in your browser settings and try again.');
+        return t('المتصفح يمنع الكاميرا. اسمح لبصمة باستخدام الكاميرا من إعدادات المتصفح وحاول مرة أخرى.', 'The camera is blocked. Allow it for Basma in your browser settings and try again.');
       case 'no-camera':
-        return t('مفيش كاميرا شغالة على الجهاز ده. ابصم من موبايلك.', 'No working camera on this device. Use your phone.');
+        return t('لا توجد كاميرا تعمل على هذا الجهاز. سجّل حضورك من موبايلك.', 'No working camera on this device. Use your phone.');
       case 'You are outside the office area.':
-        return t('انت برّه مكان المكتب، فالبصمة ماتسجلتش.', 'You are outside the office, so the punch was not recorded.');
+        return t('أنت خارج مكان المكتب، لذلك لم تُسجَّل البصمة.', 'You are outside the office, so the punch was not recorded.');
       case 'The QR code is not valid or has expired. Scan it again.':
-        return t('الكود انتهى. امسح الكود الجديد اللي على الشاشة.', 'The code has expired. Scan the new one on the screen.');
+        return t('انتهت صلاحية الكود. امسح الكود الجديد الظاهر على الشاشة.', 'The code has expired. Scan the new one on the screen.');
       case 'Your account is not linked to an employee record.':
-        return t('حسابك مش مربوط بملف موظف. كلّم الموارد البشرية.', 'Your account is not linked to an employee record. Ask HR.');
+        return t('حسابك غير مرتبط بملف موظف. تواصل مع الموارد البشرية.', 'Your account is not linked to an employee record. Ask HR.');
       default:
         return message;
     }

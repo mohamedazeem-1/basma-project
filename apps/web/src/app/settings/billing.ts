@@ -19,14 +19,14 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
       <header class="page-header">
         <div>
           <h1 class="h1">{{ 'الاشتراك والفواتير' | t: 'Subscription and billing' }}</h1>
-          <p class="muted">{{ 'السعر للموظف النشط في الشهر، من غير 14% ضريبة قيمة مضافة.' | t: 'Prices are per active employee per month, before 14% VAT.' }}</p>
+          <p class="muted">{{ 'السعر للموظف النشط في الشهر، بدون 14% ضريبة قيمة مضافة.' | t: 'Prices are per active employee per month, before 14% VAT.' }}</p>
         </div>
       </header>
 
       @if (payment() === 'success') {
-        <div class="alert success" role="status">{{ 'وصلنا الدفع، شكرًا! ممكن ياخد دقيقة لحد ما الفاتورة تتحدث.' | t: 'Payment received, thank you! The invoice may take a minute to update.' }}</div>
+        <div class="alert success" role="status">{{ 'وصلنا الدفع، شكرًا! قد يستغرق تحديث الفاتورة دقيقة.' | t: 'Payment received, thank you! The invoice may take a minute to update.' }}</div>
       } @else if (payment() === 'failed') {
-        <div class="alert danger" role="alert">{{ 'الدفع ماتمّش. جرّب تاني أو بطريقة تانية.' | t: 'The payment did not go through. Try again or use another method.' }}</div>
+        <div class="alert danger" role="alert">{{ 'لم يتم الدفع. حاول مرة أخرى أو بطريقة أخرى.' | t: 'The payment did not go through. Try again or use another method.' }}</div>
       }
       @if (error()) {
         <div class="alert danger" role="alert">{{ error() }}</div>
@@ -38,9 +38,9 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
         <div class="skeleton" style="height: 180px"></div>
       } @else if (!billing.status.value()!.paymentsOpen) {
         <section class="card">
-          <h2 class="h2">{{ 'بصمة مجاني دلوقتي' | t: 'Basma is free for now' }}</h2>
-          <p>{{ 'إحنا في فترة الإطلاق: كل المميزات مفتوحة لشركتك من غير حد لعدد الموظفين، ومش محتاج تعمل حاجة.' | t: 'This is the launch period: every feature is open to your company with no employee limit, and there is nothing for you to do.' }}</p>
-          <p class="muted">{{ 'لما الاشتراكات تفتح هيبقى معاك 14 يوم كاملين تختار فيهم باقة من هنا.' | t: 'When subscriptions open you will have a full 14 days to choose a plan here.' }}</p>
+          <h2 class="h2">{{ 'بصمة مجانية حاليًا' | t: 'Basma is free for now' }}</h2>
+          <p>{{ 'نحن في فترة الإطلاق: كل المميزات متاحة لشركتك بدون حد لعدد الموظفين، ولا تحتاج إلى فعل أي شيء.' | t: 'This is the launch period: every feature is open to your company with no employee limit, and there is nothing for you to do.' }}</p>
+          <p class="muted">{{ 'عند تفعيل الاشتراكات ستحصل على 14 يومًا كاملة لتختار باقة من هنا.' | t: 'When subscriptions open you will have a full 14 days to choose a plan here.' }}</p>
         </section>
       } @else {
         @let s = billing.status.value()!;
@@ -53,35 +53,35 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
             </div>
             @switch (s.status) {
               @case ('trialing') {
-                <p>{{ 'تجربة مجانية' | t: 'Free trial' }} · {{ i18n.t('فاضل ' + (billing.trialDaysLeft() ?? 0) + ' يوم', (billing.trialDaysLeft() ?? 0) + ' days left') }} ({{ s.trialEndsAt | d }})</p>
+                <p>{{ 'تجربة مجانية' | t: 'Free trial' }} · {{ i18n.t('متبقٍ ' + (billing.trialDaysLeft() ?? 0) + ' يوم', (billing.trialDaysLeft() ?? 0) + ' days left') }} ({{ s.trialEndsAt | d }})</p>
               }
               @case ('active') {
                 @if (s.periodEnd) {
-                  <p>{{ 'التجديد الجاي' | t: 'Next renewal' }}: {{ s.periodEnd | d }} · {{ (s.cycle === 'annual' ? 'سنوي' : 'شهري') | t: (s.cycle === 'annual' ? 'Annual' : 'Monthly') }}</p>
+                  <p>{{ 'التجديد القادم' | t: 'Next renewal' }}: {{ s.periodEnd | d }} · {{ (s.cycle === 'annual' ? 'سنوي' : 'شهري') | t: (s.cycle === 'annual' ? 'Annual' : 'Monthly') }}</p>
                 } @else {
-                  <p>{{ 'مجانية لحد 5 موظفين.' | t: 'Free for up to 5 employees.' }}</p>
+                  <p>{{ 'مجانية حتى 5 موظفين.' | t: 'Free for up to 5 employees.' }}</p>
                 }
               }
               @case ('past_due') {
-                <p class="warn">{{ 'في فاتورة مستنية الدفع. الحساب هيبقى للقراءة بس يوم' | t: 'A payment is due. The account becomes read-only on' }} {{ s.graceEndsAt | d }}.</p>
+                <p class="warn">{{ 'توجد فاتورة بانتظار الدفع. سيصبح الحساب للقراءة فقط يوم' | t: 'A payment is due. The account becomes read-only on' }} {{ s.graceEndsAt | d }}.</p>
               }
               @case ('read_only') {
-                <p class="warn">{{ 'الحساب للقراءة بس لحد ما الدفع يوصل. بياناتك كلها موجودة.' | t: 'The account is read-only until payment arrives. All your data is kept.' }}</p>
+                <p class="warn">{{ 'الحساب للقراءة فقط حتى يصل الدفع. كل بياناتك محفوظة.' | t: 'The account is read-only until payment arrives. All your data is kept.' }}</p>
               }
             }
           </div>
           <div class="cur-side">
-            <div class="pair"><span>{{ 'موظفين نشطين' | t: 'Active employees' }}</span><b>{{ s.activeEmployees }}{{ s.maxEmployees ? ' / ' + s.maxEmployees : '' }}</b></div>
+            <div class="pair"><span>{{ 'موظفون نشطون' | t: 'Active employees' }}</span><b>{{ s.activeEmployees }}{{ s.maxEmployees ? ' / ' + s.maxEmployees : '' }}</b></div>
             <div class="pair">
               <span>{{ 'التجديد التلقائي' | t: 'Automatic renewal' }}</span>
               @if (s.card) {
                 <b class="ltr">{{ s.card.brand }} {{ s.card.masked }}</b>
               } @else {
-                <b class="muted">{{ 'مفيش كارت محفوظ' | t: 'No saved card' }}</b>
+                <b class="muted">{{ 'لا توجد بطاقة محفوظة' | t: 'No saved card' }}</b>
               }
             </div>
             @if (s.card && isOwner()) {
-              <button type="button" class="btn sm" (click)="removeCard()" [disabled]="busy()">{{ 'شيل الكارت' | t: 'Remove card' }}</button>
+              <button type="button" class="btn sm" (click)="removeCard()" [disabled]="busy()">{{ 'حذف البطاقة' | t: 'Remove card' }}</button>
             }
           </div>
         </section>
@@ -89,7 +89,7 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
         @if (s.openInvoice; as inv) {
           <section class="card due">
             <div>
-              <h2 class="h3">{{ 'فاتورة مستنية الدفع' | t: 'Invoice waiting for payment' }} · <span class="ltr">{{ inv.number }}</span></h2>
+              <h2 class="h3">{{ 'فاتورة بانتظار الدفع' | t: 'Invoice waiting for payment' }} · <span class="ltr">{{ inv.number }}</span></h2>
               <p class="muted">{{ planName(inv.plan) }} · {{ inv.periodStart | d }} → {{ inv.periodEnd | d }} · <b>{{ inv.total | egp }}</b></p>
               @if (inv.method === 'bank_transfer') {
                 <ng-container *ngTemplateOutlet="bank; context: { $implicit: s.bankTransfer, inv }" />
@@ -106,7 +106,7 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
         @if (isOwner()) {
           <section class="card">
             <div class="card-head">
-              <h2 class="h2">{{ 'اختار باقة' | t: 'Choose a plan' }}</h2>
+              <h2 class="h2">{{ 'اختر باقة' | t: 'Choose a plan' }}</h2>
               <div class="chips" role="group" [attr.aria-label]="'مدة الدفع' | t: 'Billing cycle'">
                 <button type="button" class="chip" [attr.aria-pressed]="cycle() === 'monthly'" (click)="cycle.set('monthly')">{{ 'شهري' | t: 'Monthly' }}</button>
                 <button type="button" class="chip" [attr.aria-pressed]="cycle() === 'annual'" (click)="cycle.set('annual')">{{ 'سنوي · شهرين هدية' | t: 'Annual · 2 months free' }}</button>
@@ -129,7 +129,7 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
                         <b>{{ q.total | egp }}</b> {{ (cycle() === 'annual' ? 'في السنة شامل الضريبة' : 'في الشهر شامل الضريبة') | t: (cycle() === 'annual' ? 'a year incl. VAT' : 'a month incl. VAT') }}
                       </div>
                       @if (p.minEmployees > s.activeEmployees) {
-                        <div class="muted small">{{ i18n.t('أقل حاجة ' + p.minEmployees + ' موظفين', 'Minimum ' + p.minEmployees + ' employees') }}</div>
+                        <div class="muted small">{{ i18n.t('الحد الأدنى ' + p.minEmployees + ' موظفين', 'Minimum ' + p.minEmployees + ' employees') }}</div>
                       }
                     }
                   }
@@ -140,14 +140,14 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
                   </ul>
                   @if (p.id === 'enterprise') {
                     @if (site.contactEmail(); as email) {
-                      <a class="btn" [href]="'mailto:' + email">{{ 'كلّمنا' | t: 'Contact us' }}</a>
+                      <a class="btn" [href]="'mailto:' + email">{{ 'تواصل معنا' | t: 'Contact us' }}</a>
                     }
                   } @else if (p.id === 'starter') {
                     <button type="button" class="btn" (click)="choose('starter')" [disabled]="busy() || (s.plan === 'starter' && s.status === 'active') || s.activeEmployees > (p.maxEmployees ?? 0)">
-                      {{ (s.plan === 'starter' && s.status === 'active' ? 'باقتك الحالية' : 'انزل للمجانية') | t: (s.plan === 'starter' && s.status === 'active' ? 'Current plan' : 'Switch to free') }}
+                      {{ (s.plan === 'starter' && s.status === 'active' ? 'باقتك الحالية' : 'الانتقال إلى المجانية') | t: (s.plan === 'starter' && s.status === 'active' ? 'Current plan' : 'Switch to free') }}
                     </button>
                   } @else {
-                    <button type="button" class="btn" [class.primary]="p.id === 'pro'" (click)="picked.set(p.id)" [disabled]="busy()">{{ 'اختار' | t: 'Choose' }}</button>
+                    <button type="button" class="btn" [class.primary]="p.id === 'pro'" (click)="picked.set(p.id)" [disabled]="busy()">{{ 'اختر' | t: 'Choose' }}</button>
                   }
                 </div>
               }
@@ -155,16 +155,16 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
 
             @if (picked(); as pid) {
               <div class="checkout">
-                <h3 class="h3">{{ 'هتدفع إزاي؟' | t: 'How will you pay?' }}</h3>
+                <h3 class="h3">{{ 'كيف ستدفع؟' | t: 'How will you pay?' }}</h3>
                 <div class="chips">
                   @for (m of methods(); track m) {
                     <button type="button" class="chip" [attr.aria-pressed]="method() === m" (click)="method.set(m)">{{ i18n.t(methodLabel(m)[0], methodLabel(m)[1]) }}</button>
                   }
                 </div>
                 @if (method() === 'card') {
-                  <p class="muted small">{{ 'علّم «احفظ الكارت» في صفحة الدفع عشان التجديد يبقى تلقائي.' | t: 'Tick “save card” on the payment page for automatic renewal.' }}</p>
+                  <p class="muted small">{{ 'اختر «احفظ البطاقة» في صفحة الدفع ليصبح التجديد تلقائيًا.' | t: 'Tick “save card” on the payment page for automatic renewal.' }}</p>
                 } @else if (method() === 'kiosk') {
-                  <p class="muted small">{{ 'هتاخد كود تدفع بيه في أي فرع فوري أو كشك.' | t: 'You get a code to pay at any Fawry outlet or kiosk.' }}</p>
+                  <p class="muted small">{{ 'ستحصل على كود تدفع به في أي فرع فوري أو كشك.' | t: 'You get a code to pay at any Fawry outlet or kiosk.' }}</p>
                 }
                 <div class="form-actions">
                   <button type="button" class="btn primary" (click)="choose(pid)" [disabled]="busy()">
@@ -206,13 +206,13 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
                       <td class="num">{{ i.total | egp }}</td>
                       <td>
                         <span class="badge" [class.success]="i.status === 'paid'" [class.warning]="i.status === 'open'">
-                          {{ (i.status === 'paid' ? 'مدفوعة' : i.status === 'open' ? 'مستنية' : 'ملغية') | t: (i.status === 'paid' ? 'Paid' : i.status === 'open' ? 'Open' : 'Void') }}
+                          {{ (i.status === 'paid' ? 'مدفوعة' : i.status === 'open' ? 'معلّق' : 'ملغية') | t: (i.status === 'paid' ? 'Paid' : i.status === 'open' ? 'Open' : 'Void') }}
                         </span>
                       </td>
                       <td><a [routerLink]="['/app/billing/invoices', i.id]">{{ 'عرض / طباعة' | t: 'View / print' }}</a></td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="6" class="muted center">{{ 'مفيش فواتير لسه' | t: 'No invoices yet' }}</td></tr>
+                    <tr><td colspan="6" class="muted center">{{ 'لا توجد فواتير بعد' | t: 'No invoices yet' }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -230,12 +230,12 @@ type Method = 'card' | 'wallet' | 'kiosk' | 'bank_transfer';
           <span class="ltr">IBAN: {{ b.iban }}</span>
           @if (b.instapay) { <span class="ltr">InstaPay: {{ b.instapay }}</span> }
         } @else {
-          <span>{{ 'هنبعتلك بيانات الحساب على الإيميل.' | t: 'We will email you the account details.' }}</span>
+          <span>{{ 'سنرسل لك بيانات الحساب على البريد الإلكتروني.' | t: 'We will email you the account details.' }}</span>
         }
         @if (inv) {
           <span>{{ 'اكتب رقم الفاتورة في التحويل' | t: 'Put the invoice number on the transfer' }}: <b class="ltr">{{ inv.number }}</b> · {{ inv.total | egp }}</span>
         }
-        <span class="muted">{{ 'الاشتراك بيتفعّل أول ما نأكد التحويل (عادةً خلال يوم عمل).' | t: 'The subscription starts once we confirm the transfer (usually within a working day).' }}</span>
+        <span class="muted">{{ 'يُفعَّل الاشتراك بمجرد تأكيد التحويل (عادةً خلال يوم عمل).' | t: 'The subscription starts once we confirm the transfer (usually within a working day).' }}</span>
       </div>
     </ng-template>
   `,
@@ -317,9 +317,9 @@ export class BillingPage {
   protected statusLabel(s: string): string {
     const map: Record<string, [string, string]> = {
       trialing: ['تجربة', 'Trial'],
-      active: ['شغّال', 'Active'],
+      active: ['يعمل', 'Active'],
       past_due: ['متأخر', 'Payment due'],
-      read_only: ['للقراءة بس', 'Read-only'],
+      read_only: ['للقراءة فقط', 'Read-only'],
     };
     const [ar, en] = map[s] ?? [s, s];
     return this.i18n.t(ar, en);
@@ -367,7 +367,7 @@ export class BillingPage {
   }
 
   protected async removeCard(): Promise<void> {
-    if (!confirm(this.i18n.t('التجديد هيبطل يبقى تلقائي، وهتدفع كل فاتورة بنفسك. متأكد؟', 'Renewals will stop being automatic; you will pay each invoice yourself. Sure?'))) return;
+    if (!confirm(this.i18n.t('سيتوقف التجديد التلقائي، وستدفع كل فاتورة بنفسك. هل أنت متأكد؟', 'Renewals will stop being automatic; you will pay each invoice yourself. Sure?'))) return;
     this.busy.set(true);
     try {
       await this.api.delete('/billing/card');

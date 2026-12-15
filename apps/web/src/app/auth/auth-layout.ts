@@ -15,7 +15,7 @@ import { Icon, Logo } from '../shared/icon';
         <a routerLink="/" class="logo"><app-logo [size]="34" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
         <div class="pitch">
           <h1>{{ 'شركتك كلها في مكان واحد' | t: 'Your whole company in one place' }}</h1>
-          <p>{{ 'الحضور والرواتب والإجازات، وكل إنجاز لموظف بيسيب بصمة في تقييمه.' | t: 'Attendance, payroll and leave — every achievement leaves its mark.' }}</p>
+          <p>{{ 'الحضور والرواتب والإجازات، وكل إنجاز للموظف يترك بصمة في تقييمه.' | t: 'Attendance, payroll and leave — every achievement leaves its mark.' }}</p>
         </div>
         <svg class="arcs" width="420" height="300" viewBox="0 0 420 300" aria-hidden="true">
           <g fill="none" stroke="#2DD4BF" stroke-width="8" stroke-linecap="round" opacity="0.5">

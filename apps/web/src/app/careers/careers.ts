@@ -29,13 +29,13 @@ const MAX_CV = 5 * 1024 * 1024;
 
       @if (page.error()) {
         <main class="wrap">
-          <section class="hero"><h1>{{ 'الصفحة دي مش موجودة' | t: 'This page does not exist' }}</h1>
-          <p>{{ 'اتأكد من اللينك أو اسأل الشركة.' | t: 'Check the link or ask the company.' }}</p></section>
+          <section class="hero"><h1>{{ 'هذه الصفحة غير موجودة' | t: 'This page does not exist' }}</h1>
+          <p>{{ 'تأكد من الرابط أو تواصل مع الشركة.' | t: 'Check the link or ask the company.' }}</p></section>
         </main>
       } @else if (page.value(); as p) {
         <main class="wrap">
           <section class="hero">
-            <h1>{{ 'اشتغل معانا' | t: 'Work with us' }}</h1>
+            <h1>{{ 'انضم إلينا' | t: 'Work with us' }}</h1>
             @if (about()) { <p>{{ about() }}</p> }
             <span class="count">{{ p.jobs.length }} {{ p.jobs.length === 1 ? ('وظيفة متاحة' | t: 'open job') : ('وظائف متاحة' | t: 'open jobs') }}</span>
           </section>
@@ -57,7 +57,7 @@ const MAX_CV = 5 * 1024 * 1024;
                     <h2>{{ j.title }}</h2>
                     <span class="meta">{{ meta(j) }}</span>
                   </div>
-                  <span class="cta">{{ openId() === j.id ? ('اقفل' | t: 'Close') : ('التفاصيل والتقديم' | t: 'Details and apply') }}</span>
+                  <span class="cta">{{ openId() === j.id ? ('إغلاق' | t: 'Close') : ('التفاصيل والتقديم' | t: 'Details and apply') }}</span>
                 </button>
                 @if (openId() === j.id) {
                   <div class="body">
@@ -68,8 +68,8 @@ const MAX_CV = 5 * 1024 * 1024;
                       <div class="done" role="status">
                         <span class="tick">✓</span>
                         <div>
-                          <b>{{ 'طلبك وصل' | t: 'Application received' }}</b>
-                          <p>{{ 'شكرًا! فريق التوظيف هيراجع السي في ويكلمك لو فيه خطوة جاية.' | t: 'Thank you! The hiring team will review your CV and contact you about next steps.' }}</p>
+                          <b>{{ 'وصل طلبك' | t: 'Application received' }}</b>
+                          <p>{{ 'شكرًا! سيراجع فريق التوظيف سيرتك الذاتية ويتواصل معك إذا كانت هناك خطوة تالية.' | t: 'Thank you! The hiring team will review your CV and contact you about next steps.' }}</p>
                         </div>
                       </div>
                     } @else {
@@ -84,21 +84,21 @@ const MAX_CV = 5 * 1024 * 1024;
                             <input class="input ltr" name="phone" required inputmode="tel" pattern="01[0125][0-9]{8}" placeholder="01xxxxxxxxx" autocomplete="tel" [(ngModel)]="form.phone" />
                           </label>
                           <label class="field">
-                            <span class="label">{{ 'الإيميل' | t: 'Email' }}</span>
+                            <span class="label">{{ 'البريد الإلكتروني' | t: 'Email' }}</span>
                             <input class="input ltr" type="email" name="email" required autocomplete="email" [(ngModel)]="form.email" />
                           </label>
                           <label class="field">
-                            <span class="label">{{ 'سنين الخبرة' | t: 'Years of experience' }}</span>
+                            <span class="label">{{ 'سنوات الخبرة' | t: 'Years of experience' }}</span>
                             <input class="input" type="number" name="years" min="0" max="60" step="0.5" [(ngModel)]="form.years" />
                           </label>
                         </div>
                         <label class="file" [class.has]="!!cv()">
                           <input type="file" accept="application/pdf,.pdf" (change)="pickCv($event)" />
-                          <span>{{ cv()?.name ?? ('السي في (PDF، 5 ميجا بحد أقصى)' | t: 'CV (PDF, up to 5 MB)') }}</span>
+                          <span>{{ cv()?.name ?? ('السيرة الذاتية (PDF، 5 ميجابايت كحد أقصى)' | t: 'CV (PDF, up to 5 MB)') }}</span>
                         </label>
                         <label class="consent">
                           <input type="checkbox" name="consent" required [(ngModel)]="form.consent" />
-                          <span>{{ 'موافق إن الشركة تحتفظ ببياناتي لغرض التوظيف بس، وأقدر أطلب حذفها في أي وقت.' | t: 'I agree that the company keeps my data for hiring only, and I can ask for it to be deleted at any time.' }}</span>
+                          <span>{{ 'أوافق على أن تحتفظ الشركة ببياناتي لغرض التوظيف فقط، ويمكنني طلب حذفها في أي وقت.' | t: 'I agree that the company keeps my data for hiring only, and I can ask for it to be deleted at any time.' }}</span>
                         </label>
                         @if (error()) {
                           <div class="err" role="alert">{{ error() }}</div>
@@ -110,7 +110,7 @@ const MAX_CV = 5 * 1024 * 1024;
                 }
               </article>
             } @empty {
-              <p class="none">{{ 'مفيش وظائف متاحة دلوقتي. ارجع تاني قريب.' | t: 'No open jobs right now. Check back soon.' }}</p>
+              <p class="none">{{ 'لا توجد وظائف متاحة حاليًا. عد إلينا قريبًا.' | t: 'No open jobs right now. Check back soon.' }}</p>
             }
           </div>
         </main>
@@ -120,7 +120,7 @@ const MAX_CV = 5 * 1024 * 1024;
 
       <footer>
         <span>© {{ companyName() }}</span>
-        <span class="powered"><app-logo [size]="18" /> {{ 'الصفحة دي شغالة على بصمة' | t: 'This page runs on Basma' }}</span>
+        <span class="powered"><app-logo [size]="18" /> {{ 'تعمل هذه الصفحة على بصمة' | t: 'This page runs on Basma' }}</span>
       </footer>
     </div>
   `,
@@ -212,12 +212,12 @@ export class Careers {
 
   protected meta(j: CareersJob): string {
     const parts = [j.department, j.location, this.i18n.t(CONTRACT[j.contractType][0], CONTRACT[j.contractType][1])];
-    if (j.experienceMin !== null && j.experienceMax !== null) parts.push(this.i18n.t(`خبرة من ${j.experienceMin} لـ ${j.experienceMax} سنين`, `${j.experienceMin}–${j.experienceMax} years`));
-    else if (j.experienceMin !== null) parts.push(this.i18n.t(`خبرة ${j.experienceMin}+ سنين`, `${j.experienceMin}+ years`));
+    if (j.experienceMin !== null && j.experienceMax !== null) parts.push(this.i18n.t(`خبرة من ${j.experienceMin} إلى ${j.experienceMax} سنوات`, `${j.experienceMin}–${j.experienceMax} years`));
+    else if (j.experienceMin !== null) parts.push(this.i18n.t(`خبرة ${j.experienceMin}+ سنوات`, `${j.experienceMin}+ years`));
     if (j.salaryMin != null || j.salaryMax != null) {
       const n = (v: number) => v.toLocaleString(this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-EG');
       const range = j.salaryMin != null && j.salaryMax != null ? `${n(j.salaryMin)} – ${n(j.salaryMax)}` : n((j.salaryMin ?? j.salaryMax)!);
-      parts.push(this.i18n.t(`المرتب ${range} جنيه`, `EGP ${range} a month`));
+      parts.push(this.i18n.t(`الراتب ${range} جنيه`, `EGP ${range} a month`));
     }
     return parts.filter(Boolean).join(' · ');
   }
@@ -235,7 +235,7 @@ export class Careers {
     const file = (e.target as HTMLInputElement).files?.[0] ?? null;
     this.error.set(null);
     if (file && (file.size > MAX_CV || !/\.pdf$/i.test(file.name))) {
-      this.error.set(this.i18n.t('السي في لازم يكون PDF ومش أكبر من 5 ميجا.', 'The CV must be a PDF of 5 MB or less.'));
+      this.error.set(this.i18n.t('يجب أن تكون السيرة الذاتية بصيغة PDF وألا تزيد على 5 ميجابايت.', 'The CV must be a PDF of 5 MB or less.'));
       this.cv.set(null);
       return;
     }
@@ -246,11 +246,11 @@ export class Careers {
     const f = this.form;
     const cv = this.cv();
     if (!cv) {
-      this.error.set(this.i18n.t('ارفع السي في الأول.', 'Attach your CV first.'));
+      this.error.set(this.i18n.t('ارفع السيرة الذاتية أولًا.', 'Attach your CV first.'));
       return;
     }
     if (!f.consent) {
-      this.error.set(this.i18n.t('لازم توافق على الاحتفاظ بالبيانات عشان نقدر نراجع طلبك.', 'Please agree to the data notice so we can review your application.'));
+      this.error.set(this.i18n.t('يجب الموافقة على الاحتفاظ بالبيانات حتى نتمكن من مراجعة طلبك.', 'Please agree to the data notice so we can review your application.'));
       return;
     }
     const body = new FormData();
@@ -270,7 +270,7 @@ export class Careers {
     } catch (err) {
       this.error.set(
         err instanceof HttpErrorResponse && err.status === 429
-          ? this.i18n.t('محاولات كتير ورا بعض. استنى دقيقة وجرب تاني.', 'Too many attempts. Wait a minute and try again.')
+          ? this.i18n.t('محاولات كثيرة متتالية. انتظر دقيقة ثم حاول مرة أخرى.', 'Too many attempts. Wait a minute and try again.')
           : errorMessage(err),
       );
     } finally {

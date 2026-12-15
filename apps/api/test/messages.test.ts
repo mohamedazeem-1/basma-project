@@ -27,10 +27,10 @@ test('every message the API can give has an Arabic version on the website', () =
 });
 
 test('field checks, duplicates and unknown answers read well', () => {
-  assert.equal(errorText(400, ['login.password must be longer than or equal to 10 characters'], 'ar'), 'كلمة السر: 10 حروف على الأقل.');
-  assert.equal(errorText(409, ['Already exists (employees_company_id_code_key).'], 'ar'), 'كود الموظف ده مستخدم قبل كده.');
-  assert.equal(errorText(422, ['Not enough leave balance: 21 day(s) available.'], 'ar'), 'الرصيد مش كفاية. المتاح 21 يوم.');
-  assert.match(errorText(0, [], 'ar'), /النت/);
-  assert.match(errorText(502, [], 'ar'), /السيرفر/);
+  assert.equal(errorText(400, ['login.password must be longer than or equal to 10 characters'], 'ar'), 'كلمة المرور: 10 حروف على الأقل.');
+  assert.equal(errorText(409, ['Already exists (employees_company_id_code_key).'], 'ar'), 'كود الموظف هذا مستخدم من قبل.');
+  assert.equal(errorText(422, ['Not enough leave balance: 21 day(s) available.'], 'ar'), 'الرصيد غير كافٍ. المتاح 21 يوم.');
+  assert.match(errorText(0, [], 'ar'), /الإنترنت/);
+  assert.match(errorText(502, [], 'ar'), /الخادم/);
   assert.equal(errorText(401, ['Wrong email or password.'], 'en'), 'Wrong email or password.');
 });

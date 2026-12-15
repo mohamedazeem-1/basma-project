@@ -109,7 +109,7 @@ import type { PayrollAdjustment, PayrollRun } from '../core/models';
           <label class="field"><span class="label">{{ 'مكافأة (ج.م)' | t: 'Bonus (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="b" [(ngModel)]="adj.bonus" /></label>
           <label class="field"><span class="label">{{ 'خصومات أخرى (ج.م)' | t: 'Other deductions (EGP)' }}</span><input class="input ltr" type="number" min="0" step="0.01" name="o" [(ngModel)]="adj.otherDeductions" /></label>
         </div>
-        <p class="caption">{{ 'نسب الإضافي من حزمة قوانين مصر. كشف الرواتب هيتحسب تاني بعد الحفظ.' | t: 'Overtime premiums come from the Egypt rule pack. The run is recalculated on save.' }}</p>
+        <p class="caption">{{ 'نسب الإضافي من حزمة قوانين مصر. سيُعاد حساب كشف الرواتب بعد الحفظ.' | t: 'Overtime premiums come from the Egypt rule pack. The run is recalculated on save.' }}</p>
         @if (error()) {
           <div class="alert danger" role="alert">{{ error() }}</div>
         }
@@ -155,7 +155,7 @@ export class Payslip {
   protected readonly overtimeSource = computed(() => {
     const a = this.savedAdj();
     const manual = a && (a.overtimeDayHours !== undefined || a.overtimeNightHours !== undefined || a.overtimeRestDayHours !== undefined);
-    return manual ? this.i18n.t('متعدّلة يدوي', 'entered by hand') : this.i18n.t('من الحضور', 'from attendance');
+    return manual ? this.i18n.t('معدّلة يدويًا', 'entered by hand') : this.i18n.t('من الحضور', 'from attendance');
   });
 
   private readonly editDialog = viewChild.required<ElementRef<HTMLDialogElement>>('editDialog');
@@ -165,8 +165,8 @@ export class Payslip {
 
   protected warningText(code: string, fallback: string): string {
     const text: Record<string, [string, string]> = {
-      INSURABLE_WAGE_CAPPED: ['أجر الاشتراك اتحسب على الحد الأقصى للتأمينات.', 'Insurable wage is capped at the legal maximum.'],
-      INSURABLE_WAGE_RAISED_TO_MINIMUM: ['أجر الاشتراك اترفع للحد الأدنى للتأمينات.', 'Insurable wage was raised to the legal minimum.'],
+      INSURABLE_WAGE_CAPPED: ['حُسب أجر الاشتراك على الحد الأقصى للتأمينات.', 'Insurable wage is capped at the legal maximum.'],
+      INSURABLE_WAGE_RAISED_TO_MINIMUM: ['رُفع أجر الاشتراك إلى الحد الأدنى للتأمينات.', 'Insurable wage was raised to the legal minimum.'],
     };
     const t = text[code] ?? WARNING[code];
     return t ? this.i18n.t(...t) : fallback;

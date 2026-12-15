@@ -27,11 +27,11 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
         </div>
         <div class="actions">
           @if (job.value()?.status === 'open') {
-            <button class="btn" (click)="setStatus('closed')">{{ 'اقفل الوظيفة' | t: 'Close job' }}</button>
+            <button class="btn" (click)="setStatus('closed')">{{ 'أغلق الوظيفة' | t: 'Close job' }}</button>
           } @else if (job.value()) {
-            <button class="btn" (click)="setStatus('open')">{{ job.value()!.status === 'draft' ? ('انشر الوظيفة' | t: 'Publish') : ('افتحها تاني' | t: 'Reopen') }}</button>
+            <button class="btn" (click)="setStatus('open')">{{ job.value()!.status === 'draft' ? ('انشر الوظيفة' | t: 'Publish') : ('إعادة فتحها' | t: 'Reopen') }}</button>
           }
-          <button class="btn primary" (click)="openAdd()">{{ '+ إضافة متقدم يدوي' | t: '+ Add applicant' }}</button>
+          <button class="btn primary" (click)="openAdd()">{{ '+ إضافة متقدم يدويًا' | t: '+ Add applicant' }}</button>
         </div>
       </header>
 
@@ -67,11 +67,11 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
                 </a>
                 <div class="meta">
                   @if (c.yearsExperience !== null) {
-                    {{ c.yearsExperience }} {{ 'سنين خبرة' | t: 'yrs experience' }}
+                    {{ c.yearsExperience }} {{ 'سنوات خبرة' | t: 'yrs experience' }}
                   }
                   @if (c.skills) { · {{ c.skills }} }
                 </div>
-                <div class="meta">{{ 'جه من:' | t: 'Source:' }} {{ sourceLabel(c.source) }}</div>
+                <div class="meta">{{ 'المصدر:' | t: 'Source:' }} {{ sourceLabel(c.source) }}</div>
                 @if (c.nextInterview) {
                   <div class="tag warn">{{ 'مقابلة' | t: 'Interview' }} · {{ c.nextInterview | d: 'day' }} {{ c.nextInterview | d: 'time' }}</div>
                 }
@@ -80,7 +80,7 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
                 }
                 @if (c.offer && c.stage === 'offer') {
                   <div class="tag" [class.ok]="c.offer.status === 'accepted'">
-                    {{ c.offer.status === 'accepted' ? ('قبل العرض، حوّله لموظف' | t: 'Accepted: hire now') : c.offer.status === 'sent' ? ('العرض اتبعت، مستني رد' | t: 'Offer sent, waiting') : ('العرض مسودة' | t: 'Offer draft') }}
+                    {{ c.offer.status === 'accepted' ? ('قبِل العرض، حوّله إلى موظف' | t: 'Accepted: hire now') : c.offer.status === 'sent' ? ('تم إرسال العرض، بانتظار الرد' | t: 'Offer sent, waiting') : ('العرض مسودة' | t: 'Offer draft') }}
                   </div>
                 }
                 @if (c.stage !== 'hired') {
@@ -99,9 +99,9 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
             } @empty {
               <div class="drop-hint">
                 @if (stage === 'hired') {
-                  {{ 'لما المرشح يقبل العرض، افتح ملفه واضغط "حوّله لموظف".' | t: 'When a candidate accepts the offer, open their file and press "Hire".' }}
+                  {{ 'عندما يقبل المرشح العرض، افتح ملفه واضغط "تحويل إلى موظف".' | t: 'When a candidate accepts the offer, open their file and press "Hire".' }}
                 } @else {
-                  {{ 'مفيش حد هنا' | t: 'Nobody here' }}
+                  {{ 'لا يوجد أحد هنا' | t: 'Nobody here' }}
                 }
               </div>
             }
@@ -111,7 +111,7 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
 
       <div class="footer caption">
         <button class="btn ghost" (click)="showOut.set(!showOut())">
-          {{ 'اترفض:' | t: 'Rejected:' }} {{ byStage().rejected.length }} · {{ 'انسحب:' | t: 'Withdrawn:' }} {{ byStage().withdrawn.length }}
+          {{ 'مرفوض:' | t: 'Rejected:' }} {{ byStage().rejected.length }} · {{ 'انسحب:' | t: 'Withdrawn:' }} {{ byStage().withdrawn.length }}
         </button>
       </div>
       @if (showOut()) {
@@ -120,10 +120,10 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
             <div class="out-row">
               <a [routerLink]="['/app/hiring/candidates', c.id]">{{ c.fullName }}</a>
               <span [class]="'badge ' + stageLabel[c.stage][2]">{{ i18n.t(stageLabel[c.stage][0], stageLabel[c.stage][1]) }}</span>
-              <button class="btn ghost" (click)="move(c, 'screening')">{{ 'رجّعه للفرز' | t: 'Back to screening' }}</button>
+              <button class="btn ghost" (click)="move(c, 'screening')">{{ 'أعده للفرز' | t: 'Back to screening' }}</button>
             </div>
           } @empty {
-            <div class="empty">{{ 'مفيش' | t: 'None' }}</div>
+            <div class="empty">{{ 'لا يوجد' | t: 'None' }}</div>
           }
         </section>
       }
@@ -142,11 +142,11 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
             <input class="input ltr" name="phone" inputmode="tel" pattern="01[0125][0-9]{8}" placeholder="01xxxxxxxxx" [(ngModel)]="form.phone" />
           </label>
           <label class="field">
-            <span class="label">{{ 'الإيميل' | t: 'Email' }}</span>
+            <span class="label">{{ 'البريد الإلكتروني' | t: 'Email' }}</span>
             <input class="input ltr" type="email" name="email" [(ngModel)]="form.email" />
           </label>
           <label class="field">
-            <span class="label">{{ 'جه من' | t: 'Source' }}</span>
+            <span class="label">{{ 'المصدر' | t: 'Source' }}</span>
             <select class="input" name="source" [(ngModel)]="form.source">
               @for (s of sources; track s) {
                 <option [value]="s">{{ sourceLabel(s) }}</option>
@@ -154,7 +154,7 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
             </select>
           </label>
           <label class="field">
-            <span class="label">{{ 'سنين الخبرة' | t: 'Years of experience' }}</span>
+            <span class="label">{{ 'سنوات الخبرة' | t: 'Years of experience' }}</span>
             <input class="input" type="number" min="0" max="60" step="0.5" name="years" [(ngModel)]="form.yearsExperience" />
           </label>
           <label class="field">
@@ -166,7 +166,7 @@ import type { Candidate, CandidateSource, Job, Stage } from '../core/models';
           <div class="alert danger" role="alert">{{ addError() }}</div>
         }
         <div class="form-actions">
-          <button class="btn primary" type="submit" [class.busy]="saving()" [disabled]="saving()">{{ 'ضيف' | t: 'Add' }}</button>
+          <button class="btn primary" type="submit" [class.busy]="saving()" [disabled]="saving()">{{ 'إضافة' | t: 'Add' }}</button>
           <button class="btn" type="button" (click)="addDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
         </div>
       </form>
@@ -254,10 +254,10 @@ export class Pipeline {
 
   protected ago(iso: string): string {
     const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
-    if (h < 1) return this.i18n.t('من شوية', 'Just now');
-    if (h < 24) return this.i18n.t(`من ${h} ساعة`, `${h}h ago`);
+    if (h < 1) return this.i18n.t('منذ قليل', 'Just now');
+    if (h < 24) return this.i18n.t(`منذ ${h} ساعة`, `${h}h ago`);
     const d = Math.floor(h / 24);
-    return d === 1 ? this.i18n.t('امبارح', 'Yesterday') : this.i18n.t(`من ${d} يوم`, `${d} days ago`);
+    return d === 1 ? this.i18n.t('أمس', 'Yesterday') : this.i18n.t(`منذ ${d} يوم`, `${d} days ago`);
   }
 
   protected drop(e: DragEvent, stage: Stage): void {

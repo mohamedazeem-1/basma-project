@@ -25,12 +25,12 @@ export interface AuditFilter {
 }
 
 const ACTION: Record<string, [string, string]> = {
-  'employee.create': ['ضاف موظف', 'Added an employee'],
+  'employee.create': ['أضاف موظفًا', 'Added an employee'],
   'employee.update': ['عدّل بيانات موظف', 'Edited an employee'],
   'employee.terminate': ['أنهى خدمة موظف', 'Ended employment'],
-  'login.create': ['عمل حساب لموظف', 'Created a sign-in'],
+  'login.create': ['أنشأ حسابًا لموظف', 'Created a sign-in'],
   'login.update': ['غيّر حساب موظف', 'Changed a sign-in'],
-  'login.password': ['غيّر كلمة سر موظف', 'Set a new password'],
+  'login.password': ['غيّر كلمة مرور موظف', 'Set a new password'],
   'employee.export': ['نزّل بيانات موظف', 'Downloaded employee data'],
   'payroll.calculate': ['حسب كشف الرواتب', 'Calculated payroll'],
   'payroll.recalculate': ['أعاد حساب كشف الرواتب', 'Recalculated payroll'],
@@ -39,28 +39,28 @@ const ACTION: Record<string, [string, string]> = {
   'payroll.insurance_file': ['نزّل ملف التأمينات', 'Downloaded the insurance file'],
   'payroll.tax_file': ['نزّل ملف ضريبة كسب العمل', 'Downloaded the salary tax file'],
   'employee.raise': ['طبّق العلاوة السنوية', 'Applied the annual raise'],
-  'loan.create': ['ضاف سلفة', 'Added a loan'],
-  'loan.cancel': ['وقّف سلفة', 'Stopped a loan'],
-  'penalty.create': ['ضاف جزاء', 'Added a penalty'],
-  'penalty.cancel': ['لغى جزاء', 'Cancelled a penalty'],
+  'loan.create': ['أضاف سلفة', 'Added a loan'],
+  'loan.cancel': ['أوقف سلفة', 'Stopped a loan'],
+  'penalty.create': ['أضاف جزاء', 'Added a penalty'],
+  'penalty.cancel': ['ألغى جزاء', 'Cancelled a penalty'],
   'company.update': ['غيّر إعدادات الشركة', 'Changed company settings'],
-  'shift.create': ['عمل وردية', 'Created a shift'],
+  'shift.create': ['أنشأ وردية', 'Created a shift'],
   'shift.update': ['عدّل وردية', 'Edited a shift'],
-  'shift.delete': ['مسح وردية', 'Deleted a shift'],
-  'holiday.import': ['ضاف العطلات الرسمية المقترحة', 'Added the suggested holidays'],
-  'holiday.create': ['ضاف عطلة رسمية', 'Added a holiday'],
+  'shift.delete': ['حذف وردية', 'Deleted a shift'],
+  'holiday.import': ['أضاف العطلات الرسمية المقترحة', 'Added the suggested holidays'],
+  'holiday.create': ['أضاف عطلة رسمية', 'Added a holiday'],
   'holiday.update': ['عدّل عطلة رسمية', 'Edited a holiday'],
-  'holiday.delete': ['مسح عطلة رسمية', 'Deleted a holiday'],
+  'holiday.delete': ['حذف عطلة رسمية', 'Deleted a holiday'],
   'contract.create': ['سجّل عقد عمل', 'Recorded a contract'],
-  'asset.create': ['ضاف عهدة', 'Added an asset'],
+  'asset.create': ['أضاف عهدة', 'Added an asset'],
   'asset.update': ['عدّل عهدة', 'Edited an asset'],
   'asset.assign': ['سلّم عهدة', 'Handed over an asset'],
-  'asset.return': ['استلم عهدة راجعة', 'Took an asset back'],
+  'asset.return': ['استلم عهدة مُرجعة', 'Took an asset back'],
   'announcement.create': ['نشر إعلان', 'Posted an announcement'],
-  'announcement.delete': ['مسح إعلان', 'Deleted an announcement'],
+  'announcement.delete': ['حذف إعلان', 'Deleted an announcement'],
   'requisition.approve': ['وافق على طلب احتياج', 'Approved a requisition'],
   'requisition.reject': ['رفض طلب احتياج', 'Declined a requisition'],
-  'task.delete': ['مسح تاسك', 'Deleted a task'],
+  'task.delete': ['حذف مهمة', 'Deleted a task'],
 };
 
 const FIELD: Record<string, [string, string]> = {
@@ -71,10 +71,10 @@ const FIELD: Record<string, [string, string]> = {
   bankAccount: ['الحساب البنكي', 'Bank account'],
   bankName: ['البنك', 'Bank'],
   fullName: ['الاسم', 'Name'],
-  fullNameEn: ['الاسم بالإنجليزي', 'Name (English)'],
+  fullNameEn: ['الاسم بالإنجليزية', 'Name (English)'],
   code: ['الكود', 'Code'],
   phone: ['الموبايل', 'Mobile'],
-  email: ['الإيميل', 'Email'],
+  email: ['البريد الإلكتروني', 'Email'],
   birthDate: ['تاريخ الميلاد', 'Birth date'],
   gender: ['النوع', 'Gender'],
   hasDisability: ['من ذوي الإعاقة', 'Has a disability'],
@@ -85,7 +85,7 @@ const FIELD: Record<string, [string, string]> = {
   hireDate: ['تاريخ التعيين', 'Hire date'],
   lastDay: ['آخر يوم', 'Last day'],
   role: ['الدور', 'Role'],
-  active: ['الحساب شغال', 'Account on'],
+  active: ['الحساب مفعّل', 'Account on'],
   twoFactor: ['التحقق بخطوتين', 'Two-factor sign-in'],
   terminationType: ['سبب الإنهاء', 'Reason'],
   employees: ['عدد الموظفين', 'Employees'],
@@ -95,25 +95,25 @@ const FIELD: Record<string, [string, string]> = {
   amount: ['المبلغ', 'Amount'],
   installment: ['القسط', 'Instalment'],
   startPeriod: ['أول شهر', 'First month'],
-  paid: ['اتخصم', 'Taken'],
-  remaining: ['الباقي', 'Left'],
+  paid: ['تم الخصم', 'Taken'],
+  remaining: ['المتبقي', 'Left'],
   incidentDate: ['تاريخ المخالفة', 'Incident date'],
   period: ['شهر كشف الرواتب', 'Payroll month'],
   reason: ['السبب', 'Reason'],
   days: ['أيام', 'Days'],
-  investigated: ['اتسمع', 'Heard'],
-  missingInsuranceNumbers: ['من غير رقم تأميني', 'Missing insurance numbers'],
-  monthsNotApproved: ['شهور مش معتمدة', 'Months not approved'],
+  investigated: ['تم سماع أقواله', 'Heard'],
+  missingInsuranceNumbers: ['بدون رقم تأميني', 'Missing insurance numbers'],
+  monthsNotApproved: ['أشهر غير معتمدة', 'Months not approved'],
   startTime: ['من', 'Starts'],
-  endTime: ['لحد', 'Ends'],
+  endTime: ['حتى', 'Ends'],
   breakMinutes: ['الراحة (دقيقة)', 'Break (min)'],
   graceMinutes: ['السماح (دقيقة)', 'Grace (min)'],
-  workDays: ['أيام الشغل', 'Working days'],
-  isActive: ['شغّالة', 'Active'],
+  workDays: ['أيام العمل', 'Working days'],
+  isActive: ['مفعّلة', 'Active'],
   date: ['التاريخ', 'Date'],
   nameAr: ['الاسم', 'Name'],
   tentative: ['تقديري', 'Estimated'],
-  added: ['اتضاف', 'Added'],
+  added: ['تمت الإضافة', 'Added'],
   'settings.overtimeFromAttendance': ['الإضافي من الحضور', 'Overtime from attendance'],
   'settings.overtimeMinMinutes': ['أقل إضافي (دقيقة)', 'Minimum overtime (min)'],
   'settings.nightStart': ['بداية الليل', 'Night starts'],
@@ -122,22 +122,22 @@ const FIELD: Record<string, [string, string]> = {
   adjustments: ['تعديلات يدوية', 'Manual adjustments'],
   totals: ['الإجمالي', 'Totals'],
   name: ['اسم الشركة', 'Company name'],
-  nameEn: ['الاسم بالإنجليزي', 'Name (English)'],
+  nameEn: ['الاسم بالإنجليزية', 'Name (English)'],
   commercialRegister: ['السجل التجاري', 'Commercial register'],
   taxCardNumber: ['التسجيل الضريبي', 'Tax registration'],
   insuranceNumber: ['الرقم التأميني', 'Insurance number'],
-  slug: ['رابط صفحة الوظايف', 'Careers page address'],
+  slug: ['رابط صفحة الوظائف', 'Careers page address'],
   'settings.dailyDivisor': ['قاسم اليوم', 'Daily divisor'],
   'settings.hoursPerDay': ['ساعات اليوم', 'Hours per day'],
   'settings.workStart': ['بداية الدوام', 'Work starts'],
   'settings.workEnd': ['نهاية الدوام', 'Work ends'],
   'settings.graceMinutes': ['سماحية التأخير', 'Grace minutes'],
   'settings.weekendDays': ['أيام الإجازة الأسبوعية', 'Weekend'],
-  'settings.remoteWork': ['الشركة شغالة ريموت', 'Remote company'],
+  'settings.remoteWork': ['الشركة تعمل عن بُعد', 'Remote company'],
   'settings.geofence': ['نطاق الموقع', 'Geofence'],
-  'settings.requireGeofence': ['الحضور من الموقع بس', 'Require geofence'],
+  'settings.requireGeofence': ['الحضور من الموقع فقط', 'Require geofence'],
   'settings.casualLeaveDaysPerYear': ['أيام العارضة', 'Casual leave days'],
-  'settings.careers': ['نبذة صفحة الوظايف', 'Careers page text'],
+  'settings.careers': ['نبذة صفحة الوظائف', 'Careers page text'],
 };
 
 const MONEY_FIELDS = new Set(['basicSalary', 'allowances', 'insurableWage', 'amount', 'installment', 'paid', 'remaining']);
@@ -169,7 +169,7 @@ interface Change {
             </div>
             <div class="what">
               <div>
-                <strong>{{ r.actorName || ('مستخدم اتمسح' | t: 'Deleted user') }}</strong>
+                <strong>{{ r.actorName || ('مستخدم محذوف' | t: 'Deleted user') }}</strong>
                 @if (r.actorRole) { <span class="caption"> · {{ role(r.actorRole) }}</span> }
               </div>
               <div>
@@ -197,10 +197,10 @@ interface Change {
         }
       </ol>
       @if (next()) {
-        <button class="btn more" type="button" [disabled]="busy()" (click)="load(true)">{{ 'اعرض أقدم' | t: 'Show older' }}</button>
+        <button class="btn more" type="button" [disabled]="busy()" (click)="load(true)">{{ 'عرض الأقدم' | t: 'Show older' }}</button>
       }
     } @else if (!busy()) {
-      <p class="caption empty">{{ 'لسه مفيش حاجة متسجلة هنا' | t: 'Nothing recorded here yet' }}</p>
+      <p class="caption empty">{{ 'لا يوجد شيء مسجّل هنا بعد' | t: 'Nothing recorded here yet' }}</p>
     }
   `,
   styles: `
@@ -279,7 +279,7 @@ export class AuditTrail {
     if (!r.changes) return [];
     return Object.entries(r.changes).map(([k, v]) => {
       const label = FIELD[k] ? this.i18n.t(...FIELD[k]) : k;
-      if (v && typeof v === 'object' && 'changed' in v) return { label, text: this.i18n.t('اتغيّر (القيمة مش بتتسجل)', 'changed (value not logged)') };
+      if (v && typeof v === 'object' && 'changed' in v) return { label, text: this.i18n.t('تم التغيير (القيمة لا تُسجَّل)', 'changed (value not logged)') };
       if (v && typeof v === 'object' && 'from' in v && 'to' in v) {
         const c = v as { from: unknown; to: unknown };
         return { label, text: `${this.value(k, c.from)} ${this.i18n.t('←', '→')} ${this.value(k, c.to)}` };
@@ -290,7 +290,7 @@ export class AuditTrail {
 
   private value(field: string, v: unknown): string {
     if (v === null || v === undefined || v === '') return '—';
-    if (typeof v === 'boolean') return v ? this.i18n.t('أيوه', 'yes') : this.i18n.t('لأ', 'no');
+    if (typeof v === 'boolean') return v ? this.i18n.t('نعم', 'yes') : this.i18n.t('لا', 'no');
     if (typeof v === 'number') return MONEY_FIELDS.has(field) ? formatMoney(v) : String(v);
     if (field === 'totals' && typeof v === 'object') {
       const t = v as { net?: number; employees?: number };

@@ -95,12 +95,12 @@ export interface PrintableInvoice extends Invoice {
 }
 
 export const METHOD_LABELS: Record<string, [string, string]> = {
-  card: ['كارت', 'Card'],
+  card: ['بطاقة', 'Card'],
   wallet: ['محفظة موبايل', 'Mobile wallet'],
   kiosk: ['فوري / كشك', 'Fawry / kiosk'],
   bank_transfer: ['تحويل بنكي / إنستاباي', 'Bank transfer / InstaPay'],
-  saved_card: ['الكارت المحفوظ', 'Saved card'],
-  manual: ['اتأكد يدويًا', 'Confirmed by hand'],
+  saved_card: ['البطاقة المحفوظة', 'Saved card'],
+  manual: ['تأكيد يدوي', 'Confirmed by hand'],
 };
 
 /** The company's subscription, shared by the shell's banner and the billing page. */

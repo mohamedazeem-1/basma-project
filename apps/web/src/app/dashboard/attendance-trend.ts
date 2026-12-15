@@ -17,11 +17,11 @@ import type { AttendanceDay } from '../core/models';
       </div>
 
       @if (!worked().length) {
-        <div class="empty">{{ 'أول ما الموظفين يبصموا هتشوف هنا مين بيحضر ومين بيتأخر كل يوم.' | t: 'Once people start checking in, you will see who comes in and who is late each day.' }}</div>
+        <div class="empty">{{ 'بمجرد أن يبدأ الموظفون في تسجيل الحضور، سترى هنا من يحضر ومن يتأخر كل يوم.' | t: 'Once people start checking in, you will see who comes in and who is late each day.' }}</div>
       } @else if (table()) {
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{{ 'اليوم' | t: 'Day' }}</th><th>{{ 'في الموعد' | t: 'On time' }}</th><th>{{ 'متأخر' | t: 'Late' }}</th><th>{{ 'غايب' | t: 'Absent' }}</th><th>{{ 'إجازة' | t: 'Leave' }}</th></tr></thead>
+            <thead><tr><th>{{ 'اليوم' | t: 'Day' }}</th><th>{{ 'في الموعد' | t: 'On time' }}</th><th>{{ 'متأخر' | t: 'Late' }}</th><th>{{ 'غائب' | t: 'Absent' }}</th><th>{{ 'إجازة' | t: 'Leave' }}</th></tr></thead>
             <tbody>
               @for (d of worked(); track d.date) {
                 <tr><td>{{ d.date | d: 'day' }}</td><td>{{ d.onTime }}</td><td>{{ d.late }}</td><td>{{ d.absent }}</td><td>{{ d.onLeave }}</td></tr>
@@ -32,7 +32,7 @@ import type { AttendanceDay } from '../core/models';
       } @else {
         <p class="summary">
           <b>{{ rate() }}%</b> {{ 'متوسط الحضور' | t: 'average attendance' }}
-          <span class="muted">· {{ i18n.t('التأخير ' + lateRate() + '% من اللي حضروا', lateRate() + '% of those came late') }}</span>
+          <span class="muted">· {{ i18n.t('التأخير ' + lateRate() + '% ممن حضروا', lateRate() + '% of those came late') }}</span>
         </p>
         <div class="plot" (mouseleave)="active.set(null)">
           <div class="grid" aria-hidden="true">
@@ -56,7 +56,7 @@ import type { AttendanceDay } from '../core/models';
           <span class="when">{{ active() ? (active()!.date | d: 'day') : i18n.t('المجموع', 'Total') }}</span>
           <span><i class="ontime"></i>{{ 'في الموعد' | t: 'On time' }} <b>{{ shown().onTime }}</b></span>
           <span><i class="late"></i>{{ 'متأخر' | t: 'Late' }} <b>{{ shown().late }}</b></span>
-          <span><i class="absent"></i>{{ 'غايب' | t: 'Absent' }} <b>{{ shown().absent }}</b></span>
+          <span><i class="absent"></i>{{ 'غائب' | t: 'Absent' }} <b>{{ shown().absent }}</b></span>
           <span class="muted">{{ 'إجازة' | t: 'Leave' }} <b>{{ shown().onLeave }}</b></span>
         </div>
       }
@@ -121,6 +121,6 @@ export class AttendanceTrend {
 
   protected label(d: AttendanceDay): string {
     const day = new Intl.DateTimeFormat(this.i18n.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d.date));
-    return this.i18n.t(`${day}: ${d.onTime} في الموعد، ${d.late} متأخر، ${d.absent} غايب، ${d.onLeave} إجازة`, `${day}: ${d.onTime} on time, ${d.late} late, ${d.absent} absent, ${d.onLeave} on leave`);
+    return this.i18n.t(`${day}: ${d.onTime} في الموعد، ${d.late} متأخر، ${d.absent} غائب، ${d.onLeave} إجازة`, `${day}: ${d.onTime} on time, ${d.late} late, ${d.absent} absent, ${d.onLeave} on leave`);
   }
 }

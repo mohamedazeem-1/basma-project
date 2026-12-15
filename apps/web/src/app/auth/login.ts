@@ -14,8 +14,8 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
   template: `
     <app-auth-layout>
       <form (ngSubmit)="submit()">
-        <h2>{{ 'أهلاً بيك تاني' | t: 'Welcome back' }}</h2>
-        <span class="sub">{{ 'سجّل دخولك بإيميل الشغل' | t: 'Sign in with your work email' }}</span>
+        <h2>{{ 'أهلًا بعودتك' | t: 'Welcome back' }}</h2>
+        <span class="sub">{{ 'سجّل الدخول ببريد العمل' | t: 'Sign in with your work email' }}</span>
         @if (!needTotp()) {
           <label class="field">
             <span class="label">{{ 'البريد الإلكتروني' | t: 'Email' }}</span>
@@ -25,7 +25,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
             <span class="label">{{ 'كلمة المرور' | t: 'Password' }}</span>
             <input class="input" type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" />
           </label>
-          <a class="forgot" routerLink="/forgot-password">{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</a>
+          <a class="forgot" routerLink="/forgot-password">{{ 'نسيت كلمة المرور؟' | t: 'Forgot your password?' }}</a>
         } @else {
           <label class="field">
             <span class="label">{{ 'كود التحقق من تطبيق المصادقة' | t: 'Code from your authenticator app' }}</span>
@@ -37,7 +37,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
         }
         <button class="btn primary block" type="submit" [disabled]="busy()">{{ 'دخول' | t: 'Sign in' }}</button>
         <span class="switch">
-          {{ 'شركتك لسه مش على بصمة؟' | t: 'Company not on Basma yet?' }}
+          {{ 'شركتك ليست على بصمة بعد؟' | t: 'Company not on Basma yet?' }}
           <a routerLink="/signup">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
         </span>
         <span class="legal">

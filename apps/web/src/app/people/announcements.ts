@@ -15,7 +15,7 @@ import type { Announcement, Department } from '../core/models';
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'إعلانات الشركة' | t: 'Announcements' }}</h1>
-          <span class="caption">{{ 'بتوصل لكل الموظفين على التطبيق كإشعار' | t: 'Sent to everyone in the app as a notification' }}</span>
+          <span class="caption">{{ 'تصل لكل الموظفين على التطبيق كإشعار' | t: 'Sent to everyone in the app as a notification' }}</span>
         </div>
         @if (isHr()) {
           <div class="actions"><button class="btn primary" type="button" (click)="openNew()">{{ '+ إعلان' | t: '+ Announcement' }}</button></div>
@@ -31,7 +31,7 @@ import type { Announcement, Department } from '../core/models';
             <div class="head">
               <h2 class="h3">@if (a.pinned) { <span aria-hidden="true">📌</span> } {{ a.title }}</h2>
               @if (isHr()) {
-                <button class="btn ghost sm" type="button" (click)="$event.stopPropagation(); remove(a)" [disabled]="busy()">{{ 'امسح' | t: 'Delete' }}</button>
+                <button class="btn ghost sm" type="button" (click)="$event.stopPropagation(); remove(a)" [disabled]="busy()">{{ 'حذف' | t: 'Delete' }}</button>
               }
             </div>
             <p class="body">{{ a.body }}</p>
@@ -42,7 +42,7 @@ import type { Announcement, Department } from '../core/models';
             </div>
           </article>
         } @empty {
-          <section class="card"><p class="caption empty">{{ list.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش إعلانات' | t: 'No announcements yet') }}</p></section>
+          <section class="card"><p class="caption empty">{{ list.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد إعلانات' | t: 'No announcements yet') }}</p></section>
         }
       </div>
     </div>
@@ -52,17 +52,17 @@ import type { Announcement, Department } from '../core/models';
         <h2 class="h3">{{ 'إعلان جديد' | t: 'New announcement' }}</h2>
         <label class="field"><span class="label">{{ 'العنوان' | t: 'Title' }}</span><input class="input" name="t" required minlength="3" maxlength="160" [(ngModel)]="form.title" /></label>
         <label class="field"><span class="label">{{ 'التفاصيل' | t: 'Message' }}</span><textarea class="input" name="b" rows="6" required minlength="3" maxlength="5000" [(ngModel)]="form.body"></textarea></label>
-        <label class="field"><span class="label">{{ 'لمين' | t: 'To' }}</span>
+        <label class="field"><span class="label">{{ 'لمن' | t: 'To' }}</span>
           <select class="input" name="d" [(ngModel)]="form.departmentId">
             <option value="">{{ 'كل الشركة' | t: 'Everyone' }}</option>
             @for (d of departments.value() ?? []; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
           </select>
         </label>
-        <label class="check"><input type="checkbox" name="p" [(ngModel)]="form.pinned" />{{ 'ثبّته فوق' | t: 'Pin to the top' }}</label>
+        <label class="check"><input type="checkbox" name="p" [(ngModel)]="form.pinned" />{{ 'تثبيت في الأعلى' | t: 'Pin to the top' }}</label>
         @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
         <div class="row-end">
           <button class="btn" type="button" (click)="newDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
-          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ 'ابعت' | t: 'Send' }}</button>
+          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ 'إرسال' | t: 'Send' }}</button>
         </div>
       </form>
     </dialog>
@@ -120,7 +120,7 @@ export class Announcements {
         pinned: this.form.pinned,
         ...(this.form.departmentId ? { departmentId: this.form.departmentId } : {}),
       });
-      this.sent.set(this.i18n.t(`الإعلان وصل لـ ${r.sentTo} موظف`, `Sent to ${r.sentTo} employees`));
+      this.sent.set(this.i18n.t(`وصل الإعلان إلى ${r.sentTo} موظف`, `Sent to ${r.sentTo} employees`));
       this.newDialog().nativeElement.close();
       this.list.reload();
     } catch (err) {
@@ -131,7 +131,7 @@ export class Announcements {
   }
 
   protected async remove(a: Announcement): Promise<void> {
-    if (!confirm(this.i18n.t(`تمسح إعلان "${a.title}"؟`, `Delete "${a.title}"?`))) return;
+    if (!confirm(this.i18n.t(`حذف إعلان "${a.title}"؟`, `Delete "${a.title}"?`))) return;
     this.busy.set(true);
     this.error.set(null);
     try {

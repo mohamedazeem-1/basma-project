@@ -34,10 +34,10 @@ const NAV: NavItem[] = [
   { path: '/app/attendance', icon: 'clock', ar: 'الحضور', en: 'Attendance', roles: STAFF },
   { path: '/app/my-attendance', icon: 'clock', ar: 'حضوري', en: 'My attendance', roles: ['employee'] },
   { path: '/app/leave', icon: 'calendar', ar: 'الإجازات', en: 'Leave' },
-  { path: '/app/tasks', icon: 'check', ar: 'التاسكات', en: 'Tasks' },
+  { path: '/app/tasks', icon: 'check', ar: 'المهام', en: 'Tasks' },
   { path: '/app/reports', icon: 'note', ar: 'التقارير اليومية', en: 'Daily reports' },
   { path: '/app/reviews', icon: 'star', ar: 'تقييم الأداء', en: 'Performance' },
-  { path: '/app/my-pay', icon: 'wallet', ar: 'مرتبي', en: 'My pay', self: true },
+  { path: '/app/my-pay', icon: 'wallet', ar: 'راتبي', en: 'My pay', self: true },
   { path: '/app/my-requests', icon: 'letter', ar: 'طلباتي ومستنداتي', en: 'My requests', self: true },
   { path: '/app/job-roles', icon: 'tag', ar: 'الأدوار الوظيفية', en: 'Job roles', roles: ['owner', 'hr'] },
   { path: '/app/announcements', icon: 'megaphone', ar: 'الإعلانات', en: 'Announcements' },
@@ -359,14 +359,14 @@ export class Shell {
     if (!s || !s.paymentsOpen) return null;
     const t = (ar: string, en: string) => this.i18n.t(ar, en);
     if (s.status === 'read_only') {
-      return { tone: 'danger', text: t('الحساب للقراءة بس لحد ما الاشتراك يتدفع. بياناتك كلها موجودة.', 'The account is read-only until the subscription is paid. All data is kept.'), action: t('ادفع دلوقتي', 'Pay now') };
+      return { tone: 'danger', text: t('الحساب للقراءة فقط حتى يتم دفع الاشتراك. كل بياناتك محفوظة.', 'The account is read-only until the subscription is paid. All data is kept.'), action: t('ادفع الآن', 'Pay now') };
     }
     if (s.status === 'past_due') {
-      return { tone: 'warning', text: t('في دفعة متأخرة على الاشتراك.', 'A subscription payment is overdue.'), action: t('ادفع', 'Pay') };
+      return { tone: 'warning', text: t('توجد دفعة متأخرة على الاشتراك.', 'A subscription payment is overdue.'), action: t('ادفع', 'Pay') };
     }
     const days = this.billing.trialDaysLeft();
     if (days !== null && this.canBill()) {
-      return { tone: 'info', text: t(`فاضل ${days} يوم في التجربة المجانية.`, `${days} days left in your free trial.`), action: t('اختار باقة', 'Choose a plan') };
+      return { tone: 'info', text: t(`متبقٍ ${days} يوم في التجربة المجانية.`, `${days} days left in your free trial.`), action: t('اختر باقة', 'Choose a plan') };
     }
     return null;
   });

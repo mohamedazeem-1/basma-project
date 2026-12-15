@@ -21,20 +21,20 @@ const STYLES = `${AUTH_FORM_STYLES}
     <app-auth-layout>
       @if (site.noResetEmail()) {
         <div class="done">
-          <h2>{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</h2>
-          <p>{{ 'لو انت موظف: كلّم الموارد البشرية في شركتك، وهيعملولك كلمة سر جديدة من ملفك في ثواني.' | t: 'Employees: ask HR in your company. They can set a new password from your profile in seconds.' }}</p>
+          <h2>{{ 'نسيت كلمة المرور؟' | t: 'Forgot your password?' }}</h2>
+          <p>{{ 'إذا كنت موظفًا: تواصل مع الموارد البشرية في شركتك، وسيضعون لك كلمة مرور جديدة من ملفك خلال ثوانٍ.' | t: 'Employees: ask HR in your company. They can set a new password from your profile in seconds.' }}</p>
           <p>
             @if (site.contactEmail(); as address) {
-              {{ 'لو انت صاحب الشركة: ابعتلنا من إيميل حسابك، وبعد ما نتأكد إنه انت هنبعتلك لينك تختار بيه كلمة سر جديدة:' | t: 'Company owners: write to us from your account email. Once we confirm it is you, we will send you a link to choose a new password:' }}
+              {{ 'إذا كنت صاحب الشركة: راسلنا من بريد حسابك، وبعد التأكد من هويتك سنرسل لك رابطًا لاختيار كلمة مرور جديدة:' | t: 'Company owners: write to us from your account email. Once we confirm it is you, we will send you a link to choose a new password:' }}
               <a class="ltr" [href]="'mailto:' + address">{{ address }}</a>
             }
           </p>
-          <span class="switch"><a routerLink="/login">{{ 'رجوع للدخول' | t: 'Back to sign in' }}</a></span>
+          <span class="switch"><a routerLink="/login">{{ 'العودة لتسجيل الدخول' | t: 'Back to sign in' }}</a></span>
         </div>
       } @else if (!sent()) {
         <form (ngSubmit)="submit()">
-          <h2>{{ 'نسيت كلمة السر؟' | t: 'Forgot your password?' }}</h2>
-          <span class="sub">{{ 'اكتب إيميل الشغل وهنبعتلك لينك تختار بيه كلمة سر جديدة' | t: 'Enter your work email and we will send you a link to choose a new one' }}</span>
+          <h2>{{ 'نسيت كلمة المرور؟' | t: 'Forgot your password?' }}</h2>
+          <span class="sub">{{ 'اكتب بريد العمل وسنرسل لك رابطًا لاختيار كلمة مرور جديدة' | t: 'Enter your work email and we will send you a link to choose a new one' }}</span>
           <label class="field">
             <span class="label">{{ 'البريد الإلكتروني' | t: 'Email' }}</span>
             <input class="input ltr" type="email" name="email" autocomplete="username" required [(ngModel)]="email" />
@@ -42,17 +42,17 @@ const STYLES = `${AUTH_FORM_STYLES}
           @if (error()) {
             <div class="alert danger" role="alert">{{ error() }}</div>
           }
-          <button class="btn primary block" type="submit" [disabled]="busy() || !email.trim()">{{ 'ابعت اللينك' | t: 'Send the link' }}</button>
-          <span class="switch"><a routerLink="/login">{{ 'رجوع للدخول' | t: 'Back to sign in' }}</a></span>
+          <button class="btn primary block" type="submit" [disabled]="busy() || !email.trim()">{{ 'أرسل الرابط' | t: 'Send the link' }}</button>
+          <span class="switch"><a routerLink="/login">{{ 'العودة لتسجيل الدخول' | t: 'Back to sign in' }}</a></span>
         </form>
       } @else {
         <div class="done" role="status">
-          <h2>{{ 'بص على الإيميل' | t: 'Check your email' }}</h2>
+          <h2>{{ 'تحقق من بريدك الإلكتروني' | t: 'Check your email' }}</h2>
           <p>
-            {{ 'لو' | t: 'If' }} <b class="ltr">{{ email.trim() }}</b>
-            {{ 'عليه حساب في بصمة، هيوصلك لينك خلال دقيقة. اللينك صالح 30 دقيقة ولمرة واحدة. لو مالقيتوش بص في الـ Spam.' | t: 'has a Basma account, a link is on its way. It works once, for 30 minutes. Not there? Look in spam.' }}
+            {{ 'إذا كان' | t: 'If' }} <b class="ltr">{{ email.trim() }}</b>
+            {{ 'مسجّلًا في بصمة، سيصلك رابط خلال دقيقة. الرابط صالح 30 دقيقة ولمرة واحدة. إذا لم تجده فراجع مجلد الرسائل غير المرغوب فيها (Spam).' | t: 'has a Basma account, a link is on its way. It works once, for 30 minutes. Not there? Look in spam.' }}
           </p>
-          <span class="switch"><a routerLink="/login">{{ 'رجوع للدخول' | t: 'Back to sign in' }}</a></span>
+          <span class="switch"><a routerLink="/login">{{ 'العودة لتسجيل الدخول' | t: 'Back to sign in' }}</a></span>
         </div>
       }
     </app-auth-layout>
@@ -79,9 +79,9 @@ export class ForgotPassword {
       const status = err instanceof HttpErrorResponse ? err.status : 0;
       this.error.set(
         status === 503
-          ? this.i18n.t('تغيير كلمة السر بالإيميل مش متاح دلوقتي. كلّم مسؤول الحساب في شركتك.', 'Password reset by email is not available. Ask your company admin.')
+          ? this.i18n.t('تغيير كلمة المرور بالبريد غير متاح حاليًا. تواصل مع مسؤول الحساب في شركتك.', 'Password reset by email is not available. Ask your company admin.')
           : status === 429
-            ? this.i18n.t('طلبات كتير. استنى دقيقة وجرّب تاني.', 'Too many tries. Wait a minute and try again.')
+            ? this.i18n.t('طلبات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', 'Too many tries. Wait a minute and try again.')
             : errorMessage(err),
       );
     } finally {
@@ -99,34 +99,34 @@ export class ForgotPassword {
     <app-auth-layout>
       @if (!token()) {
         <div class="done">
-          <h2>{{ 'اللينك ناقص' | t: 'This link is incomplete' }}</h2>
-          <p>{{ 'افتح اللينك من الإيميل تاني، أو اطلب لينك جديد.' | t: 'Open the link from the email again, or ask for a new one.' }}</p>
-          <a class="btn primary block" routerLink="/forgot-password">{{ 'اطلب لينك جديد' | t: 'Ask for a new link' }}</a>
+          <h2>{{ 'الرابط غير مكتمل' | t: 'This link is incomplete' }}</h2>
+          <p>{{ 'افتح الرابط من البريد مرة أخرى، أو اطلب رابطًا جديدًا.' | t: 'Open the link from the email again, or ask for a new one.' }}</p>
+          <a class="btn primary block" routerLink="/forgot-password">{{ 'اطلب رابطًا جديدًا' | t: 'Ask for a new link' }}</a>
         </div>
       } @else if (!done()) {
         <form (ngSubmit)="submit()">
-          <h2>{{ 'اختار كلمة سر جديدة' | t: 'Choose a new password' }}</h2>
-          <span class="sub">{{ '10 حروف على الأقل' | t: 'At least 10 characters' }}</span>
+          <h2>{{ 'اختر كلمة مرور جديدة' | t: 'Choose a new password' }}</h2>
+          <span class="sub">{{ '10 أحرف على الأقل' | t: 'At least 10 characters' }}</span>
           <label class="field">
-            <span class="label">{{ 'كلمة السر الجديدة' | t: 'New password' }}</span>
+            <span class="label">{{ 'كلمة المرور الجديدة' | t: 'New password' }}</span>
             <input class="input" type="password" name="password" autocomplete="new-password" minlength="10" required [(ngModel)]="password" />
           </label>
           <label class="field">
-            <span class="label">{{ 'اكتبها تاني' | t: 'Type it again' }}</span>
+            <span class="label">{{ 'أعد كتابتها' | t: 'Type it again' }}</span>
             <input class="input" type="password" name="confirm" autocomplete="new-password" required [(ngModel)]="confirm" />
           </label>
           @if (error()) {
             <div class="alert danger" role="alert">{{ error() }}</div>
             @if (expired()) {
-              <a routerLink="/forgot-password">{{ 'اطلب لينك جديد' | t: 'Ask for a new link' }}</a>
+              <a routerLink="/forgot-password">{{ 'اطلب رابطًا جديدًا' | t: 'Ask for a new link' }}</a>
             }
           }
-          <button class="btn primary block" type="submit" [disabled]="busy()">{{ 'احفظ كلمة السر' | t: 'Save the password' }}</button>
+          <button class="btn primary block" type="submit" [disabled]="busy()">{{ 'حفظ كلمة المرور' | t: 'Save the password' }}</button>
         </form>
       } @else {
         <div class="done" role="status">
-          <h2>{{ 'كلمة السر اتغيرت' | t: 'Password changed' }}</h2>
-          <p>{{ 'ادخل دلوقتي بكلمة السر الجديدة.' | t: 'Sign in with your new password.' }}</p>
+          <h2>{{ 'تم تغيير كلمة المرور' | t: 'Password changed' }}</h2>
+          <p>{{ 'سجّل الدخول الآن بكلمة المرور الجديدة.' | t: 'Sign in with your new password.' }}</p>
           <a class="btn primary block" routerLink="/login">{{ 'دخول' | t: 'Sign in' }}</a>
         </div>
       }
@@ -151,11 +151,11 @@ export class ResetPassword {
     this.error.set(null);
     this.expired.set(false);
     if (this.password.length < 10) {
-      this.error.set(this.i18n.t('كلمة السر لازم تكون 10 حروف على الأقل.', 'The password needs at least 10 characters.'));
+      this.error.set(this.i18n.t('يجب أن تكون كلمة المرور 10 أحرف على الأقل.', 'The password needs at least 10 characters.'));
       return;
     }
     if (this.password !== this.confirm) {
-      this.error.set(this.i18n.t('كلمتين السر مش زي بعض.', 'The two passwords do not match.'));
+      this.error.set(this.i18n.t('كلمتا المرور غير متطابقتين.', 'The two passwords do not match.'));
       return;
     }
     this.busy.set(true);
@@ -165,7 +165,7 @@ export class ResetPassword {
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 400) {
         this.expired.set(true);
-        this.error.set(this.i18n.t('اللينك ده غلط أو خلص. اطلب لينك جديد.', 'This link is wrong or expired. Ask for a new one.'));
+        this.error.set(this.i18n.t('هذا الرابط غير صحيح أو انتهت صلاحيته. اطلب رابطًا جديدًا.', 'This link is wrong or expired. Ask for a new one.'));
       } else {
         this.error.set(errorMessage(err));
       }

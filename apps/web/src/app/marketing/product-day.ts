@@ -10,10 +10,10 @@ import { Icon } from '../shared/icon';
   template: `
     <article>
       <div class="words">
-        <span class="when">{{ '8:57 الصبح' | t: '8:57 am' }}</span>
-        <h3>{{ 'الموظف بيبصم من موبايله' | t: 'People clock in from their phone' }}</h3>
-        <p>{{ 'بصمة بتتأكد إنه في مكان الشغل، أو يمسح كود QR على شاشة المكتب. من المتصفح أو من التطبيق.' | t: 'Basma checks they are at work, or they scan a QR code on the office screen. In the browser or in the app.' }}</p>
-        <p>{{ 'التأخير والإضافي والغياب بيتحسبوا من غير ما حد يفتح شيت.' | t: 'Lateness, overtime and absence are worked out without anyone opening a sheet.' }}</p>
+        <span class="when">{{ '8:57 صباحًا' | t: '8:57 am' }}</span>
+        <h3>{{ 'الموظف يسجّل حضوره من موبايله' | t: 'People clock in from their phone' }}</h3>
+        <p>{{ 'تتأكد بصمة أنه في مكان العمل، أو يمسح كود QR على شاشة المكتب. من المتصفح أو من التطبيق.' | t: 'Basma checks they are at work, or they scan a QR code on the office screen. In the browser or in the app.' }}</p>
+        <p>{{ 'يُحسب التأخير والإضافي والغياب دون أن يفتح أحد جدول بيانات.' | t: 'Lateness, overtime and absence are worked out without anyone opening a sheet.' }}</p>
       </div>
       <div class="show" aria-hidden="true">
         <div class="phone">
@@ -23,19 +23,19 @@ import { Icon } from '../shared/icon';
             <span>{{ 'الأحد 13 ديسمبر' | t: 'Sunday 13 December' }}</span>
             <strong>{{ '8:57 ص' | t: '8:57 am' }}</strong>
             <span class="go">{{ 'سجّل حضورك' | t: 'Check in' }}</span>
-            <span>{{ 'الدوام من 9:00 ص لـ 5:00 م' | t: 'Hours 9:00 am – 5:00 pm' }}</span>
+            <span>{{ 'الدوام من 9:00 ص إلى 5:00 م' | t: 'Hours 9:00 am – 5:00 pm' }}</span>
           </div>
-          <div class="ok"><app-icon name="check" [size]="16" />{{ 'اتسجّل حضورك. يومك سعيد!' | t: 'Checked in. Have a good day!' }}</div>
+          <div class="ok"><app-icon name="check" [size]="16" />{{ 'تم تسجيل حضورك. يومك سعيد!' | t: 'Checked in. Have a good day!' }}</div>
         </div>
       </div>
     </article>
 
     <article>
       <div class="words">
-        <span class="when">{{ '11:20 الصبح' | t: '11:20 am' }}</span>
-        <h3>{{ 'الإجازة بتتطلب وتتوافق في دقيقة' | t: 'Leave is asked for and approved in a minute' }}</h3>
-        <p>{{ 'المدير بيوصله إشعار، ويشوف الرصيد الباقي قبل ما يوافق. والرصيد بيتخصم لوحده.' | t: 'The manager gets a notification and sees the remaining balance before approving. The balance updates itself.' }}</p>
-        <p>{{ 'وخطابات الـ HR وطلبات الاحتياج بتتقدّم من نفس التطبيق.' | t: 'HR letters and hiring requests go through the same app.' }}</p>
+        <span class="when">{{ '11:20 صباحًا' | t: '11:20 am' }}</span>
+        <h3>{{ 'تُطلب الإجازة وتُعتمد في دقيقة' | t: 'Leave is asked for and approved in a minute' }}</h3>
+        <p>{{ 'يصل للمدير إشعار، ويرى الرصيد المتبقي قبل الموافقة. ويُخصم الرصيد تلقائيًا.' | t: 'The manager gets a notification and sees the remaining balance before approving. The balance updates itself.' }}</p>
+        <p>{{ 'وتُقدَّم خطابات الموارد البشرية وطلبات الاحتياج من نفس التطبيق.' | t: 'HR letters and hiring requests go through the same app.' }}</p>
       </div>
       <div class="show" aria-hidden="true">
         <div class="sheet">
@@ -44,7 +44,7 @@ import { Icon } from '../shared/icon';
             <div><b>{{ 'سارة محمود' | t: 'Sara Mahmoud' }}</b><span class="cap">{{ 'إجازة اعتيادية · يومين' | t: 'Annual leave · 2 days' }}</span></div>
           </div>
           <div class="line"><span>{{ 'من' | t: 'From' }}</span><b>{{ 'الأربعاء 16 ديسمبر' | t: 'Wednesday 16 December' }}</b></div>
-          <div class="line"><span>{{ 'لحد' | t: 'To' }}</span><b>{{ 'الخميس 17 ديسمبر' | t: 'Thursday 17 December' }}</b></div>
+          <div class="line"><span>{{ 'حتى' | t: 'To' }}</span><b>{{ 'الخميس 17 ديسمبر' | t: 'Thursday 17 December' }}</b></div>
           <div class="line"><span>{{ 'الرصيد بعدها' | t: 'Balance after' }}</span><b>{{ '9 أيام' | t: '9 days' }}</b></div>
           <div class="acts"><span class="yes">{{ 'موافقة' | t: 'Approve' }}</span><span>{{ 'رفض' | t: 'Reject' }}</span></div>
         </div>
@@ -54,9 +54,9 @@ import { Icon } from '../shared/icon';
     <article>
       <div class="words">
         <span class="when">{{ 'آخر الشهر' | t: 'Payday' }}</span>
-        <h3>{{ 'كشف الرواتب بيطلع من الحضور نفسه' | t: 'Payroll comes straight from attendance' }}</h3>
-        <p>{{ 'الأيام والإضافي والسلف والجزاءات داخلين الحساب لوحدهم. تراجع، تعتمد، وتنزّل ملف البنك وملفات التأمينات والضرايب.' | t: 'Days, overtime, loans and penalties are already in. Review, approve, then download the bank, insurance and tax files.' }}</p>
-        <p>{{ 'وكل موظف بيشوف قسيمته على موبايله.' | t: 'Each employee sees their payslip on their phone.' }}</p>
+        <h3>{{ 'كشف الرواتب يخرج من الحضور نفسه' | t: 'Payroll comes straight from attendance' }}</h3>
+        <p>{{ 'الأيام والإضافي والسلف والجزاءات تدخل في الحساب تلقائيًا. راجع، واعتمد، ونزّل ملف البنك وملفات التأمينات والضرائب.' | t: 'Days, overtime, loans and penalties are already in. Review, approve, then download the bank, insurance and tax files.' }}</p>
+        <p>{{ 'ويرى كل موظف قسيمته على موبايله.' | t: 'Each employee sees their payslip on their phone.' }}</p>
       </div>
       <div class="show" aria-hidden="true">
         <div class="sheet wide">

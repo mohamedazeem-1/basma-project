@@ -17,33 +17,33 @@ const KEY = 'basma.firstSteps.hidden';
         <div class="card-head">
           <div>
             <h2 class="h3">{{ 'جهّز شركتك على بصمة' | t: 'Set up your company on Basma' }}</h2>
-            <span class="caption">{{ i18n.t('خلّصت ' + done() + ' من 4', done() + ' of 4 done') }}</span>
+            <span class="caption">{{ i18n.t('أنهيت ' + done() + ' من 4', done() + ' of 4 done') }}</span>
           </div>
           <button type="button" class="btn ghost" (click)="hide()">{{ 'إخفاء' | t: 'Hide' }}</button>
         </div>
         <ol>
           <li [class.done]="employees()">
             <span class="mark">@if (employees()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'ضيف موظفينك' | t: 'Add your employees' }}</b><span>{{ 'واعمل لكل واحد حساب يدخل بيه.' | t: 'And give each one a login.' }}</span></div>
-            @if (!employees()) { <a class="btn sm" routerLink="/app/employees/new">{{ 'ضيف موظف' | t: 'Add' }}</a> }
+            <div><b>{{ 'أضف موظفيك' | t: 'Add your employees' }}</b><span>{{ 'وأنشئ لكل واحد منهم حسابًا يدخل به.' | t: 'And give each one a login.' }}</span></div>
+            @if (!employees()) { <a class="btn sm" routerLink="/app/employees/new">{{ 'أضف موظفًا' | t: 'Add' }}</a> }
           </li>
           <li [class.done]="office()">
             <span class="mark">@if (office()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'حدّد مواعيد الشغل ومكانه' | t: 'Set your working hours and place' }}</b><span>{{ 'مكان المكتب، أو إن الشركة شغالة ريموت.' | t: 'The office location, or that you work remotely.' }}</span></div>
+            <div><b>{{ 'حدّد مواعيد العمل ومكانه' | t: 'Set your working hours and place' }}</b><span>{{ 'مكان المكتب، أو أن الشركة تعمل عن بُعد.' | t: 'The office location, or that you work remotely.' }}</span></div>
             @if (!office()) { <a class="btn sm" routerLink="/app/settings">{{ 'الإعدادات' | t: 'Settings' }}</a> }
           </li>
           <li [class.done]="attendance()">
             <span class="mark">@if (attendance()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'ابعت للموظفين لينك البصمة' | t: 'Send your team the check-in link' }}</b><span>{{ 'بيفتحوه من موبايلهم ويسجّلوا حضورهم.' | t: 'They open it on their phone and check in.' }}</span></div>
-            @if (!attendance()) { <button type="button" class="btn sm" (click)="copy()">{{ copied() ? i18n.t('اتنسخ', 'Copied') : i18n.t('انسخ اللينك', 'Copy link') }}</button> }
+            <div><b>{{ 'أرسل للموظفين رابط البصمة' | t: 'Send your team the check-in link' }}</b><span>{{ 'يفتحونه من الموبايل ويسجّلون حضورهم.' | t: 'They open it on their phone and check in.' }}</span></div>
+            @if (!attendance()) { <button type="button" class="btn sm" (click)="copy()">{{ copied() ? i18n.t('تم النسخ', 'Copied') : i18n.t('انسخ الرابط', 'Copy link') }}</button> }
           </li>
           <li [class.done]="payroll()">
             <span class="mark">@if (payroll()) { <app-icon name="check" [size]="16" /> }</span>
-            <div><b>{{ 'اعمل أول كشف رواتب' | t: 'Run your first payroll' }}</b><span>{{ 'بيتحسب كمسودة، ومفيش حاجة بتتعتمد غير لما توافق.' | t: 'It is worked out as a draft; nothing is final until you approve.' }}</span></div>
+            <div><b>{{ 'أنشئ أول كشف رواتب' | t: 'Run your first payroll' }}</b><span>{{ 'يُحسب كمسودة، ولا يُعتمد شيء إلا بموافقتك.' | t: 'It is worked out as a draft; nothing is final until you approve.' }}</span></div>
             @if (!payroll()) { <a class="btn sm" routerLink="/app/payroll">{{ 'الرواتب' | t: 'Payroll' }}</a> }
           </li>
         </ol>
-        @if (failed()) { <p class="caption">{{ 'انسخ اللينك ده:' | t: 'Copy this link:' }} <span class="ltr">{{ link }}</span></p> }
+        @if (failed()) { <p class="caption">{{ 'انسخ هذا الرابط:' | t: 'Copy this link:' }} <span class="ltr">{{ link }}</span></p> }
       </section>
     }
   `,

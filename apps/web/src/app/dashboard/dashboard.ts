@@ -39,21 +39,21 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
       }
       <div class="stats">
         <div class="stat">
-          <div class="label">{{ 'الحاضرين النهارده' | t: 'Present today' }}</div>
+          <div class="label">{{ 'الحاضرون اليوم' | t: 'Present today' }}</div>
           <div class="value"><span [countUp]="today.value()?.present"></span>&nbsp;<span class="of">{{ 'من' | t: 'of' }} {{ today.value()?.total ?? '—' }}</span></div>
           @if (today.value()?.late) {
-            <div class="note late">{{ 'اتأخروا:' | t: 'Late:' }} {{ today.value()!.late }}</div>
+            <div class="note late">{{ 'تأخروا:' | t: 'Late:' }} {{ today.value()!.late }}</div>
           }
         </div>
         <div class="stat">
-          <div class="label">{{ 'طلبات إجازة مستنية' | t: 'Pending leave requests' }}</div>
+          <div class="label">{{ 'طلبات إجازة بانتظار القرار' | t: 'Pending leave requests' }}</div>
           <div class="value" [countUp]="pending.value()?.length"></div>
           @if (oldPending() > 0) {
-            <div class="note danger">{{ oldPending() }} {{ 'منهم من أكتر من يومين' | t: 'waiting over 2 days' }}</div>
+            <div class="note danger">{{ oldPending() }} {{ 'منهم أكثر من يومين' | t: 'waiting over 2 days' }}</div>
           }
         </div>
         <div class="stat">
-          <div class="label">{{ 'في إجازة النهارده' | t: 'On leave today' }}</div>
+          <div class="label">{{ 'في إجازة اليوم' | t: 'On leave today' }}</div>
           <div class="value" [countUp]="today.value()?.onLeave"></div>
         </div>
         @if (canPayroll()) {
@@ -62,13 +62,13 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
             @if (lastRun(); as run) {
               <div class="value sm">{{ run.totals.net | egp }}</div>
               <div class="caption">
-                {{ 'صافي المرتبات' | t: 'Net pay' }}
-                @if (payChange(); as c) { · {{ i18n.t((c > 0 ? 'أعلى ' : 'أقل ') + abs(c) + '% من الشهر اللي قبله', abs(c) + '% ' + (c > 0 ? 'above' : 'below') + ' the month before') }} }
+                {{ 'صافي الرواتب' | t: 'Net pay' }}
+                @if (payChange(); as c) { · {{ i18n.t((c > 0 ? 'أعلى ' : 'أقل ') + abs(c) + '% عن الشهر السابق', abs(c) + '% ' + (c > 0 ? 'above' : 'below') + ' the month before') }} }
               </div>
-              <a class="note" [routerLink]="['/app/payroll', run.id]">{{ run.status === 'draft' ? ('مسودة: راجعها واعتمدها' | t: 'Draft: review and approve') : ('معتمد: افتح' | t: 'Approved: open') }}</a>
+              <a class="note" [routerLink]="['/app/payroll', run.id]">{{ run.status === 'draft' ? ('مسودة: راجعها واعتمدها' | t: 'Draft: review and approve') : ('معتمد: افتحه' | t: 'Approved: open') }}</a>
             } @else {
               <div class="value">—</div>
-              <a class="note" routerLink="/app/payroll">{{ 'اعمل أول كشف رواتب' | t: 'Run the first one' }}</a>
+              <a class="note" routerLink="/app/payroll">{{ 'أنشئ أول كشف رواتب' | t: 'Run the first one' }}</a>
             }
           </div>
         }
@@ -79,7 +79,7 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
 
         <section class="card">
           <div class="card-head">
-            <h2 class="h3">{{ 'الحضور النهارده' | t: 'Attendance today' }}</h2>
+            <h2 class="h3">{{ 'الحضور اليوم' | t: 'Attendance today' }}</h2>
             <a routerLink="/app/attendance" class="link">{{ 'كل الموظفين' | t: 'Everyone' }}</a>
           </div>
           @if (today.value(); as t) {
@@ -93,23 +93,23 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
               <span><i class="ok"></i>{{ 'حاضر في الموعد' | t: 'On time' }} <b>{{ t.present - t.late }}</b></span>
               <span><i class="late"></i>{{ 'متأخر' | t: 'Late' }} <b>{{ t.late }}</b></span>
               <span><i class="leave"></i>{{ 'إجازة' | t: 'Leave' }} <b>{{ t.onLeave }}</b></span>
-              <span><i class="absent"></i>{{ 'لسه ماجاش' | t: 'Not in yet' }} <b>{{ t.absent }}</b></span>
+              <span><i class="absent"></i>{{ 'لم يحن بعد' | t: 'Not in yet' }} <b>{{ t.absent }}</b></span>
             </div>
             @for (m of missing().slice(0, 5); track m.employeeId) {
               <a class="row plain" [routerLink]="['/app/employees', m.employeeId]">
                 <span class="avatar">{{ m.fullName | initials }}</span>
                 <div class="grow">
                   <div class="title">{{ m.fullName }}</div>
-                  <div class="caption">{{ m.checkIn ? (m.checkIn | d: 'time') : ('مابصمش' | t: 'No check-in') }}</div>
+                  <div class="caption">{{ m.checkIn ? (m.checkIn | d: 'time') : ('لم يسجّل حضوره' | t: 'No check-in') }}</div>
                 </div>
                 @if (m.status === 'late') {
                   <span class="badge warning">{{ i18n.t('متأخر ' + m.lateMinutes + ' د', 'Late ' + m.lateMinutes + ' min') }}</span>
                 } @else {
-                  <span class="badge danger">{{ 'لسه ماجاش' | t: 'Not in yet' }}</span>
+                  <span class="badge danger">{{ 'لم يحن بعد' | t: 'Not in yet' }}</span>
                 }
               </a>
             }
-            @if (missing().length > 5) { <a routerLink="/app/attendance" class="link">{{ i18n.t('و' + (missing().length - 5) + ' كمان', 'And ' + (missing().length - 5) + ' more') }}</a> }
+            @if (missing().length > 5) { <a routerLink="/app/attendance" class="link">{{ i18n.t('و' + (missing().length - 5) + ' أيضًا', 'And ' + (missing().length - 5) + ' more') }}</a> }
           }
         </section>
       </div>
@@ -117,7 +117,7 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
       <div class="thirds">
         <section class="card">
           <div class="card-head">
-            <h2 class="h3">{{ 'مستني مراجعتك' | t: 'Waiting for you' }}</h2>
+            <h2 class="h3">{{ 'بانتظار مراجعتك' | t: 'Waiting for you' }}</h2>
             <a routerLink="/app/leave" class="link">{{ 'كل الطلبات' | t: 'All requests' }}</a>
           </div>
           @for (r of pending.value()?.slice(0, 5); track r.id) {
@@ -127,10 +127,10 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
                 <div class="title">{{ typeLabel(r) }} · {{ r.days }} {{ 'يوم' | t: r.days === 1 ? 'day' : 'days' }}</div>
                 <div class="caption">{{ r.employeeName }} · {{ r.startDate | d: 'day' }}</div>
               </div>
-              <a class="btn sm" routerLink="/app/leave">{{ 'راجع' | t: 'Review' }}</a>
+              <a class="btn sm" routerLink="/app/leave">{{ 'مراجعة' | t: 'Review' }}</a>
             </div>
           } @empty {
-            <div class="empty">{{ 'مفيش طلبات مستنية' | t: 'Nothing waiting' }}</div>
+            <div class="empty">{{ 'لا توجد طلبات معلقة' | t: 'Nothing waiting' }}</div>
           }
         </section>
 
@@ -148,19 +148,19 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
               <span class="caption">{{ a.createdAt | d: 'day' }}</span>
             </a>
           } @empty {
-            <div class="empty">{{ 'مفيش إعلانات' | t: 'No announcements' }}</div>
+            <div class="empty">{{ 'لا توجد إعلانات' | t: 'No announcements' }}</div>
           }
         </section>
 
         @if (isHr()) {
           <section class="card">
-            <div class="card-head"><h2 class="h3">{{ 'عقود وفترات اختبار قربت تخلص' | t: 'Contracts and probations ending soon' }}</h2></div>
+            <div class="card-head"><h2 class="h3">{{ 'عقود وفترات اختبار تقترب من نهايتها' | t: 'Contracts and probations ending soon' }}</h2></div>
             @if (expiring.value(); as x) {
               @for (c of x.contracts; track c.id) {
                 <div class="row">
                   <div class="grow">
                     <div class="title">{{ c.employeeName }}</div>
-                    <div class="caption">{{ 'العقد المحدد المدة بيخلص' | t: 'Fixed-term contract ends' }} {{ c.endDate | d: 'day' }}</div>
+                    <div class="caption">{{ 'عقد محدد المدة ينتهي' | t: 'Fixed-term contract ends' }} {{ c.endDate | d: 'day' }}</div>
                   </div>
                   <a class="btn sm" [routerLink]="['/app/employees', c.employeeId]">{{ 'افتح' | t: 'Open' }}</a>
                 </div>
@@ -169,13 +169,13 @@ import type { AttendanceDay, AttendanceTeam, AttendanceToday, LeaveRequest, Payr
                 <div class="row">
                   <div class="grow">
                     <div class="title">{{ c.employeeName }}</div>
-                    <div class="caption">{{ 'فترة الاختبار بتخلص' | t: 'Probation ends' }} {{ c.probationEnds | d: 'day' }}</div>
+                    <div class="caption">{{ 'فترة الاختبار تنتهي' | t: 'Probation ends' }} {{ c.probationEnds | d: 'day' }}</div>
                   </div>
                   <a class="btn sm" [routerLink]="['/app/employees', c.employeeId]">{{ 'افتح' | t: 'Open' }}</a>
                 </div>
               }
               @if (!x.contracts.length && !x.probations.length) {
-                <div class="empty">{{ 'مفيش حاجة خلال الـ 30 يوم الجايين' | t: 'Nothing in the next 30 days' }}</div>
+                <div class="empty">{{ 'لا يوجد شيء خلال الـ 30 يومًا القادمة' | t: 'Nothing in the next 30 days' }}</div>
               }
             }
           </section>

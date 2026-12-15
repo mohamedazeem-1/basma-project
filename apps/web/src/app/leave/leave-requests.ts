@@ -31,18 +31,18 @@ import { Icon } from '../shared/icon';
       </header>
 
       <div class="stats">
-        <div class="stat"><div class="label">{{ 'في إجازة النهارده' | t: 'On leave today' }}</div><div class="value">{{ onLeaveToday() }}</div></div>
+        <div class="stat"><div class="label">{{ 'في إجازة اليوم' | t: 'On leave today' }}</div><div class="value">{{ onLeaveToday() }}</div></div>
         <div class="stat">
-          <div class="label">{{ 'طلبات مستنية' | t: 'Pending requests' }}</div>
+          <div class="label">{{ 'طلبات معلقة' | t: 'Pending requests' }}</div>
           <div class="value">{{ pending().length }}</div>
           @if (oldPending() > 0) {
-            <div class="note warn">{{ oldPending() }} {{ 'منهم من أكتر من يومين' | t: 'waiting over 2 days' }}</div>
+            <div class="note warn">{{ oldPending() }} {{ 'منهم أكثر من يومين' | t: 'waiting over 2 days' }}</div>
           }
         </div>
         <div class="stat">
           <div class="label">{{ 'إجازات' | t: 'Leave in' }} {{ thisMonth | d: 'month' }}</div>
           <div class="value">{{ monthDays() }} {{ 'يوم' | t: 'days' }}</div>
-          <div class="caption">{{ 'لـ' | t: 'for' }} {{ monthPeople() }} {{ 'موظفين' | t: 'employees' }}</div>
+          <div class="caption">{{ 'لـ' | t: 'for' }} {{ monthPeople() }} {{ 'موظفون' | t: 'employees' }}</div>
         </div>
       </div>
 
@@ -55,7 +55,7 @@ import { Icon } from '../shared/icon';
           </div>
           <label class="search">
             <app-icon name="search" [size]="18" />
-            <input [placeholder]="'دوّر على موظف' | t: 'Find an employee'" [value]="query()" (input)="query.set($any($event.target).value)" />
+            <input [placeholder]="'ابحث عن موظف' | t: 'Find an employee'" [value]="query()" (input)="query.set($any($event.target).value)" />
           </label>
         </div>
         <div class="table-wrap">
@@ -83,7 +83,7 @@ import { Icon } from '../shared/icon';
                   <td>
                     <span [class]="'badge ' + statusClass(r.status)">{{ statusLabel(r.status) }}</span>
                     @if (r.status === 'pending' && r.managerApprovedAt) {
-                      <div class="sub mgr">{{ 'وافق' | t: 'Approved by' }} {{ r.managerApprovedByName }} · {{ 'مستنية الموارد البشرية' | t: 'waiting for HR' }}</div>
+                      <div class="sub mgr">{{ 'وافق' | t: 'Approved by' }} {{ r.managerApprovedByName }} · {{ 'بانتظار الموارد البشرية' | t: 'waiting for HR' }}</div>
                     }
                   </td>
                   <td class="row-actions">
@@ -96,7 +96,7 @@ import { Icon } from '../shared/icon';
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="empty">{{ 'مفيش طلبات' | t: 'No requests' }}</td></tr>
+                <tr><td colspan="6" class="empty">{{ 'لا توجد طلبات' | t: 'No requests' }}</td></tr>
               }
             </tbody>
           </table>
@@ -134,7 +134,7 @@ import { Icon } from '../shared/icon';
             <input class="input" type="date" name="startDate" required [(ngModel)]="form.startDate" />
           </label>
           <label class="field">
-            <span class="label">{{ 'لحد' | t: 'To' }}</span>
+            <span class="label">{{ 'حتى' | t: 'To' }}</span>
             <input class="input" type="date" name="endDate" required [min]="form.startDate" [(ngModel)]="form.endDate" />
           </label>
         </div>
@@ -142,12 +142,12 @@ import { Icon } from '../shared/icon';
           <span class="label">{{ 'ملاحظة' | t: 'Note' }}</span>
           <textarea class="input" name="reason" maxlength="500" [(ngModel)]="form.reason"></textarea>
         </label>
-        <p class="caption">{{ 'المدة بتتحسب بأيام العمل من غير أيام الراحة.' | t: 'Days are counted as working days, without rest days.' }}</p>
+        <p class="caption">{{ 'تُحسب المدة بأيام العمل دون أيام الراحة.' | t: 'Days are counted as working days, without rest days.' }}</p>
         @if (newError()) {
           <div class="alert danger" role="alert">{{ newError() }}</div>
         }
         <div class="form-actions">
-          <button class="btn primary" type="submit" [disabled]="saving()">{{ 'ابعت الطلب' | t: 'Submit' }}</button>
+          <button class="btn primary" type="submit" [disabled]="saving()">{{ 'إرسال الطلب' | t: 'Submit' }}</button>
           <button class="btn" type="button" (click)="newDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
         </div>
       </form>
@@ -169,9 +169,9 @@ export class LeaveRequests {
 
   protected readonly statuses: Array<{ value: LeaveStatus | 'all'; ar: string; en: string }> = [
     { value: 'all', ar: 'الكل', en: 'All' },
-    { value: 'pending', ar: 'مستني', en: 'Pending' },
-    { value: 'approved', ar: 'اتوافق', en: 'Approved' },
-    { value: 'rejected', ar: 'اترفض', en: 'Rejected' },
+    { value: 'pending', ar: 'قيد الانتظار', en: 'Pending' },
+    { value: 'approved', ar: 'تمت الموافقة', en: 'Approved' },
+    { value: 'rejected', ar: 'مرفوض', en: 'Rejected' },
   ];
   protected readonly types = Object.keys(LEAVE_TYPE) as LeaveType[];
   protected readonly thisMonth = new Date().toISOString().slice(0, 7);

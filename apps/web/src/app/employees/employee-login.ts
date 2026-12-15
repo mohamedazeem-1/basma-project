@@ -38,45 +38,45 @@ export function suggestPassword(): string {
         <div class="alert danger" role="alert">{{ loadError() }}</div>
       } @else if (login(); as l) {
         <div class="kv">
-          <div><span>{{ 'إيميل الدخول' | t: 'Sign-in email' }}</span><span class="ltr">{{ l.email }}</span></div>
+          <div><span>{{ 'بريد الدخول' | t: 'Sign-in email' }}</span><span class="ltr">{{ l.email }}</span></div>
           <div><span>{{ 'الدور' | t: 'Role' }}</span><span>{{ roleLabel(l.role) }}</span></div>
           <div><span>{{ 'الحالة' | t: 'Status' }}</span>
-            @if (l.active) { <span class="badge success">{{ 'شغال' | t: 'On' }}</span> } @else { <span class="badge danger">{{ 'موقوف' | t: 'Stopped' }}</span> }
+            @if (l.active) { <span class="badge success">{{ 'مفعّل' | t: 'On' }}</span> } @else { <span class="badge danger">{{ 'موقوف' | t: 'Stopped' }}</span> }
           </div>
-          <div><span>{{ 'التحقق بخطوتين' | t: 'Two-factor sign-in' }}</span><span>{{ l.twoFactorEnabled ? ('شغال' | t: 'On') : ('مش شغال' | t: 'Off') }}</span></div>
+          <div><span>{{ 'التحقق بخطوتين' | t: 'Two-factor sign-in' }}</span><span>{{ l.twoFactorEnabled ? ('مفعّل' | t: 'On') : ('غير مفعّل' | t: 'Off') }}</span></div>
         </div>
         @if (l.canManage) {
           <div class="buttons">
             @if (l.active) {
-              <button class="btn sm" type="button" [disabled]="busy()" (click)="openPassword()">{{ 'كلمة سر جديدة' | t: 'New password' }}</button>
+              <button class="btn sm" type="button" [disabled]="busy()" (click)="openPassword()">{{ 'كلمة مرور جديدة' | t: 'New password' }}</button>
             }
-            <button class="btn sm" type="button" [disabled]="busy()" (click)="openEdit(l)">{{ 'غيّر الدور أو الإيميل' | t: 'Change role or email' }}</button>
+            <button class="btn sm" type="button" [disabled]="busy()" (click)="openEdit(l)">{{ 'تغيير الدور أو البريد' | t: 'Change role or email' }}</button>
             @if (l.twoFactorEnabled) {
-              <button class="btn sm" type="button" [disabled]="busy()" (click)="twoFactorOff()">{{ 'وقّف التحقق بخطوتين' | t: 'Turn off two-factor' }}</button>
+              <button class="btn sm" type="button" [disabled]="busy()" (click)="twoFactorOff()">{{ 'إيقاف التحقق بخطوتين' | t: 'Turn off two-factor' }}</button>
             }
             @if (l.active) {
-              <button class="btn sm ghost-danger" type="button" [disabled]="busy()" (click)="setActive(false)">{{ 'وقّف الحساب' | t: 'Stop account' }}</button>
+              <button class="btn sm ghost-danger" type="button" [disabled]="busy()" (click)="setActive(false)">{{ 'إيقاف الحساب' | t: 'Stop account' }}</button>
             } @else if (employee().status === 'active') {
-              <button class="btn sm primary" type="button" [disabled]="busy()" (click)="setActive(true)">{{ 'شغّل الحساب' | t: 'Turn on' }}</button>
+              <button class="btn sm primary" type="button" [disabled]="busy()" (click)="setActive(true)">{{ 'تفعيل الحساب' | t: 'Turn on' }}</button>
             }
           </div>
         } @else {
-          <span class="caption">{{ mine() ? ('ده حسابك. غيّره من «حسابي والأمان».' | t: 'This is your own account. Change it from Account and security.') : ('صاحب الشركة بس اللي يقدر يغيّر الحساب ده.' | t: 'Only the company owner can change this account.') }}</span>
+          <span class="caption">{{ mine() ? ('هذا حسابك. عدّله من «حسابي والأمان».' | t: 'This is your own account. Change it from Account and security.') : ('صاحب الشركة فقط يمكنه تعديل هذا الحساب.' | t: 'Only the company owner can change this account.') }}</span>
         }
       } @else if (data.hasValue()) {
-        <span class="caption">{{ 'الموظف ده مالوش حساب، فمش هيقدر يبصم أو يشوف مرتبه من الموقع.' | t: 'No account, so this employee cannot check in or see their pay on the website.' }}</span>
+        <span class="caption">{{ 'هذا الموظف ليس لديه حساب، لذلك لن يتمكن من تسجيل الحضور أو رؤية راتبه من الموقع.' | t: 'No account, so this employee cannot check in or see their pay on the website.' }}</span>
         @if (employee().status === 'active') {
-          <div class="buttons"><button class="btn sm primary" type="button" (click)="openCreate()">{{ 'اعمله حساب' | t: 'Create an account' }}</button></div>
+          <div class="buttons"><button class="btn sm primary" type="button" (click)="openCreate()">{{ 'أنشئ له حسابًا' | t: 'Create an account' }}</button></div>
         }
       } @else {
-        <span class="caption">{{ 'بيحمّل…' | t: 'Loading…' }}</span>
+        <span class="caption">{{ 'جارٍ التحميل…' | t: 'Loading…' }}</span>
       }
     </section>
 
     <dialog #accountDialog class="card dialog">
       <form (ngSubmit)="save()" #f="ngForm">
         <h2 class="h3">{{ creating() ? ('حساب جديد' | t: 'New account') : ('تعديل الحساب' | t: 'Change the account') }} · {{ employee().fullName }}</h2>
-        <label class="field"><span class="label">{{ 'إيميل الدخول' | t: 'Sign-in email' }}</span>
+        <label class="field"><span class="label">{{ 'بريد الدخول' | t: 'Sign-in email' }}</span>
           <input class="input ltr" type="email" name="email" required email maxlength="254" autocomplete="off" [(ngModel)]="form.email" />
         </label>
         <label class="field"><span class="label">{{ 'الدور في بصمة' | t: 'Role in Basma' }}</span>
@@ -88,10 +88,10 @@ export function suggestPassword(): string {
         @if (creating()) {
           <label class="field"><span class="label">{{ 'كلمة مرور مبدئية' | t: 'Initial password' }}</span>
             <input class="input ltr" type="text" name="password" required minlength="10" maxlength="200" autocomplete="off" [(ngModel)]="form.password" />
-            <span class="hint">{{ 'انسخها وابعتها للموظف. يغيّرها أول ما يدخل.' | t: 'Copy it and send it to the employee. They should change it after signing in.' }}</span>
+            <span class="hint">{{ 'انسخها وأرسلها للموظف. سيغيّرها عند أول دخول.' | t: 'Copy it and send it to the employee. They should change it after signing in.' }}</span>
           </label>
         } @else {
-          <span class="caption">{{ 'بعد الحفظ الموظف هيدخل من جديد.' | t: 'The employee will need to sign in again after you save.' }}</span>
+          <span class="caption">{{ 'بعد الحفظ سيحتاج الموظف لتسجيل الدخول من جديد.' | t: 'The employee will need to sign in again after you save.' }}</span>
         }
         @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
         <div class="row-end">
@@ -103,15 +103,15 @@ export function suggestPassword(): string {
 
     <dialog #passwordDialog class="card dialog">
       <form (ngSubmit)="savePassword()" #p="ngForm">
-        <h2 class="h3">{{ 'كلمة سر جديدة' | t: 'New password' }} · {{ employee().fullName }}</h2>
+        <h2 class="h3">{{ 'كلمة مرور جديدة' | t: 'New password' }} · {{ employee().fullName }}</h2>
         @if (passwordSaved()) {
-          <div class="alert success" role="status">{{ 'اتغيّرت. ابعتها للموظف، مش هتظهر تاني بعد ما تقفل.' | t: 'Changed. Send it to the employee; it will not be shown again.' }}</div>
+          <div class="alert success" role="status">{{ 'تم التغيير. أرسلها للموظف، لن تظهر مرة أخرى بعد الإغلاق.' | t: 'Changed. Send it to the employee; it will not be shown again.' }}</div>
           <code class="secret ltr">{{ newPassword }}</code>
-          <div class="row-end"><button class="btn primary" type="button" (click)="passwordDialog.close()">{{ 'تمام' | t: 'Done' }}</button></div>
+          <div class="row-end"><button class="btn primary" type="button" (click)="passwordDialog.close()">{{ 'تم' | t: 'Done' }}</button></div>
         } @else {
-          <label class="field"><span class="label">{{ 'كلمة السر' | t: 'Password' }}</span>
+          <label class="field"><span class="label">{{ 'كلمة المرور' | t: 'Password' }}</span>
             <input class="input ltr" type="text" name="newPassword" required minlength="10" maxlength="200" autocomplete="off" [(ngModel)]="newPassword" />
-            <span class="hint">{{ 'الموظف هيخرج من كل أجهزته ويدخل بيها.' | t: 'The employee is signed out everywhere and signs in with it.' }}</span>
+            <span class="hint">{{ 'سيخرج الموظف من كل أجهزته ويدخل بها.' | t: 'The employee is signed out everywhere and signs in with it.' }}</span>
           </label>
           @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
           <div class="row-end">
@@ -164,10 +164,10 @@ export class EmployeeLogin {
   protected roleHint(r: Role): string {
     const hints: Record<Role, [string, string]> = {
       owner: ['', ''],
-      hr: ['بيشوف ويعدّل كل الموظفين والمرتبات والإعدادات.', 'Sees and changes all employees, pay and settings.'],
-      accountant: ['بيشوف الموظفين والمرتبات، من غير ما يعدّل الموظفين.', 'Sees employees and payroll, without editing employees.'],
-      manager: ['بيتابع فريقه: الحضور والإجازات والتاسكات، من غير المرتبات.', 'Follows their team: attendance, leave and tasks, without pay.'],
-      employee: ['بيشوف حاجته هو بس.', 'Sees only their own things.'],
+      hr: ['يرى ويعدّل كل الموظفين والرواتب والإعدادات.', 'Sees and changes all employees, pay and settings.'],
+      accountant: ['يرى الموظفين والرواتب، دون تعديل بيانات الموظفين.', 'Sees employees and payroll, without editing employees.'],
+      manager: ['يتابع فريقه: الحضور والإجازات والمهام، دون الرواتب.', 'Follows their team: attendance, leave and tasks, without pay.'],
+      employee: ['يرى بياناته فقط.', 'Sees only their own things.'],
     };
     return this.i18n.t(...hints[r]);
   }
@@ -212,14 +212,14 @@ export class EmployeeLogin {
 
   protected async setActive(active: boolean): Promise<void> {
     const name = this.employee().fullName;
-    if (!active && !confirm(this.i18n.t(`توقّف حساب ${name}؟ هيخرج فورًا ومش هيقدر يدخل لحد ما تشغّله.`, `Stop ${name}'s account? They are signed out now and cannot sign in until you turn it on.`))) return;
+    if (!active && !confirm(this.i18n.t(`إيقاف حساب ${name}؟ سيخرج فورًا ولن يتمكن من الدخول حتى تعيد تفعيله.`, `Stop ${name}'s account? They are signed out now and cannot sign in until you turn it on.`))) return;
     await this.act(this.error, () => this.api.patch(`/employees/${this.employee().id}/login`, { active }));
   }
 
   protected async twoFactorOff(): Promise<void> {
     const ok = confirm(
       this.i18n.t(
-        'توقّف التحقق بخطوتين؟ اعملها بس لو الموظف ضيّع موبايله واتأكدت إنه هو. الدخول هيبقى بكلمة السر بس.',
+        'إيقاف التحقق بخطوتين؟ افعل ذلك فقط إذا فقد الموظف موبايله وتأكدت من هويته. سيكون الدخول بكلمة المرور فقط.',
         'Turn off two-factor sign-in? Only if the employee lost their phone and you made sure it is them. Sign-in will need the password only.',
       ),
     );

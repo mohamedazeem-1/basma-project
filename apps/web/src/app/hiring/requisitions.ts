@@ -20,7 +20,7 @@ type Filter = 'pending' | 'all';
         <div class="titles">
           <h1 class="h1">{{ 'طلبات الاحتياج الوظيفي' | t: 'Job requisitions' }}</h1>
           <span class="caption">
-            {{ isHr() ? ('المديرين بيطلبوا موظفين، وانت بتوافق وتنزّل الإعلان' | t: 'Managers ask for people; you approve and post the job') : ('اطلب موظفين لفريقك، والموارد البشرية بتراجع' | t: 'Ask for people for your team; HR reviews it') }}
+            {{ isHr() ? ('يطلب المديرون موظفين، وأنت توافق وتنشر الإعلان' | t: 'Managers ask for people; you approve and post the job') : ('اطلب موظفين لفريقك، وتراجع الموارد البشرية الطلب' | t: 'Ask for people for your team; HR reviews it') }}
           </span>
         </div>
         <div class="actions"><button class="btn primary" type="button" (click)="openNew()">{{ '+ طلب احتياج' | t: '+ New requisition' }}</button></div>
@@ -31,7 +31,7 @@ type Filter = 'pending' | 'all';
       <section class="card">
         <div class="toolbar">
           <div class="chips" role="group">
-            <button class="chip" type="button" [attr.aria-pressed]="filter() === 'pending'" (click)="filter.set('pending')">{{ 'مستنية' | t: 'Waiting' }} @if (pendingCount()) { ({{ pendingCount() }}) }</button>
+            <button class="chip" type="button" [attr.aria-pressed]="filter() === 'pending'" (click)="filter.set('pending')">{{ 'معلّق' | t: 'Waiting' }} @if (pendingCount()) { ({{ pendingCount() }}) }</button>
             <button class="chip" type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">{{ 'الكل' | t: 'All' }}</button>
           </div>
         </div>
@@ -42,16 +42,16 @@ type Filter = 'pending' | 'all';
                 <div>
                   <div class="title">{{ r.title }} <span class="count">× {{ r.headcount }}</span></div>
                   <div class="caption">
-                    {{ r.departmentName || ('من غير قسم' | t: 'No department') }} · {{ contractLabel(r.contractType) }}
-                    · {{ r.reason === 'new' ? ('وظيفة جديدة' | t: 'New position') : (('بدل' | t: 'Replacing') + ' ' + (r.replacesEmployeeName || '—')) }}
+                    {{ r.departmentName || ('بدون قسم' | t: 'No department') }} · {{ contractLabel(r.contractType) }}
+                    · {{ r.reason === 'new' ? ('وظيفة جديدة' | t: 'New position') : (('بديل' | t: 'Replacing') + ' ' + (r.replacesEmployeeName || '—')) }}
                     @if (r.targetDate) { · {{ 'مطلوب قبل' | t: 'Needed by' }} {{ r.targetDate | d: 'date' }} }
                   </div>
                 </div>
                 @switch (r.status) {
-                  @case ('pending') { <span class="badge warning">{{ 'مستني موافقة' | t: 'Waiting' }}</span> }
-                  @case ('approved') { <span class="badge success">{{ 'اتوافق عليه' | t: 'Approved' }}</span> }
-                  @case ('rejected') { <span class="badge danger">{{ 'اترفض' | t: 'Declined' }}</span> }
-                  @default { <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span> }
+                  @case ('pending') { <span class="badge warning">{{ 'بانتظار الموافقة' | t: 'Waiting' }}</span> }
+                  @case ('approved') { <span class="badge success">{{ 'تمت الموافقة عليه' | t: 'Approved' }}</span> }
+                  @case ('rejected') { <span class="badge danger">{{ 'مرفوض' | t: 'Declined' }}</span> }
+                  @default { <span class="badge">{{ 'ملغي' | t: 'Cancelled' }}</span> }
                 }
               </div>
               <p class="why">{{ r.justification }}</p>
@@ -66,7 +66,7 @@ type Filter = 'pending' | 'all';
 
               <div class="foot">
                 @if (r.jobId) {
-                  <a class="link" [routerLink]="['/app/hiring/jobs', r.jobId]">{{ 'إعلان الوظيفة' | t: 'Job posting' }}: {{ jobStatus(r) }} @if (r.hired) { · {{ 'اتعيّن' | t: 'hired' }} {{ r.hired }} {{ 'من' | t: 'of' }} {{ r.headcount }} }</a>
+                  <a class="link" [routerLink]="['/app/hiring/jobs', r.jobId]">{{ 'إعلان الوظيفة' | t: 'Job posting' }}: {{ jobStatus(r) }} @if (r.hired) { · {{ 'تم تعيينه' | t: 'hired' }} {{ r.hired }} {{ 'من' | t: 'of' }} {{ r.headcount }} }</a>
                 }
                 <span class="grow"></span>
                 @if (r.status === 'pending' && isHr() && (r.requestedBy !== me() || isOwner())) {
@@ -74,15 +74,15 @@ type Filter = 'pending' | 'all';
                   <button class="btn ghost-danger sm" type="button" [disabled]="busy()" (click)="reject(r)">{{ 'ارفض' | t: 'Decline' }}</button>
                 }
                 @if (r.status === 'pending' && (r.requestedBy === me() || isHr())) {
-                  <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancel(r)">{{ 'الغي الطلب' | t: 'Cancel' }}</button>
+                  <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancel(r)">{{ 'إلغاء الطلب' | t: 'Cancel' }}</button>
                 }
                 @if (r.status === 'approved' && !r.jobId && isHr()) {
-                  <button class="btn primary sm" type="button" (click)="post(r)">{{ 'نزّل إعلان الوظيفة' | t: 'Post the job' }}</button>
+                  <button class="btn primary sm" type="button" (click)="post(r)">{{ 'نشر إعلان الوظيفة' | t: 'Post the job' }}</button>
                 }
               </div>
             </article>
           } @empty {
-            <p class="caption empty">{{ list.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش طلبات' | t: 'No requisitions') }}</p>
+            <p class="caption empty">{{ list.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد طلبات' | t: 'No requisitions') }}</p>
           }
         </div>
       </section>
@@ -103,28 +103,28 @@ type Filter = 'pending' | 'all';
           <label class="field"><span class="label">{{ 'نوع العقد' | t: 'Contract' }}</span>
             <select class="input" name="c" [(ngModel)]="form.contractType">@for (c of contractTypes; track c) { <option [value]="c">{{ contractLabel(c) }}</option> }</select>
           </label>
-          <label class="field"><span class="label">{{ 'المرتب من (اختياري)' | t: 'Pay from (optional)' }}</span><input class="input ltr" type="number" name="smin" min="0" [(ngModel)]="form.salaryMin" /></label>
-          <label class="field"><span class="label">{{ 'لحد' | t: 'To' }}</span><input class="input ltr" type="number" name="smax" min="0" [(ngModel)]="form.salaryMax" /></label>
-          <label class="field"><span class="label">{{ 'محتاجه قبل' | t: 'Needed by' }}</span><input class="input" type="date" name="td" [(ngModel)]="form.targetDate" /></label>
+          <label class="field"><span class="label">{{ 'الراتب من (اختياري)' | t: 'Pay from (optional)' }}</span><input class="input ltr" type="number" name="smin" min="0" [(ngModel)]="form.salaryMin" /></label>
+          <label class="field"><span class="label">{{ 'إلى' | t: 'To' }}</span><input class="input ltr" type="number" name="smax" min="0" [(ngModel)]="form.salaryMax" /></label>
+          <label class="field"><span class="label">{{ 'مطلوب قبل' | t: 'Needed by' }}</span><input class="input" type="date" name="td" [(ngModel)]="form.targetDate" /></label>
           <label class="field"><span class="label">{{ 'السبب' | t: 'Reason' }}</span>
-            <select class="input" name="r" [(ngModel)]="form.reason"><option value="new">{{ 'وظيفة جديدة' | t: 'New position' }}</option><option value="replacement">{{ 'بدل موظف' | t: 'Replacing someone' }}</option></select>
+            <select class="input" name="r" [(ngModel)]="form.reason"><option value="new">{{ 'وظيفة جديدة' | t: 'New position' }}</option><option value="replacement">{{ 'بديل موظف' | t: 'Replacing someone' }}</option></select>
           </label>
           @if (form.reason === 'replacement') {
-            <label class="field"><span class="label">{{ 'بدل مين' | t: 'Replacing' }}</span>
+            <label class="field"><span class="label">{{ 'بديلًا عن' | t: 'Replacing' }}</span>
               <select class="input" name="x" required [(ngModel)]="form.replacesEmployeeId">
-                <option value="" disabled>{{ 'اختار' | t: 'Choose' }}</option>
+                <option value="" disabled>{{ 'اختر' | t: 'Choose' }}</option>
                 @for (e of employees.value() ?? []; track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}</option> }
               </select>
             </label>
           }
         </div>
-        <label class="field"><span class="label">{{ 'ليه محتاجه؟' | t: 'Why is it needed?' }}</span>
-          <textarea class="input" name="j" rows="3" required minlength="10" maxlength="2000" [(ngModel)]="form.justification" [placeholder]="'ضغط الشغل، مشروع جديد، حد هيسيب…' | t: 'Workload, a new project, someone leaving…'"></textarea>
+        <label class="field"><span class="label">{{ 'لماذا تحتاجه؟' | t: 'Why is it needed?' }}</span>
+          <textarea class="input" name="j" rows="3" required minlength="10" maxlength="2000" [(ngModel)]="form.justification" [placeholder]="'ضغط العمل، مشروع جديد، موظف سيغادر…' | t: 'Workload, a new project, someone leaving…'"></textarea>
         </label>
         @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
         <div class="row-end">
           <button class="btn" type="button" (click)="newDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
-          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ 'ابعت الطلب' | t: 'Send' }}</button>
+          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ 'إرسال الطلب' | t: 'Send' }}</button>
         </div>
       </form>
     </dialog>
@@ -234,13 +234,13 @@ export class Requisitions {
   }
 
   protected async reject(r: Requisition): Promise<void> {
-    const note = prompt(this.i18n.t('سبب الرفض (هيوصل للمدير)', 'Reason (the manager will see it)'));
+    const note = prompt(this.i18n.t('سبب الرفض (سيصل للمدير)', 'Reason (the manager will see it)'));
     if (!note?.trim()) return;
     await this.act(() => this.api.post(`/requisitions/${r.id}/reject`, { note: note.trim() }));
   }
 
   protected async cancel(r: Requisition): Promise<void> {
-    if (!confirm(this.i18n.t(`تلغي طلب "${r.title}"؟`, `Cancel "${r.title}"?`))) return;
+    if (!confirm(this.i18n.t(`إلغاء طلب "${r.title}"؟`, `Cancel "${r.title}"?`))) return;
     await this.act(() => this.api.post(`/requisitions/${r.id}/cancel`, {}));
   }
 

@@ -51,7 +51,7 @@ function cairoToday(): string {
         <div class="stat"><div class="label">{{ 'حاضر' | t: 'Present' }}</div><div class="value">{{ count('onTime') + count('late') }}</div><div class="caption">{{ 'من' | t: 'of' }} {{ working().length }} {{ 'موظف' | t: 'employees' }}</div></div>
         <div class="stat"><div class="label">{{ 'متأخر' | t: 'Late' }}</div><div class="value">{{ count('late') }}</div><div class="note warn">{{ 'بعد فترة السماح' | t: 'After the grace period' }}</div></div>
         <div class="stat"><div class="label">{{ 'إجازة' | t: 'On leave' }}</div><div class="value">{{ count('leave') }}</div></div>
-        <div class="stat"><div class="label">{{ 'غايب' | t: 'Absent' }}</div><div class="value">{{ count('absent') }}</div></div>
+        <div class="stat"><div class="label">{{ 'غائب' | t: 'Absent' }}</div><div class="value">{{ count('absent') }}</div></div>
       </div>
 
       <section class="card">
@@ -60,12 +60,12 @@ function cairoToday(): string {
             <input class="input date" type="date" [ngModel]="date()" (ngModelChange)="date.set($event || today)" [max]="today" [attr.aria-label]="'اليوم' | t: 'Day'" />
             <button class="chip" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">{{ 'الكل' | t: 'All' }}</button>
             <button class="chip" [attr.aria-pressed]="filter() === 'late'" (click)="filter.set('late')">{{ 'متأخر' | t: 'Late' }}</button>
-            <button class="chip" [attr.aria-pressed]="filter() === 'absent'" (click)="filter.set('absent')">{{ 'غايب' | t: 'Absent' }}</button>
+            <button class="chip" [attr.aria-pressed]="filter() === 'absent'" (click)="filter.set('absent')">{{ 'غائب' | t: 'Absent' }}</button>
             <button class="chip" [attr.aria-pressed]="filter() === 'leave'" (click)="filter.set('leave')">{{ 'إجازة' | t: 'Leave' }}</button>
           </div>
           <label class="search">
             <app-icon name="search" [size]="18" />
-            <input [placeholder]="'دوّر على موظف' | t: 'Find an employee'" [value]="query()" (input)="query.set($any($event.target).value)" />
+            <input [placeholder]="'ابحث عن موظف' | t: 'Find an employee'" [value]="query()" (input)="query.set($any($event.target).value)" />
           </label>
         </div>
         <div class="table-wrap">
@@ -104,7 +104,7 @@ function cairoToday(): string {
                       @case ('onTime') { <span class="badge success">{{ 'في الموعد' | t: 'On time' }}</span> }
                       @case ('late') { <span class="badge warning">{{ 'متأخر' | t: 'Late' }} {{ r.record!.lateMinutes }} {{ 'دقيقة' | t: 'min' }}</span> }
                       @case ('leave') { <span class="badge accent">{{ 'إجازة' | t: 'On leave' }}</span> }
-                      @case ('absent') { <span class="badge danger">{{ 'غايب' | t: 'Absent' }}</span> }
+                      @case ('absent') { <span class="badge danger">{{ 'غائب' | t: 'Absent' }}</span> }
                       @case ('off') { <span class="badge">{{ 'راحة' | t: 'Rest day' }}</span> }
                       @case ('holiday') { <span class="badge accent">{{ 'إجازة رسمية' | t: 'Holiday' }}</span> }
                     }
@@ -119,7 +119,7 @@ function cairoToday(): string {
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="empty">{{ 'مفيش نتايج' | t: 'No results' }}</td></tr>
+                <tr><td colspan="6" class="empty">{{ 'لا توجد نتائج' | t: 'No results' }}</td></tr>
               }
             </tbody>
           </table>
@@ -130,7 +130,7 @@ function cairoToday(): string {
     <dialog #selfieDialog class="card dialog selfie" (close)="closeSelfie()">
       @if (selfie(); as s) {
         <h2 class="h3">{{ s.name }}</h2>
-        <p class="caption">{{ 'سيلفي الحضور' | t: 'Check-in selfie' }} · {{ s.at | d: 'time' }} · {{ 'بتتمسح بعد 90 يوم' | t: 'Deleted after 90 days' }}</p>
+        <p class="caption">{{ 'سيلفي الحضور' | t: 'Check-in selfie' }} · {{ s.at | d: 'time' }} · {{ 'تُحذف بعد 90 يومًا' | t: 'Deleted after 90 days' }}</p>
         @if (s.url) {
           <img [src]="s.url" [alt]="('سيلفي الحضور' | t: 'Check-in selfie') + ' · ' + s.name" />
         } @else if (s.error) {
@@ -148,7 +148,7 @@ function cairoToday(): string {
       @if (fixFor(); as r) {
         <form method="dialog" (submit)="$event.preventDefault(); saveFix()">
           <h2 class="h3">{{ 'تصحيح حضور' | t: 'Correct attendance' }} · {{ r.employee.fullName }}</h2>
-          <p class="caption">{{ 'بيتسجّل كتسجيل يدوي من الـHR.' | t: 'Recorded as a manual entry by HR.' }}</p>
+          <p class="caption">{{ 'يُسجَّل كتسجيل يدوي من الموارد البشرية.' | t: 'Recorded as a manual entry by HR.' }}</p>
           <div class="form-grid">
             <label class="field">
               <span class="label">{{ 'النوع' | t: 'Type' }}</span>
@@ -256,8 +256,8 @@ export class Attendance {
     if (!r?.method) return '—';
     if (r.method === 'qr') return this.i18n.t('كود QR في المكتب', 'Office QR code');
     if (r.method === 'manual') return this.i18n.t('تسجيل يدوي', 'Manual entry');
-    if (r.withinGeofence === false) return this.i18n.t('الموبايل · برّه المكتب', 'Phone · outside office');
-    if (r.withinGeofence === null && (this.remote() || e.workMode === 'remote')) return this.i18n.t('ريموت', 'Remote');
+    if (r.withinGeofence === false) return this.i18n.t('الموبايل · خارج المكتب', 'Phone · outside office');
+    if (r.withinGeofence === null && (this.remote() || e.workMode === 'remote')) return this.i18n.t('عن بُعد', 'Remote');
     return this.i18n.t('الموبايل · GPS', 'Phone · GPS');
   }
 

@@ -15,7 +15,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from '../auth/auth-layout';
     <app-auth-layout>
       <form (ngSubmit)="submit()">
         <h2>{{ 'لوحة الأدمن الداخلية' | t: 'Internal admin panel' }}</h2>
-        <span class="sub">{{ 'لفريق بصمة بس. الشركات بتدخل من صفحة الدخول العادية.' | t: 'Basma staff only. Companies sign in on the usual page.' }}</span>
+        <span class="sub">{{ 'لفريق بصمة فقط. تدخل الشركات من صفحة الدخول العادية.' | t: 'Basma staff only. Companies sign in on the usual page.' }}</span>
         <label class="field">
           <span class="label">{{ 'البريد الإلكتروني' | t: 'Email' }}</span>
           <input class="input ltr" type="email" name="email" autocomplete="username" required [(ngModel)]="email" />

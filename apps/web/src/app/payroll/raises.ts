@@ -23,7 +23,7 @@ interface Row extends RaiseCandidate {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'العلاوة السنوية' | t: 'Annual raise' }}</h1>
-          <span class="caption">{{ 'قانون العمل 14/2025: علاوة دورية مش أقل من 3% من أجر الاشتراك التأميني' | t: 'Labour Law 14/2025: a periodic raise of at least 3% of the insurable wage' }}</span>
+          <span class="caption">{{ 'قانون العمل 14/2025: علاوة دورية لا تقل عن 3% من أجر الاشتراك التأميني' | t: 'Labour Law 14/2025: a periodic raise of at least 3% of the insurable wage' }}</span>
         </div>
       </header>
 
@@ -44,7 +44,7 @@ interface Row extends RaiseCandidate {
         <div class="table-wrap">
           <table class="table">
             <thead><tr>
-              <th><input type="checkbox" [checked]="allSelected()" (change)="selectAll($any($event.target).checked)" [attr.aria-label]="'اختار الكل' | t: 'Select all'" /></th>
+              <th><input type="checkbox" [checked]="allSelected()" (change)="selectAll($any($event.target).checked)" [attr.aria-label]="'اختيار الكل' | t: 'Select all'" /></th>
               <th>{{ 'الموظف' | t: 'Employee' }}</th>
               <th>{{ 'التعيين' | t: 'Hired' }}</th>
               <th class="end">{{ 'الأساسي' | t: 'Basic' }}</th>
@@ -59,8 +59,8 @@ interface Row extends RaiseCandidate {
                   <td><input type="checkbox" [disabled]="!r.eligible" [(ngModel)]="r.selected" [name]="'s' + r.employeeId" (ngModelChange)="touch()" /></td>
                   <td>
                     <a [routerLink]="['/app/employees', r.employeeId]">{{ r.fullName }}</a> <span class="caption">{{ r.code }}</span>
-                    @if (!r.eligible) { <div class="caption">{{ 'لسه ماكملش سنة' | t: 'Under a year of service' }}</div> }
-                    @else if (r.raisedThisYear) { <div class="caption warn">{{ 'خد علاوة' | t: 'Raised on' }} {{ r.lastRaiseDate | d: 'date' }}</div> }
+                    @if (!r.eligible) { <div class="caption">{{ 'لم يكمل سنة بعد' | t: 'Under a year of service' }}</div> }
+                    @else if (r.raisedThisYear) { <div class="caption warn">{{ 'حصل على علاوة' | t: 'Raised on' }} {{ r.lastRaiseDate | d: 'date' }}</div> }
                   </td>
                   <td>{{ r.hireDate | d: 'date' }}</td>
                   <td class="end">{{ r.basicSalary | money }}</td>
@@ -72,7 +72,7 @@ interface Row extends RaiseCandidate {
                   <td class="end strong">{{ r.basicSalary + (r.selected ? +r.amount || 0 : 0) | money }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="8" class="empty">{{ list.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش حد مستحق في التاريخ ده' | t: 'Nobody is due on this date') }}</td></tr>
+                <tr><td colspan="8" class="empty">{{ list.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا يوجد مستحق في هذا التاريخ' | t: 'Nobody is due on this date') }}</td></tr>
               }
             </tbody>
           </table>
@@ -82,7 +82,7 @@ interface Row extends RaiseCandidate {
           <span class="caption">{{ selected().length }} {{ 'موظف' | t: 'employees' }} · {{ 'زيادة شهرية' | t: 'monthly increase' }} {{ increase() | money }}</span>
           <button class="btn primary" type="button" [disabled]="busy() || !selected().length || invalid()" (click)="apply()">{{ 'طبّق العلاوة' | t: 'Apply raise' }}</button>
         </div>
-        <p class="caption">{{ 'العلاوة بتتضاف على الأساسي من دلوقتي، وبتتسجل في سجل المرتب. لو أجر الاشتراك متحدد بإيدك بيزيد بنفس المبلغ.' | t: 'The raise is added to the basic salary now and kept in the salary history. A manually set insurable wage goes up by the same amount.' }}</p>
+        <p class="caption">{{ 'تُضاف العلاوة إلى الأساسي من الآن، وتُسجَّل في سجل الراتب. إذا كان أجر الاشتراك محددًا يدويًا فإنه يزيد بنفس المبلغ.' | t: 'The raise is added to the basic salary now and kept in the salary history. A manually set insurable wage goes up by the same amount.' }}</p>
       </section>
     </div>
   `,
@@ -147,7 +147,7 @@ export class Raises {
     this.done.set(null);
     try {
       const r = await this.api.post<{ applied: number }>('/raises/annual', { effectiveDate: this.date(), items });
-      this.done.set(this.i18n.t(`اتطبقت العلاوة على ${r.applied} موظف`, `Raise applied to ${r.applied} employees`));
+      this.done.set(this.i18n.t(`طُبّقت العلاوة على ${r.applied} موظف`, `Raise applied to ${r.applied} employees`));
       this.list.reload();
     } catch (err) {
       this.error.set(errorMessage(err));

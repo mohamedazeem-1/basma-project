@@ -47,12 +47,12 @@ function nextMonth(): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'حزم قوانين الدول' | t: 'Country rule packs' }}</h1>
-          <p class="muted">{{ 'كل رقم ليه تاريخ سريان. التعديل هنا بيوصل لكل الشركات من غير نشر كود.' | t: 'Every figure has a start date. Changes here reach every company without a code release.' }}</p>
+          <p class="muted">{{ 'لكل رقم تاريخ سريان. التعديل هنا يصل لكل الشركات بدون نشر كود.' | t: 'Every figure has a start date. Changes here reach every company without a code release.' }}</p>
         </div>
         <div class="chips" role="group" [attr.aria-label]="'الدولة' | t: 'Country'">
           <button class="chip" aria-pressed="true">{{ 'مصر' | t: 'Egypt' }}</button>
-          <button class="chip" disabled [title]="'لسه' | t: 'Not yet'">{{ 'السعودية' | t: 'Saudi Arabia' }}</button>
-          <button class="chip" disabled [title]="'لسه' | t: 'Not yet'">{{ 'الإمارات' | t: 'UAE' }}</button>
+          <button class="chip" disabled [title]="'ليس بعد' | t: 'Not yet'">{{ 'السعودية' | t: 'Saudi Arabia' }}</button>
+          <button class="chip" disabled [title]="'ليس بعد' | t: 'Not yet'">{{ 'الإمارات' | t: 'UAE' }}</button>
         </div>
       </header>
 
@@ -71,9 +71,9 @@ function nextMonth(): string {
           </div>
           <div class="row-actions">
             @if (e.needsReview) {
-              <button class="btn sm" type="button" (click)="review(e)">{{ 'اتراجعت' | t: 'Mark reviewed' }}</button>
+              <button class="btn sm" type="button" (click)="review(e)">{{ 'تمت مراجعتها' | t: 'Mark reviewed' }}</button>
             }
-            <button class="btn sm danger-text" type="button" (click)="remove(e)">{{ 'شيل' | t: 'Remove' }}</button>
+            <button class="btn sm danger-text" type="button" (click)="remove(e)">{{ 'حذف' | t: 'Remove' }}</button>
           </div>
         </div>
       }
@@ -82,7 +82,7 @@ function nextMonth(): string {
         <div class="card-head">
           <h2 class="h3">{{ 'القيم الأساسية' | t: 'Core figures' }}</h2>
           <div class="head-actions">
-            <label class="check small"><input type="checkbox" [checked]="showOld()" (change)="showOld.set(!showOld())" />{{ 'اعرض القيم القديمة' | t: 'Show replaced entries' }}</label>
+            <label class="check small"><input type="checkbox" [checked]="showOld()" (change)="showOld.set(!showOld())" />{{ 'عرض القيم القديمة' | t: 'Show replaced entries' }}</label>
             <button class="btn primary sm" type="button" (click)="openAdd()">{{ 'إضافة قيمة بتاريخ' | t: 'Add a dated value' }}</button>
           </div>
         </div>
@@ -114,14 +114,14 @@ function nextMonth(): string {
                         @switch (e.status) {
                           @case ('in_force') { <span class="badge success">{{ 'سارية' | t: 'In force' }}</span> }
                           @case ('scheduled') { <span class="badge accent">{{ 'مجدولة' | t: 'Scheduled' }}</span> }
-                          @default { <span class="badge plain">{{ 'اتبدّلت' | t: 'Replaced' }}</span> }
+                          @default { <span class="badge plain">{{ 'استُبدلت' | t: 'Replaced' }}</span> }
                         }
-                        @if (e.needsReview) { <span class="badge warning">{{ 'محتاجة مراجعة قانونية' | t: 'Needs legal review' }}</span> }
+                        @if (e.needsReview) { <span class="badge warning">{{ 'تحتاج مراجعة قانونية' | t: 'Needs legal review' }}</span> }
                       </div>
                     </td>
                     <td class="end">
                       @if (e.needsReview) {
-                        <button class="btn sm" type="button" (click)="review(e)">{{ 'اتراجعت' | t: 'Mark reviewed' }}</button>
+                        <button class="btn sm" type="button" (click)="review(e)">{{ 'تمت مراجعتها' | t: 'Mark reviewed' }}</button>
                       }
                     </td>
                   </tr>
@@ -156,12 +156,12 @@ function nextMonth(): string {
               <li>
                 <span class="dot" [class]="c.action"></span>
                 <div>
-                  <div><strong>{{ c.by ?? ('حساب اتشال' | t: 'Removed account') }}</strong> · {{ verb(c) }} {{ label(c.kind) }} @if (c.data) { <span class="val">@for (p of split(sumChange(c)); track $index) { <span [attr.dir]="p.ltr ? 'ltr' : null">{{ p.text }}</span> }</span> }</div>
+                  <div><strong>{{ c.by ?? ('تم حذف حساب' | t: 'Removed account') }}</strong> · {{ verb(c) }} {{ label(c.kind) }} @if (c.data) { <span class="val">@for (p of split(sumChange(c)); track $index) { <span [attr.dir]="p.ltr ? 'ltr' : null">{{ p.text }}</span> }</span> }</div>
                   <div class="muted small">{{ c.at | d: 'date' }} · {{ 'من' | t: 'from' }} {{ c.from | d }} @if (c.note) { · {{ c.note }} }</div>
                 </div>
               </li>
             } @empty {
-              <li class="muted">{{ 'لسه مفيش تعديلات من اللوحة.' | t: 'No changes from the panel yet.' }}</li>
+              <li class="muted">{{ 'لا توجد تعديلات من اللوحة حتى الآن.' | t: 'No changes from the panel yet.' }}</li>
             }
           </ol>
         </section>
@@ -171,7 +171,7 @@ function nextMonth(): string {
     <dialog #addDialog class="card dialog" (close)="preview.set(null)">
       <form #form (ngSubmit)="save()" (input)="stale()" (change)="stale()">
         <h2 class="h3">{{ 'إضافة قيمة بتاريخ' | t: 'Add a dated value' }}</h2>
-        <p class="muted small">{{ 'القيمة القديمة بتفضل زي ما هي لحد التاريخ ده. قسايم المرتبات اللي اتعملت قبل كده مش بتتغير.' | t: 'The old value stays until this date. Payslips already made do not change.' }}</p>
+        <p class="muted small">{{ 'تبقى القيمة القديمة كما هي حتى هذا التاريخ. قسائم الرواتب التي صدرت قبل ذلك لا تتغير.' | t: 'The old value stays until this date. Payslips already made do not change.' }}</p>
         <div class="form-grid">
           <label class="field">
             <span class="label">{{ 'القاعدة' | t: 'Rule' }}</span>
@@ -193,17 +193,17 @@ function nextMonth(): string {
 
         @if (d.kind === 'incomeTax') {
           <div class="bracket-edit">
-            <div class="bh muted small"><span>{{ 'لحد (ج سنويًا)' | t: 'Up to (EGP a year)' }}</span><span>{{ 'النسبة %' | t: 'Rate %' }}</span><span></span></div>
+            <div class="bh muted small"><span>{{ 'حتى (ج سنويًا)' | t: 'Up to (EGP a year)' }}</span><span>{{ 'النسبة %' | t: 'Rate %' }}</span><span></span></div>
             @for (b of d.brackets; track $index; let last = $last) {
               <div class="br">
                 @if (last) {
-                  <span class="muted">{{ 'أكتر من كده' | t: 'Above that' }}</span>
+                  <span class="muted">{{ 'أكثر من ذلك' | t: 'Above that' }}</span>
                 } @else {
-                  <input class="input ltr" type="number" min="1" required [name]="'up' + $index" [(ngModel)]="b.upTo" [attr.aria-label]="'لحد' | t: 'Up to'" />
+                  <input class="input ltr" type="number" min="1" required [name]="'up' + $index" [(ngModel)]="b.upTo" [attr.aria-label]="'حتى' | t: 'Up to'" />
                 }
                 <input class="input ltr" type="number" min="0" step="any" required [name]="'rate' + $index" [(ngModel)]="b.rate" [attr.aria-label]="'النسبة' | t: 'Rate'" />
                 @if (!last && d.brackets.length > 2) {
-                  <button class="btn sm" type="button" (click)="dropBracket($index)" [attr.aria-label]="'شيل الشريحة' | t: 'Remove bracket'">×</button>
+                  <button class="btn sm" type="button" (click)="dropBracket($index)" [attr.aria-label]="'حذف الشريحة' | t: 'Remove bracket'">×</button>
                 } @else { <span></span> }
               </div>
             }
@@ -219,7 +219,7 @@ function nextMonth(): string {
           <span class="label">{{ 'ملاحظة للسجل' | t: 'Note for the log' }}</span>
           <input class="input" name="note" maxlength="1000" [(ngModel)]="d.note" />
         </label>
-        <label class="check"><input type="checkbox" name="needsReview" [(ngModel)]="d.needsReview" />{{ 'لسه محتاجة مراجعة محامي أو محاسب' | t: 'Still needs a lawyer or accountant to confirm' }}</label>
+        <label class="check"><input type="checkbox" name="needsReview" [(ngModel)]="d.needsReview" />{{ 'ما زالت تحتاج مراجعة محامٍ أو محاسب' | t: 'Still needs a lawyer or accountant to confirm' }}</label>
 
         @if (formError()) {
           <div class="alert danger" role="alert">{{ formError() }}</div>
@@ -227,9 +227,9 @@ function nextMonth(): string {
 
         @if (preview(); as p) {
           <div class="preview">
-            <div class="alert success">{{ 'اتجرّبت على' | t: 'Ran through' }} {{ p.checked }} {{ 'حسبة مرتب من غير أخطاء. أثرها على صافي المرتب يوم' | t: 'payroll calculations without errors. Effect on net pay on' }} {{ d.from | d: 'date' }}:</div>
+            <div class="alert success">{{ 'تمت تجربتها على' | t: 'Ran through' }} {{ p.checked }} {{ 'حساب راتب بدون أخطاء. أثرها على صافي الراتب يوم' | t: 'payroll calculations without errors. Effect on net pay on' }} {{ d.from | d: 'date' }}:</div>
             @if (p.retroactive) {
-              <div class="alert warning">{{ 'التاريخ ده فات. مسودات الرواتب اللي هتتحسب تاني هتستخدم القيمة دي. الرواتب المعتمدة مش هتتغير.' | t: 'This date has passed. Draft payroll runs recalculated from now on will use it. Approved runs do not change.' }}</div>
+              <div class="alert warning">{{ 'هذا التاريخ مضى. مسودات الرواتب التي يُعاد حسابها ستستخدم هذه القيمة. الرواتب المعتمدة لن تتغير.' | t: 'This date has passed. Draft payroll runs recalculated from now on will use it. Approved runs do not change.' }}</div>
             }
             <table class="table compact">
               <thead>
@@ -257,9 +257,9 @@ function nextMonth(): string {
         <div class="form-actions">
           <button class="btn" type="button" (click)="addDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
           @if (preview()) {
-            <button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'احفظ ووصّلها للشركات' | t: 'Save for every company' }}</button>
+            <button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'احفظ وطبّقها على الشركات' | t: 'Save for every company' }}</button>
           } @else {
-            <button class="btn primary" type="button" [class.busy]="busy()" [disabled]="busy()" (click)="runPreview()">{{ 'جرّبها على مرتبات نموذجية' | t: 'Try it on sample salaries' }}</button>
+            <button class="btn primary" type="button" [class.busy]="busy()" [disabled]="busy()" (click)="runPreview()">{{ 'جرّبها على رواتب نموذجية' | t: 'Try it on sample salaries' }}</button>
           }
         </div>
       </form>
@@ -340,7 +340,7 @@ export class AdminRules {
 
   protected verb(c: RuleChange): string {
     if (c.action === 'add') return this.i18n.t('إضافة', 'Added');
-    if (c.action === 'remove') return this.i18n.t('شيل', 'Removed');
+    if (c.action === 'remove') return this.i18n.t('حذف', 'Removed');
     return this.i18n.t('مراجعة', 'Reviewed');
   }
 
@@ -348,7 +348,7 @@ export class AdminRules {
     const list = (t.data['brackets'] as { upTo: number | null; rate: number }[]) ?? [];
     let prev = 0;
     return list.map((b) => {
-      const range = b.upTo === null ? this.i18n.t(`أكتر من ${fmt(prev)}`, `Above ${fmt(prev)}`) : prev === 0 ? this.i18n.t(`حتى ${fmt(b.upTo)}`, `Up to ${fmt(b.upTo)}`) : ltr(`${fmt(prev)} – ${fmt(b.upTo)}`);
+      const range = b.upTo === null ? this.i18n.t(`أكثر من ${fmt(prev)}`, `Above ${fmt(prev)}`) : prev === 0 ? this.i18n.t(`حتى ${fmt(b.upTo)}`, `Up to ${fmt(b.upTo)}`) : ltr(`${fmt(prev)} – ${fmt(b.upTo)}`);
       if (b.upTo !== null) prev = b.upTo;
       return { range, rate: `${fmt(toPct(b.rate))}%` };
     });
@@ -429,13 +429,13 @@ export class AdminRules {
   }
 
   protected async review(e: AdminRuleEntry): Promise<void> {
-    const note = prompt(this.i18n.t(`مين راجع ${this.label(e.kind)}؟ (اسم المحامي أو المحاسب، أو رقم المرجع)`, `Who confirmed ${this.label(e.kind)}? (lawyer or accountant, or a reference)`));
+    const note = prompt(this.i18n.t(`من راجع ${this.label(e.kind)}؟ (اسم المحامي أو المحاسب، أو رقم المرجع)`, `Who confirmed ${this.label(e.kind)}? (lawyer or accountant, or a reference)`));
     if (note === null) return;
     await this.act(() => this.api.post(`/admin/rules/EG/${e.kind}/${e.from}/review`, { note }));
   }
 
   protected async remove(e: AdminRuleEntry): Promise<void> {
-    if (!confirm(this.i18n.t(`تشيل ${this.label(e.kind)} المجدولة من ${e.from}؟ القيمة الحالية هتفضل سارية.`, `Remove the scheduled ${this.label(e.kind)} from ${e.from}? The current value stays in force.`))) return;
+    if (!confirm(this.i18n.t(`حذف ${this.label(e.kind)} المجدولة من ${e.from}؟ ستبقى القيمة الحالية سارية.`, `Remove the scheduled ${this.label(e.kind)} from ${e.from}? The current value stays in force.`))) return;
     await this.act(() => this.api.delete(`/admin/rules/EG/${e.kind}/${e.from}`));
   }
 
@@ -482,13 +482,13 @@ export class AdminRules {
     }
     if (d.kind === 'incomeTax') {
       if (d.brackets.some((b, i) => b.rate === null || (i < d.brackets.length - 1 && b.upTo === null))) {
-        this.formError.set(this.i18n.t('كمّل كل الشرايح', 'Fill in every bracket'));
+        this.formError.set(this.i18n.t('أكمل كل الشرائح', 'Fill in every bracket'));
         return null;
       }
       data['brackets'] = d.brackets.map((b, i) => ({ upTo: i === d.brackets.length - 1 ? null : Number(b.upTo), rate: fromPct(Number(b.rate)) }));
     }
     if (!d.from) {
-      this.formError.set(this.i18n.t('اختار التاريخ', 'Pick the date'));
+      this.formError.set(this.i18n.t('اختر التاريخ', 'Pick the date'));
       return null;
     }
     return { kind: d.kind, from: d.from, data, source: d.source.trim(), needsReview: d.needsReview, ...(d.note.trim() ? { note: d.note.trim() } : {}) };

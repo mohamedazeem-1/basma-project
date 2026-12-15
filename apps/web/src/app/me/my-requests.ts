@@ -38,7 +38,7 @@ function cairoDay(offset = 0): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'طلباتي ومستنداتي' | t: 'My requests and documents' }}</h1>
-          <span class="caption">{{ 'كل اللي بينك وبين الموارد البشرية' | t: 'Everything between you and HR' }}</span>
+          <span class="caption">{{ 'كل ما بينك وبين الموارد البشرية' | t: 'Everything between you and HR' }}</span>
         </div>
       </header>
 
@@ -60,7 +60,7 @@ function cairoDay(offset = 0): string {
             <h2 class="h3">{{ 'طلب جديد' | t: 'New request' }}</h2>
             <form (ngSubmit)="sendRequest()" #f="ngForm">
               <div class="form-grid">
-                <label class="field"><span class="label">{{ 'محتاج إيه؟' | t: 'What do you need?' }}</span>
+                <label class="field"><span class="label">{{ 'ماذا تحتاج؟' | t: 'What do you need?' }}</span>
                   <select class="input" name="type" [(ngModel)]="request.type">@for (k of requestTypes; track k) { <option [value]="k">{{ requestLabel(k) }}</option> }</select>
                 </label>
                 @if (request.type !== 'other') {
@@ -68,14 +68,14 @@ function cairoDay(offset = 0): string {
                     <select class="input" name="language" [(ngModel)]="request.language"><option value="ar">عربي</option><option value="en">English</option></select>
                   </label>
                   <label class="field"><span class="label">{{ 'موجّه لـ (اختياري)' | t: 'Addressed to (optional)' }}</span>
-                    <input class="input" name="to" maxlength="200" [(ngModel)]="request.addressedTo" [placeholder]="'مثلاً: بنك مصر' | t: 'e.g. the embassy'" />
+                    <input class="input" name="to" maxlength="200" [(ngModel)]="request.addressedTo" [placeholder]="'مثلًا: بنك مصر' | t: 'e.g. the embassy'" />
                   </label>
                 }
               </div>
               <label class="field"><span class="label">{{ request.type === 'other' ? ('اكتب طلبك' | t: 'Your request') : ('تفاصيل (اختياري)' | t: 'Details (optional)') }}</span>
                 <textarea class="input" name="details" rows="3" maxlength="1000" [required]="request.type === 'other'" [(ngModel)]="request.details"></textarea>
               </label>
-              <div><button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy() || f.invalid">{{ 'ابعت الطلب' | t: 'Send request' }}</button></div>
+              <div><button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy() || f.invalid">{{ 'إرسال الطلب' | t: 'Send request' }}</button></div>
             </form>
           </section>
           <section class="card">
@@ -90,19 +90,19 @@ function cairoDay(offset = 0): string {
                   </div>
                   @switch (r.status) {
                     @case ('pending') {
-                      <span class="badge warning">{{ 'مستني' | t: 'Waiting' }}</span>
-                      <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelRequest(r)">{{ 'الغي الطلب' | t: 'Cancel request' }}</button>
+                      <span class="badge warning">{{ 'قيد الانتظار' | t: 'Waiting' }}</span>
+                      <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelRequest(r)">{{ 'إلغاء الطلب' | t: 'Cancel request' }}</button>
                     }
                     @case ('done') { <span class="badge success">{{ 'جاهز' | t: 'Ready' }}</span> }
-                    @case ('rejected') { <span class="badge danger">{{ 'اترفض' | t: 'Declined' }}</span> }
-                    @default { <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span> }
+                    @case ('rejected') { <span class="badge danger">{{ 'مرفوض' | t: 'Declined' }}</span> }
+                    @default { <span class="badge">{{ 'ملغي' | t: 'Cancelled' }}</span> }
                   }
                   @if (r.status === 'done' && r.hasLetter) {
-                    <button class="btn sm" type="button" (click)="openLetter(r)">{{ 'اطبع' | t: 'Print' }}</button>
+                    <button class="btn sm" type="button" (click)="openLetter(r)">{{ 'طباعة' | t: 'Print' }}</button>
                     <app-pdf-button [small]="true" [make]="letterPdf" [of]="r" />
                   }
                 </li>
-              } @empty { <li class="empty">{{ requestList.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('لسه ماطلبتش حاجة' | t: 'No requests yet') }}</li> }
+              } @empty { <li class="empty">{{ requestList.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لم تطلب شيئًا بعد' | t: 'No requests yet') }}</li> }
             </ul>
           </section>
         }
@@ -117,9 +117,9 @@ function cairoDay(offset = 0): string {
               <label class="field"><span class="label">{{ 'الملف' | t: 'File' }}</span>
                 <input #file class="input" type="file" accept="application/pdf,image/jpeg,image/png" />
               </label>
-              <button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'ارفع' | t: 'Upload' }}</button>
+              <button class="btn primary" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'رفع' | t: 'Upload' }}</button>
             </form>
-            <span class="caption">{{ 'PDF أو JPG أو PNG، لحد 8 ميجا. الموارد البشرية بس اللي بتشوف مستنداتك.' | t: 'PDF, JPG or PNG, up to 8 MB. Only HR sees your documents.' }}</span>
+            <span class="caption">{{ 'PDF أو JPG أو PNG، حتى 8 ميجابايت. الموارد البشرية فقط ترى مستنداتك.' | t: 'PDF, JPG or PNG, up to 8 MB. Only HR sees your documents.' }}</span>
           </section>
           <section class="card">
             <h2 class="h3">{{ 'ملفي' | t: 'My file' }}</h2>
@@ -132,21 +132,21 @@ function cairoDay(offset = 0): string {
                     @if (d.status === 'rejected' && d.reviewNote) { <span class="caption bad">{{ d.reviewNote }}</span> }
                   </div>
                   @switch (d.status) {
-                    @case ('approved') { <span class="badge success">{{ 'اتقبل' | t: 'Accepted' }}</span> }
-                    @case ('rejected') { <span class="badge danger">{{ 'محتاج يترفع تاني' | t: 'Upload it again' }}</span> }
-                    @default { <span class="badge warning">{{ 'مستني المراجعة' | t: 'In review' }}</span> }
+                    @case ('approved') { <span class="badge success">{{ 'تم القبول' | t: 'Accepted' }}</span> }
+                    @case ('rejected') { <span class="badge danger">{{ 'يحتاج إلى إعادة رفع' | t: 'Upload it again' }}</span> }
+                    @default { <span class="badge warning">{{ 'بانتظار المراجعة' | t: 'In review' }}</span> }
                   }
                   <button class="btn sm" type="button" (click)="openDocument(d)">{{ 'افتح' | t: 'Open' }}</button>
-                  @if (d.status === 'pending') { <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="removeDocument(d)">{{ 'امسحه' | t: 'Remove' }}</button> }
+                  @if (d.status === 'pending') { <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="removeDocument(d)">{{ 'حذف' | t: 'Remove' }}</button> }
                 </li>
-              } @empty { <li class="empty">{{ documentList.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('لسه مارفعتش مستندات' | t: 'No documents yet') }}</li> }
+              } @empty { <li class="empty">{{ documentList.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لم ترفع مستندات بعد' | t: 'No documents yet') }}</li> }
             </ul>
           </section>
         }
 
         @case ('assets') {
           <section class="card">
-            <h2 class="h3">{{ 'العهد اللي معاك' | t: 'What you are holding' }}</h2>
+            <h2 class="h3">{{ 'العُهد التي معك' | t: 'What you are holding' }}</h2>
             <ul class="rows">
               @for (h of held(); track h.assignmentId) {
                 <li>
@@ -155,18 +155,18 @@ function cairoDay(offset = 0): string {
                     <span class="caption">{{ category(h) }}@if (h.serial) { · <bdi>{{ h.serial }}</bdi> } · {{ 'من' | t: 'since' }} {{ h.assignedOn | d: 'date' }}</span>
                     @if (h.conditionOut) { <span class="caption">{{ 'الحالة وقت التسليم' | t: 'Condition at hand-over' }}: {{ h.conditionOut }}</span> }
                     @if (!h.acknowledgedAt) {
-                      <span class="caption">{{ 'بالتأكيد إنت بتقر إنك استلمت العهدة دي بالحالة المكتوبة وهتحافظ عليها وترجّعها لما الشركة تطلبها أو لما تسيب الشغل.' | t: 'By confirming, you acknowledge receiving this item in the stated condition, and agree to look after it and return it when asked or when you leave.' }}</span>
+                      <span class="caption">{{ 'بالتأكيد تُقر بأنك استلمت هذه العهدة بالحالة المكتوبة، وستحافظ عليها وتعيدها عندما تطلبها الشركة أو عند ترك العمل.' | t: 'By confirming, you acknowledge receiving this item in the stated condition, and agree to look after it and return it when asked or when you leave.' }}</span>
                     }
                   </div>
                   @if (h.acknowledgedAt) { <span class="badge success">{{ 'أكّدت الاستلام' | t: 'Confirmed' }}</span> }
-                  @else { <button class="btn primary sm" type="button" [disabled]="busy()" (click)="acknowledge(h)">{{ 'أكّد إني استلمتها' | t: 'I confirm I received it' }}</button> }
+                  @else { <button class="btn primary sm" type="button" [disabled]="busy()" (click)="acknowledge(h)">{{ 'أؤكد أنني استلمتها' | t: 'I confirm I received it' }}</button> }
                 </li>
-              } @empty { <li class="empty">{{ assetList.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش عهدة معاك دلوقتي' | t: 'You are not holding any company assets') }}</li> }
+              } @empty { <li class="empty">{{ assetList.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد عهدة معك حاليًا' | t: 'You are not holding any company assets') }}</li> }
             </ul>
           </section>
           @if (returned().length) {
             <section class="card">
-              <h2 class="h3">{{ 'رجّعتها قبل كده' | t: 'Returned' }}</h2>
+              <h2 class="h3">{{ 'أُعيدت من قبل' | t: 'Returned' }}</h2>
               <ul class="rows">
                 @for (h of returned(); track h.assignmentId) {
                   <li><div class="what"><strong>{{ h.assetName }}</strong><span class="caption">{{ h.assignedOn | d: 'date' }} – {{ h.returnedOn | d: 'date' }}</span></div></li>
@@ -179,23 +179,23 @@ function cairoDay(offset = 0): string {
         @case ('resign') {
           <section class="card">
             @if (resignation(); as r) {
-              <h2 class="h3">{{ r.status === 'pending' ? ('استقالتك وصلت ومستنية الموارد البشرية' | t: 'Your resignation is with HR') : ('استقالتك اتقبلت' | t: 'Your resignation was accepted') }}</h2>
+              <h2 class="h3">{{ r.status === 'pending' ? ('وصلت استقالتك وهي بانتظار الموارد البشرية' | t: 'Your resignation is with HR') : ('تم قبول استقالتك' | t: 'Your resignation was accepted') }}</h2>
               <div class="kv">
                 <div><span>{{ 'آخر يوم' | t: 'Last day' }}</span><span>{{ r.lastDay | d: 'long' }}</span></div>
-                <div><span>{{ 'اتقدمت' | t: 'Sent' }}</span><span>{{ r.createdAt | d: 'date' }}</span></div>
+                <div><span>{{ 'مقدّمة' | t: 'Sent' }}</span><span>{{ r.createdAt | d: 'date' }}</span></div>
                 @if (r.note) { <div><span>{{ 'ملاحظتك' | t: 'Your note' }}</span><span>{{ r.note }}</span></div> }
               </div>
               @if (r.status === 'pending') {
                 <div><button class="btn" type="button" [disabled]="busy()" (click)="withdraw(r)">{{ 'اسحب الاستقالة' | t: 'Withdraw it' }}</button></div>
               } @else {
-                <span class="caption">{{ 'الموارد البشرية هتتواصل معاك بخصوص المستحقات وتسليم العهدة.' | t: 'HR will contact you about your final pay and returning equipment.' }}</span>
+                <span class="caption">{{ 'ستتواصل معك الموارد البشرية بخصوص المستحقات وتسليم العهدة.' | t: 'HR will contact you about your final pay and returning equipment.' }}</span>
               }
             } @else if (resignationData.hasValue()) {
               <h2 class="h3">{{ 'تقديم استقالة' | t: 'Hand in a resignation' }}</h2>
-              <span class="caption">{{ 'هتوصل لمديرك والموارد البشرية، وتقدر تسحبها طول ما لسه ماتقبلتش.' | t: 'It goes to your manager and HR. You can withdraw it until it is accepted.' }}</span>
+              <span class="caption">{{ 'ستصل إلى مديرك والموارد البشرية، ويمكنك سحبها ما دامت لم تُقبل بعد.' | t: 'It goes to your manager and HR. You can withdraw it until it is accepted.' }}</span>
               <form (ngSubmit)="resign()" #g="ngForm">
                 <div class="form-grid">
-                  <label class="field"><span class="label">{{ 'آخر يوم شغل' | t: 'Last working day' }}</span>
+                  <label class="field"><span class="label">{{ 'آخر يوم عمل' | t: 'Last working day' }}</span>
                     <input class="input" type="date" name="lastDay" required [min]="today" [(ngModel)]="leaving.lastDay" />
                   </label>
                   <label class="field"><span class="label">{{ 'السبب (اختياري)' | t: 'Reason (optional)' }}</span>
@@ -204,7 +204,7 @@ function cairoDay(offset = 0): string {
                       <option value="better_offer">{{ 'فرصة أفضل' | t: 'Better offer' }}</option>
                       <option value="personal">{{ 'ظروف شخصية' | t: 'Personal' }}</option>
                       <option value="travel_study">{{ 'سفر أو دراسة' | t: 'Travel or study' }}</option>
-                      <option value="other">{{ 'سبب تاني' | t: 'Other' }}</option>
+                      <option value="other">{{ 'سبب آخر' | t: 'Other' }}</option>
                     </select>
                   </label>
                 </div>
@@ -302,7 +302,7 @@ export class MyRequests {
         this.request = this.blankRequest();
         this.requestList.reload();
       },
-      ['الطلب وصل للموارد البشرية. هيوصلك إشعار لما يجهز.', 'Sent to HR. You will get a notification when it is ready.'],
+      ['وصل الطلب إلى الموارد البشرية. سيصلك إشعار عندما يجهز.', 'Sent to HR. You will get a notification when it is ready.'],
     );
   }
 
@@ -321,8 +321,8 @@ export class MyRequests {
 
   protected async upload(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
-    if (!file) return this.message.set({ ok: false, text: this.i18n.t('اختار ملف PDF أو صورة.', 'Choose a PDF or an image.') });
-    if (file.size > MAX_UPLOAD_BYTES) return this.message.set({ ok: false, text: this.i18n.t('الملف أكبر من 8 ميجا.', 'The file is larger than 8 MB.') });
+    if (!file) return this.message.set({ ok: false, text: this.i18n.t('اختر ملف PDF أو صورة.', 'Choose a PDF or an image.') });
+    if (file.size > MAX_UPLOAD_BYTES) return this.message.set({ ok: false, text: this.i18n.t('الملف أكبر من 8 ميجابايت.', 'The file is larger than 8 MB.') });
     const form = new FormData();
     form.append('kind', this.kind);
     form.append('file', file, file.name);
@@ -332,7 +332,7 @@ export class MyRequests {
         input.value = '';
         this.documentList.reload();
       },
-      ['اترفع. الموارد البشرية هتراجعه.', 'Uploaded. HR will review it.'],
+      ['تم الرفع. ستراجعه الموارد البشرية.', 'Uploaded. HR will review it.'],
     );
   }
 
@@ -341,7 +341,7 @@ export class MyRequests {
   }
 
   protected removeDocument(d: EmployeeDocument): Promise<void> | void {
-    if (!confirm(this.i18n.t(`تمسح «${this.docLabel(d.kind)}»؟`, `Remove "${this.docLabel(d.kind)}"?`))) return;
+    if (!confirm(this.i18n.t(`حذف «${this.docLabel(d.kind)}»؟`, `Remove "${this.docLabel(d.kind)}"?`))) return;
     return this.act(async () => {
       await this.api.delete(`/documents/${d.id}`);
       this.documentList.reload();
@@ -354,30 +354,30 @@ export class MyRequests {
         await this.api.post(`/assets/assignments/${h.assignmentId}/acknowledge`);
         this.assetList.reload();
       },
-      ['اتسجّل إنك استلمتها.', 'Receipt confirmed.'],
+      ['تم تسجيل استلامك لها.', 'Receipt confirmed.'],
     );
   }
 
   protected resign(): Promise<void> | void {
     const l = this.leaving;
-    if (!confirm(this.i18n.t(`تقدّم الاستقالة؟ آخر يوم: ${l.lastDay}`, `Send your resignation? Last day: ${l.lastDay}`))) return;
+    if (!confirm(this.i18n.t(`تقديم الاستقالة؟ آخر يوم: ${l.lastDay}`, `Send your resignation? Last day: ${l.lastDay}`))) return;
     return this.act(
       async () => {
         await this.api.post('/resignations', { lastDay: l.lastDay, ...(l.reason ? { reason: l.reason } : {}), ...(l.note.trim() ? { note: l.note.trim() } : {}) });
         this.resignationData.reload();
       },
-      ['الاستقالة وصلت لمديرك والموارد البشرية.', 'Your manager and HR have your resignation.'],
+      ['وصلت الاستقالة إلى مديرك والموارد البشرية.', 'Your manager and HR have your resignation.'],
     );
   }
 
   protected withdraw(r: Resignation): Promise<void> | void {
-    if (!confirm(this.i18n.t('تسحب الاستقالة؟ مديرك والموارد البشرية هيعرفوا.', 'Withdraw your resignation? Your manager and HR will be told.'))) return;
+    if (!confirm(this.i18n.t('سحب الاستقالة؟ سيعلم مديرك والموارد البشرية.', 'Withdraw your resignation? Your manager and HR will be told.'))) return;
     return this.act(
       async () => {
         await this.api.post(`/resignations/${r.id}/withdraw`);
         this.resignationData.reload();
       },
-      ['الاستقالة اتسحبت.', 'Your resignation was withdrawn.'],
+      ['تم سحب الاستقالة.', 'Your resignation was withdrawn.'],
     );
   }
 

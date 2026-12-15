@@ -20,7 +20,7 @@ import type { LeaveBalance } from '../core/models';
       </header>
 
       <div class="alert info">
-        {{ 'الأرصدة بتتحسب تلقائي حسب قانون العمل المصري ومدة خدمة الموظف وسنه: 15 يوم أول سنة، 21 بعدها، 30 بعد 10 سنين خدمة أو سن 50، و45 لذوي الإعاقة. العارضة بتتخصم من السنوية.' | t: 'Balances follow Egyptian labour law, service and age: 15 days in the first year, 21 after, 30 after 10 years or from age 50, 45 with a disability. Casual leave comes out of annual leave.' }}
+        {{ 'تُحسب الأرصدة تلقائيًا وفقًا لقانون العمل المصري ومدة خدمة الموظف وعمره: 15 يومًا في السنة الأولى، و21 بعدها، و30 بعد 10 سنوات خدمة أو سن 50، و45 لذوي الإعاقة. تُخصم العارضة من السنوية.' | t: 'Balances follow Egyptian labour law, service and age: 15 days in the first year, 21 after, 30 after 10 years or from age 50, 45 with a disability. Casual leave comes out of annual leave.' }}
       </div>
 
       <section class="card">
@@ -38,7 +38,7 @@ import type { LeaveBalance } from '../core/models';
               <th>{{ 'الموظف' | t: 'Employee' }}</th>
               <th class="end">{{ 'المستحق' | t: 'Entitled' }}</th>
               <th class="end">{{ 'المستخدم' | t: 'Used' }}</th>
-              <th class="end">{{ 'مستني موافقة' | t: 'Pending' }}</th>
+              <th class="end">{{ 'بانتظار الموافقة' | t: 'Pending' }}</th>
               <th>{{ 'المتبقي' | t: 'Remaining' }}</th>
               <th class="end">{{ 'العارضة' | t: 'Casual' }}</th>
               <th class="end">{{ 'المرضية المستخدمة' | t: 'Sick used' }}</th>
@@ -65,7 +65,7 @@ import type { LeaveBalance } from '../core/models';
                   <td class="end">{{ b.sickDaysUsed ?? 0 }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="7" class="empty">{{ balances.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش موظفين' | t: 'No employees') }}</td></tr>
+                <tr><td colspan="7" class="empty">{{ balances.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا يوجد موظفون' | t: 'No employees') }}</td></tr>
               }
             </tbody>
           </table>

@@ -9,9 +9,9 @@ import type { DeductionWarning, Employee, Loan, Penalty } from '../core/models';
 type Tab = 'loans' | 'penalties';
 
 const WARNING_TEXT: Record<DeductionWarning['code'], [string, string]> = {
-  LOAN_OVER_10_PERCENT: ['القسط أكتر من 10% من المرتب، والقانون بيحدد اللي يتخصم للسلف كل شهر', 'The instalment is over 10% of the wage; the law limits monthly loan deductions'],
-  NOT_INVESTIGATED: ['لازم الموظف يتبلّغ كتابة ويتسمع قبل الجزاء', 'The employee must be told in writing and heard before a penalty'],
-  PENALTY_OVER_MONTH_LIMIT: ['جزاءات الشهر عدّت أجر 5 أيام، وكشف الرواتب هياخد 5 أيام بس', "This month's penalties exceed 5 days' wage; payroll takes 5 days at most"],
+  LOAN_OVER_10_PERCENT: ['القسط أكثر من 10% من الراتب، والقانون يحدد ما يُخصم للسلف كل شهر', 'The instalment is over 10% of the wage; the law limits monthly loan deductions'],
+  NOT_INVESTIGATED: ['يجب إبلاغ الموظف كتابةً وسماع أقواله قبل الجزاء', 'The employee must be told in writing and heard before a penalty'],
+  PENALTY_OVER_MONTH_LIMIT: ['تجاوزت جزاءات الشهر أجر 5 أيام، وسيأخذ كشف الرواتب 5 أيام فقط', "This month's penalties exceed 5 days' wage; payroll takes 5 days at most"],
 };
 
 function thisMonth(): string {
@@ -28,7 +28,7 @@ function thisMonth(): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'السلف والجزاءات' | t: 'Loans and penalties' }}</h1>
-          <span class="caption">{{ 'بتتخصم لوحدها في كشف رواتب الشهر بعد الضريبة' | t: 'Taken automatically by the month’s payroll, after tax' }}</span>
+          <span class="caption">{{ 'تُخصم تلقائيًا في كشف رواتب الشهر بعد الضريبة' | t: 'Taken automatically by the month’s payroll, after tax' }}</span>
         </div>
         <div class="actions">
           @if (tab() === 'loans') {
@@ -71,8 +71,8 @@ function thisMonth(): string {
                 <th class="end">{{ 'المبلغ' | t: 'Amount' }}</th>
                 <th class="end">{{ 'القسط' | t: 'Instalment' }}</th>
                 <th>{{ 'من شهر' | t: 'From' }}</th>
-                <th class="end">{{ 'اتخصم' | t: 'Taken' }}</th>
-                <th class="end">{{ 'الباقي' | t: 'Left' }}</th>
+                <th class="end">{{ 'تم الخصم' | t: 'Taken' }}</th>
+                <th class="end">{{ 'المتبقي' | t: 'Left' }}</th>
                 <th></th>
               </tr></thead>
               <tbody>
@@ -87,21 +87,21 @@ function thisMonth(): string {
                     <td>{{ l.startPeriod | d: 'month' }}</td>
                     <td class="end">
                       {{ l.paid | money }}
-                      @if (l.pending) { <div class="caption">+ {{ l.pending | money }} {{ 'في كشف رواتب مش معتمد' | t: 'in a draft run' }}</div> }
+                      @if (l.pending) { <div class="caption">+ {{ l.pending | money }} {{ 'في كشف رواتب غير معتمد' | t: 'in a draft run' }}</div> }
                     </td>
                     <td class="end strong">{{ l.remaining | money }}</td>
                     <td class="end">
                       @if (l.status === 'cancelled') {
-                        <span class="badge">{{ 'اتوقفت' | t: 'Stopped' }}</span>
+                        <span class="badge">{{ 'متوقفة' | t: 'Stopped' }}</span>
                       } @else if (!l.remaining) {
-                        <span class="badge success">{{ 'اتسددت' | t: 'Paid off' }}</span>
+                        <span class="badge success">{{ 'تم السداد' | t: 'Paid off' }}</span>
                       } @else {
-                        <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelLoan(l)">{{ 'وقّفها' | t: 'Stop' }}</button>
+                        <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelLoan(l)">{{ 'أوقفها' | t: 'Stop' }}</button>
                       }
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="8" class="empty">{{ loans.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش سلف' | t: 'No loans') }}</td></tr>
+                  <tr><td colspan="8" class="empty">{{ loans.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد سلف' | t: 'No loans') }}</td></tr>
                 }
               </tbody>
             </table>
@@ -134,26 +134,26 @@ function thisMonth(): string {
                       @if (p.days) { {{ p.days }} {{ 'يوم' | t: 'days' }} } @else { {{ p.amount | money }} }
                     </td>
                     <td>
-                      @if (p.investigated) { <span class="badge success">{{ 'اتسمع' | t: 'Heard' }}</span> }
-                      @else { <span class="badge warning">{{ 'من غير تحقيق' | t: 'Not heard' }}</span> }
+                      @if (p.investigated) { <span class="badge success">{{ 'تم سماع أقواله' | t: 'Heard' }}</span> }
+                      @else { <span class="badge warning">{{ 'بدون تحقيق' | t: 'Not heard' }}</span> }
                     </td>
                     <td class="end">
                       @if (p.status === 'cancelled') {
-                        <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span>
+                        <span class="badge">{{ 'ملغي' | t: 'Cancelled' }}</span>
                       } @else if (p.locked) {
-                        <span class="caption">{{ 'كشف الرواتب اتعمد' | t: 'Payroll approved' }}</span>
+                        <span class="caption">{{ 'تم اعتماد كشف الرواتب' | t: 'Payroll approved' }}</span>
                       } @else {
                         <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="cancelPenalty(p)">{{ 'إلغاء' | t: 'Cancel' }}</button>
                       }
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="6" class="empty">{{ penalties.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش جزاءات في الشهر ده' | t: 'No penalties this month') }}</td></tr>
+                  <tr><td colspan="6" class="empty">{{ penalties.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد جزاءات في هذا الشهر' | t: 'No penalties this month') }}</td></tr>
                 }
               </tbody>
             </table>
           </div>
-          <p class="caption">{{ 'القانون: الجزاء بعد إبلاغ الموظف كتابة وسماع أقواله، ومايزيدش اللي يتخصم في الشهر عن أجر 5 أيام.' | t: 'The law: a penalty follows written notice and hearing the employee, and no more than 5 days’ wage is deducted in a month.' }}</p>
+          <p class="caption">{{ 'القانون: يكون الجزاء بعد إبلاغ الموظف كتابةً وسماع أقواله، ولا يزيد ما يُخصم في الشهر على أجر 5 أيام.' | t: 'The law: a penalty follows written notice and hearing the employee, and no more than 5 days’ wage is deducted in a month.' }}</p>
         </section>
       }
     </div>
@@ -163,13 +163,13 @@ function thisMonth(): string {
         <h2 class="h3">{{ 'سلفة جديدة' | t: 'New loan or advance' }}</h2>
         <label class="field"><span class="label">{{ 'الموظف' | t: 'Employee' }}</span>
           <select class="input" name="le" required [(ngModel)]="loan.employeeId">
-            <option value="" disabled>{{ 'اختار' | t: 'Choose' }}</option>
+            <option value="" disabled>{{ 'اختر' | t: 'Choose' }}</option>
             @for (e of active(); track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}</option> }
           </select>
         </label>
         <div class="chips" role="radiogroup">
           <button class="chip" type="button" [attr.aria-pressed]="loan.kind === 'loan'" (click)="loan.kind = 'loan'">{{ 'بأقساط' | t: 'In instalments' }}</button>
-          <button class="chip" type="button" [attr.aria-pressed]="loan.kind === 'advance'" (click)="loan.kind = 'advance'">{{ 'مقدّم من المرتب (مرة واحدة)' | t: 'Salary advance (one deduction)' }}</button>
+          <button class="chip" type="button" [attr.aria-pressed]="loan.kind === 'advance'" (click)="loan.kind = 'advance'">{{ 'مقدّم من الراتب (مرة واحدة)' | t: 'Salary advance (one deduction)' }}</button>
         </div>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'المبلغ (ج.م)' | t: 'Amount (EGP)' }}</span><input class="input ltr" type="number" min="1" step="0.01" name="la" required [(ngModel)]="loan.amount" /></label>
@@ -195,13 +195,13 @@ function thisMonth(): string {
         <h2 class="h3">{{ 'جزاء جديد' | t: 'New penalty' }}</h2>
         <label class="field"><span class="label">{{ 'الموظف' | t: 'Employee' }}</span>
           <select class="input" name="pe" required [(ngModel)]="penalty.employeeId">
-            <option value="" disabled>{{ 'اختار' | t: 'Choose' }}</option>
+            <option value="" disabled>{{ 'اختر' | t: 'Choose' }}</option>
             @for (e of active(); track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}</option> }
           </select>
         </label>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'تاريخ المخالفة' | t: 'Date of the incident' }}</span><input class="input" type="date" name="pd" required [(ngModel)]="penalty.incidentDate" /></label>
-          <label class="field"><span class="label">{{ 'يتخصم في كشف رواتب' | t: 'Deduct in payroll of' }}</span><input class="input" type="month" name="pp" [(ngModel)]="penalty.period" /></label>
+          <label class="field"><span class="label">{{ 'يُخصم في كشف رواتب' | t: 'Deduct in payroll of' }}</span><input class="input" type="month" name="pp" [(ngModel)]="penalty.period" /></label>
         </div>
         <label class="field"><span class="label">{{ 'السبب' | t: 'Reason' }}</span><input class="input" name="pr" required minlength="3" maxlength="500" [(ngModel)]="penalty.reason" /></label>
         <div class="chips" role="radiogroup">
@@ -213,7 +213,7 @@ function thisMonth(): string {
         } @else {
           <label class="field"><span class="label">{{ 'المبلغ (ج.م)' | t: 'Amount (EGP)' }}</span><input class="input ltr" type="number" min="1" step="0.01" name="pam" required [(ngModel)]="penalty.amount" /></label>
         }
-        <label class="check"><input type="checkbox" name="pi" [(ngModel)]="penalty.investigated" />{{ 'الموظف اتبلّغ كتابة واتسمعت أقواله' | t: 'The employee was told in writing and heard' }}</label>
+        <label class="check"><input type="checkbox" name="pi" [(ngModel)]="penalty.investigated" />{{ 'تم إبلاغ الموظف كتابةً وسماع أقواله' | t: 'The employee was told in writing and heard' }}</label>
         @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
         <div class="row-end">
           <button class="btn" type="button" (click)="penaltyDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
@@ -321,7 +321,7 @@ export class Deductions {
   }
 
   protected async cancelLoan(l: Loan): Promise<void> {
-    if (!confirm(this.i18n.t(`توقف سلفة ${l.employeeName}؟ الباقي (${l.remaining}) مش هيتخصم.`, `Stop ${l.employeeName}'s loan? The rest (${l.remaining}) will not be deducted.`))) return;
+    if (!confirm(this.i18n.t(`إيقاف سلفة ${l.employeeName}؟ لن يُخصم المتبقي (${l.remaining}).`, `Stop ${l.employeeName}'s loan? The rest (${l.remaining}) will not be deducted.`))) return;
     await this.act(async () => {
       await this.api.post(`/loans/${l.id}/cancel`);
       this.loans.reload();

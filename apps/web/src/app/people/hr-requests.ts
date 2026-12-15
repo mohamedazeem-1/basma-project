@@ -20,7 +20,7 @@ type Filter = 'pending' | 'all';
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'طلبات الموظفين' | t: 'Employee requests' }}</h1>
-          <span class="caption">{{ 'الخطابات بتطلع جاهزة للطباعة بالأرقام وقت إصدارها' | t: 'Letters come out ready to print, with the figures as of when they are issued' }}</span>
+          <span class="caption">{{ 'تصدر الخطابات جاهزة للطباعة بالأرقام وقت إصدارها' | t: 'Letters come out ready to print, with the figures as of when they are issued' }}</span>
         </div>
         <div class="actions"><button class="btn primary" type="button" (click)="openNew()">{{ '+ خطاب لموظف' | t: '+ Letter for an employee' }}</button></div>
       </header>
@@ -30,7 +30,7 @@ type Filter = 'pending' | 'all';
       <section class="card">
         <div class="toolbar">
           <div class="chips" role="group">
-            <button class="chip" type="button" [attr.aria-pressed]="filter() === 'pending'" (click)="filter.set('pending')">{{ 'مستنية' | t: 'Waiting' }}</button>
+            <button class="chip" type="button" [attr.aria-pressed]="filter() === 'pending'" (click)="filter.set('pending')">{{ 'معلّق' | t: 'Waiting' }}</button>
             <button class="chip" type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">{{ 'الكل' | t: 'All' }}</button>
           </div>
         </div>
@@ -55,25 +55,25 @@ type Filter = 'pending' | 'all';
                   <td>{{ r.createdAt | d: 'date' }}</td>
                   <td>
                     @switch (r.status) {
-                      @case ('pending') { <span class="badge warning">{{ 'مستني' | t: 'Waiting' }}</span> }
-                      @case ('done') { <span class="badge success">{{ 'اتعمل' | t: 'Done' }}</span> }
-                      @case ('rejected') { <span class="badge danger">{{ 'اترفض' | t: 'Declined' }}</span> }
-                      @default { <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span> }
+                      @case ('pending') { <span class="badge warning">{{ 'قيد الانتظار' | t: 'Waiting' }}</span> }
+                      @case ('done') { <span class="badge success">{{ 'صدر' | t: 'Done' }}</span> }
+                      @case ('rejected') { <span class="badge danger">{{ 'مرفوض' | t: 'Declined' }}</span> }
+                      @default { <span class="badge">{{ 'ملغي' | t: 'Cancelled' }}</span> }
                     }
                     @if (r.decisionNote) { <div class="caption">{{ r.decisionNote }}</div> }
                   </td>
                   <td class="end nowrap">
                     @if (r.status === 'pending') {
-                      <button class="btn primary sm" type="button" [disabled]="busy()" (click)="issue(r)">{{ r.type === 'other' ? ('اتعمل' | t: 'Mark done') : ('أصدر الخطاب' | t: 'Issue letter') }}</button>
+                      <button class="btn primary sm" type="button" [disabled]="busy()" (click)="issue(r)">{{ r.type === 'other' ? ('صدر' | t: 'Mark done') : ('أصدر الخطاب' | t: 'Issue letter') }}</button>
                       <button class="btn ghost sm" type="button" [disabled]="busy()" (click)="reject(r)">{{ 'ارفض' | t: 'Decline' }}</button>
                     } @else if (r.hasLetter) {
-                      <button class="btn sm" type="button" (click)="open(r)">{{ 'اطبع' | t: 'Print' }}</button>
+                      <button class="btn sm" type="button" (click)="open(r)">{{ 'طباعة' | t: 'Print' }}</button>
                       <app-pdf-button [small]="true" [make]="pdf" [of]="r" />
                     }
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="empty">{{ list.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش طلبات' | t: 'No requests') }}</td></tr>
+                <tr><td colspan="6" class="empty">{{ list.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد طلبات' | t: 'No requests') }}</td></tr>
               }
             </tbody>
           </table>
@@ -86,8 +86,8 @@ type Filter = 'pending' | 'all';
         <h2 class="h3">{{ 'خطاب لموظف' | t: 'Letter for an employee' }}</h2>
         <label class="field"><span class="label">{{ 'الموظف' | t: 'Employee' }}</span>
           <select class="input" name="e" required [(ngModel)]="form.employeeId">
-            <option value="" disabled>{{ 'اختار' | t: 'Choose' }}</option>
-            @for (e of employees.value() ?? []; track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}@if (e.status !== 'active') { ({{ 'ساب الشغل' | t: 'left' }}) }</option> }
+            <option value="" disabled>{{ 'اختر' | t: 'Choose' }}</option>
+            @for (e of employees.value() ?? []; track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}@if (e.status !== 'active') { ({{ 'ترك العمل' | t: 'left' }}) }</option> }
           </select>
         </label>
         <div class="form-grid">
@@ -170,7 +170,7 @@ export class HrRequests {
   }
 
   protected async reject(r: HrRequest): Promise<void> {
-    const note = prompt(this.i18n.t('سبب الرفض (هيوصل للموظف)', 'Reason (the employee will see it)'));
+    const note = prompt(this.i18n.t('سبب الرفض (سيصل للموظف)', 'Reason (the employee will see it)'));
     if (note === null) return;
     await this.act(() => this.api.post(`/requests/${r.id}/reject`, note ? { note } : {}));
   }

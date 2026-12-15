@@ -51,7 +51,7 @@ function route(link: string | null): string | null {
     <div #panel popover="manual" class="panel card" role="dialog" [attr.aria-label]="'الإشعارات' | t: 'Notifications'">
         <div class="head">
           <strong>{{ 'الإشعارات' | t: 'Notifications' }}</strong>
-          @if (unread()) { <button type="button" class="link" (click)="readAll()">{{ 'علّم الكل مقروء' | t: 'Mark all read' }}</button> }
+          @if (unread()) { <button type="button" class="link" (click)="readAll()">{{ 'تحديد الكل كمقروء' | t: 'Mark all read' }}</button> }
         </div>
         <ul>
           @for (n of items(); track n.id) {
@@ -63,7 +63,7 @@ function route(link: string | null): string | null {
               </button>
             </li>
           } @empty {
-            <li class="none">{{ 'مفيش إشعارات' | t: 'No notifications' }}</li>
+            <li class="none">{{ 'لا توجد إشعارات' | t: 'No notifications' }}</li>
           }
         </ul>
     </div>

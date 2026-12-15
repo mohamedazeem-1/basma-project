@@ -16,14 +16,14 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
     <app-auth-layout>
       <form (ngSubmit)="submit()" #f="ngForm">
         <h2>{{ 'سجّل شركتك' | t: 'Register your company' }}</h2>
-        <span class="sub">{{ 'هتبقى صاحب الحساب وتقدر تضيف فريقك بعدين' | t: 'You will own the account and can add your team later' }}</span>
-        <span class="trial">{{ site.free() ? i18n.t('مجاني بكل المميزات في فترة الإطلاق، من غير كارت.', 'Free with every feature during the launch period, no card needed.') : i18n.t('14 يوم تجربة مجانية للباقة الاحترافية، من غير كارت.', '14-day free trial of the Pro plan, no card needed.') }}</span>
+        <span class="sub">{{ 'ستكون صاحب الحساب ويمكنك إضافة فريقك لاحقًا' | t: 'You will own the account and can add your team later' }}</span>
+        <span class="trial">{{ site.free() ? i18n.t('مجاني بكل المميزات في فترة الإطلاق، بدون بطاقة دفع.', 'Free with every feature during the launch period, no card needed.') : i18n.t('14 يومًا تجربة مجانية للباقة الاحترافية، بدون بطاقة دفع.', '14-day free trial of the Pro plan, no card needed.') }}</span>
         <label class="field">
-          <span class="label">{{ 'اسم الشركة بالعربي' | t: 'Company name (Arabic)' }}</span>
+          <span class="label">{{ 'اسم الشركة بالعربية' | t: 'Company name (Arabic)' }}</span>
           <input class="input" name="companyName" required minlength="2" [(ngModel)]="companyName" />
         </label>
         <label class="field">
-          <span class="label">{{ 'اسم الشركة بالإنجليزي' | t: 'Company name (English)' }}</span>
+          <span class="label">{{ 'اسم الشركة بالإنجليزية' | t: 'Company name (English)' }}</span>
           <input class="input ltr" name="companyNameEn" [(ngModel)]="companyNameEn" />
         </label>
         <label class="field">
@@ -37,15 +37,15 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
         <label class="field">
           <span class="label">{{ 'كلمة المرور' | t: 'Password' }}</span>
           <input class="input" type="password" name="password" autocomplete="new-password" required minlength="10" [(ngModel)]="password" />
-          <span class="hint">{{ '10 حروف على الأقل' | t: 'At least 10 characters' }}</span>
+          <span class="hint">{{ '10 أحرف على الأقل' | t: 'At least 10 characters' }}</span>
         </label>
         <label class="check terms">
           <input type="checkbox" name="acceptTerms" required [(ngModel)]="acceptTerms" />
           <span>
-            {{ 'موافق على' | t: 'I agree to the' }}
+            {{ 'أوافق على' | t: 'I agree to the' }}
             <a routerLink="/terms" target="_blank">{{ 'شروط الاستخدام' | t: 'terms of service' }}</a>
             {{ 'و' | t: 'and the' }}
-            <a routerLink="/privacy" target="_blank">{{ 'سياسة الخصوصية' | t: 'privacy policy' }}</a>{{ '، وإني مفوّض أوافق نيابة عن الشركة.' | t: ', and I may agree on the company’s behalf.' }}
+            <a routerLink="/privacy" target="_blank">{{ 'سياسة الخصوصية' | t: 'privacy policy' }}</a>{{ '، وأنني مفوّض بالموافقة نيابة عن الشركة.' | t: ', and I may agree on the company’s behalf.' }}
           </span>
         </label>
         @if (error()) {
@@ -53,7 +53,7 @@ import { AUTH_FORM_STYLES, AuthLayout } from './auth-layout';
         }
         <button class="btn primary block" type="submit" [disabled]="busy() || f.invalid">{{ 'ابدأ' | t: 'Get started' }}</button>
         <span class="switch">
-          {{ 'عندك حساب؟' | t: 'Already have an account?' }} <a routerLink="/login">{{ 'دخول' | t: 'Sign in' }}</a>
+          {{ 'لديك حساب؟' | t: 'Already have an account?' }} <a routerLink="/login">{{ 'دخول' | t: 'Sign in' }}</a>
         </span>
       </form>
     </app-auth-layout>

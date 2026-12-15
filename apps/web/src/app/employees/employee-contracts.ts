@@ -9,9 +9,9 @@ import { ASSET_CATEGORY, CONTRACT_PATTERN, CONTRACT_TERM, RETURN_CONDITION } fro
 import type { AssetHolding, Contract, Employee } from '../core/models';
 
 const WARNING: Record<string, [string, string]> = {
-  PROBATION_OVER_3_MONTHS: ['فترة الاختبار مينفعش تزيد عن 3 شهور', 'Probation cannot exceed 3 months'],
-  PROBATION_REPEATED: ['مينفعش الموظف يتحط تحت الاختبار مرتين عند نفس صاحب العمل', 'An employee cannot be on probation twice with the same employer'],
-  FIXED_TERM_RENEWED: ['تجديد عقد محدد المدة: راجع عدد مرات التجديد قبل ما يبقى غير محدد المدة', 'Renewing a fixed-term contract: check how many renewals are allowed before it becomes indefinite'],
+  PROBATION_OVER_3_MONTHS: ['لا يجوز أن تزيد فترة الاختبار على 3 أشهر', 'Probation cannot exceed 3 months'],
+  PROBATION_REPEATED: ['لا يجوز وضع الموظف تحت الاختبار مرتين لدى نفس صاحب العمل', 'An employee cannot be on probation twice with the same employer'],
+  FIXED_TERM_RENEWED: ['تجديد عقد محدد المدة: راجع عدد مرات التجديد قبل أن يصبح غير محدد المدة', 'Renewing a fixed-term contract: check how many renewals are allowed before it becomes indefinite'],
 };
 
 /** Employee profile → contract and assets. */
@@ -35,7 +35,7 @@ const WARNING: Record<string, [string, string]> = {
           <thead><tr>
             <th>{{ 'النوع' | t: 'Type' }}</th>
             <th>{{ 'من' | t: 'From' }}</th>
-            <th>{{ 'لحد' | t: 'To' }}</th>
+            <th>{{ 'حتى' | t: 'To' }}</th>
             <th>{{ 'الاختبار' | t: 'Probation' }}</th>
             <th class="end">{{ 'الأجر' | t: 'Pay' }}</th>
             <th></th>
@@ -48,12 +48,12 @@ const WARNING: Record<string, [string, string]> = {
                 </td>
                 <td>{{ c.startDate | d: 'date' }}</td>
                 <td>@if (c.endDate) { <span [class.warn]="c.status === 'active' && soon(c.endDate)">{{ c.endDate | d: 'date' }}</span> } @else { — }</td>
-                <td>@if (c.probationEnds) { {{ 'لحد' | t: 'until' }} {{ c.probationEnds | d: 'date' }} } @else { — }</td>
+                <td>@if (c.probationEnds) { {{ 'حتى' | t: 'until' }} {{ c.probationEnds | d: 'date' }} } @else { — }</td>
                 <td class="end">{{ c.basicSalary + c.allowances | money }}</td>
-                <td class="end" style="white-space: nowrap"><button class="btn ghost sm" type="button" (click)="print(c)">{{ 'اطبع' | t: 'Print' }}</button> <app-pdf-button [small]="true" [make]="pdf" [of]="c" /></td>
+                <td class="end" style="white-space: nowrap"><button class="btn ghost sm" type="button" (click)="print(c)">{{ 'طباعة' | t: 'Print' }}</button> <app-pdf-button [small]="true" [make]="pdf" [of]="c" /></td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="empty">{{ 'مفيش عقد متسجل' | t: 'No contract on file' }}</td></tr>
+              <tr><td colspan="6" class="empty">{{ 'لا يوجد عقد مسجّل' | t: 'No contract on file' }}</td></tr>
             }
           </tbody>
         </table>
@@ -67,7 +67,7 @@ const WARNING: Record<string, [string, string]> = {
           <thead><tr>
             <th>{{ 'العهدة' | t: 'Asset' }}</th>
             <th>{{ 'استلمها' | t: 'Received' }}</th>
-            <th>{{ 'رجّعها' | t: 'Returned' }}</th>
+            <th>{{ 'أرجعها' | t: 'Returned' }}</th>
           </tr></thead>
           <tbody>
             @for (h of assets.value() ?? []; track h.assignmentId) {
@@ -76,13 +76,13 @@ const WARNING: Record<string, [string, string]> = {
                 <td>{{ h.assignedOn | d: 'date' }}
                   @if (!h.returnedOn) {
                     @if (h.acknowledgedAt) { <div class="caption ok">{{ 'أكّد الاستلام' | t: 'Confirmed' }} {{ h.acknowledgedAt | d: 'date' }}</div> }
-                    @else { <div class="caption warn">{{ 'لسه ماأكّدش' | t: 'Not confirmed yet' }}</div> }
+                    @else { <div class="caption warn">{{ 'لم يؤكد بعد' | t: 'Not confirmed yet' }}</div> }
                   }
                 </td>
-                <td>@if (h.returnedOn) { {{ h.returnedOn | d: 'date' }} · {{ condition(h) }} @if (h.returnNote) { <div class="caption">{{ h.returnNote }}</div> } } @else { <span class="badge warning">{{ 'معاه' | t: 'Holding' }}</span> }</td>
+                <td>@if (h.returnedOn) { {{ h.returnedOn | d: 'date' }} · {{ condition(h) }} @if (h.returnNote) { <div class="caption">{{ h.returnNote }}</div> } } @else { <span class="badge warning">{{ 'معه' | t: 'Holding' }}</span> }</td>
               </tr>
             } @empty {
-              <tr><td colspan="3" class="empty">{{ 'مفيش عهد' | t: 'No assets' }}</td></tr>
+              <tr><td colspan="3" class="empty">{{ 'لا توجد عُهد' | t: 'No assets' }}</td></tr>
             }
           </tbody>
         </table>
@@ -105,15 +105,15 @@ const WARNING: Record<string, [string, string]> = {
           @if (form.term === 'fixed') {
             <label class="field"><span class="label">{{ 'ينتهي' | t: 'Ends' }}</span><input class="input" type="date" name="e" required [(ngModel)]="form.endDate" /></label>
           }
-          <label class="field"><span class="label">{{ 'فترة الاختبار (شهور)' | t: 'Probation (months)' }}</span><input class="input ltr" type="number" min="0" max="6" name="p" required [(ngModel)]="form.probationMonths" /></label>
+          <label class="field"><span class="label">{{ 'فترة الاختبار (أشهر)' | t: 'Probation (months)' }}</span><input class="input ltr" type="number" min="0" max="6" name="p" required [(ngModel)]="form.probationMonths" /></label>
           @if (form.pattern === 'part_time') {
             <label class="field"><span class="label">{{ 'ساعات في الأسبوع' | t: 'Hours a week' }}</span><input class="input ltr" type="number" min="1" max="48" name="h" required [(ngModel)]="form.weeklyHours" /></label>
           }
         </div>
         @if (form.pattern === 'remote') {
-          <p class="caption">{{ 'الموظف عن بُعد بيسجّل حضوره من غير ما يكون في نطاق المكتب.' | t: 'A remote employee checks in without being in the office area.' }}</p>
+          <p class="caption">{{ 'الموظف عن بُعد يسجّل حضوره دون أن يكون في نطاق المكتب.' | t: 'A remote employee checks in without being in the office area.' }}</p>
         }
-        <p class="caption">{{ 'الأجر والوظيفة بيتاخدوا من ملف الموظف الحالي.' | t: 'Pay and job title are taken from the employee’s current record.' }}</p>
+        <p class="caption">{{ 'يُؤخذ الأجر والوظيفة من ملف الموظف الحالي.' | t: 'Pay and job title are taken from the employee’s current record.' }}</p>
         <label class="field"><span class="label">{{ 'بنود إضافية' | t: 'Extra terms' }}</span><textarea class="input" name="n" rows="3" maxlength="2000" [(ngModel)]="form.notes"></textarea></label>
         @if (formError()) { <div class="alert danger" role="alert">{{ formError() }}</div> }
         <div class="row-end">

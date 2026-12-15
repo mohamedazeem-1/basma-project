@@ -42,12 +42,12 @@ interface ShiftForm {
 }
 
 const WARNING_TEXT: Record<ShiftWarning['code'], [string, string]> = {
-  WORK_OVER_8H: ['أكتر من 8 ساعات شغل في اليوم', 'More than 8 working hours a day'],
-  PRESENCE_OVER_10H: ['أكتر من 10 ساعات تواجد بالراحة', 'More than 10 hours on the premises'],
-  BREAK_TOO_SHORT: ['الراحة أقل من ساعة لشغل أكتر من 5 ساعات', 'Break under an hour for more than 5 hours of work'],
-  WEEK_OVER_48H: ['أكتر من 48 ساعة في الأسبوع', 'More than 48 hours a week'],
-  NO_WEEKLY_REST: ['مفيش يوم راحة في الأسبوع', 'No weekly rest day'],
-  SEVEN_DAYS_IN_A_ROW: ['7 أيام شغل ورا بعض من غير راحة', 'Seven working days in a row'],
+  WORK_OVER_8H: ['أكثر من 8 ساعات عمل في اليوم', 'More than 8 working hours a day'],
+  PRESENCE_OVER_10H: ['أكثر من 10 ساعات تواجد بالاستراحة', 'More than 10 hours on the premises'],
+  BREAK_TOO_SHORT: ['استراحة أقل من ساعة لعمل أكثر من 5 ساعات', 'Break under an hour for more than 5 hours of work'],
+  WEEK_OVER_48H: ['أكثر من 48 ساعة في الأسبوع', 'More than 48 hours a week'],
+  NO_WEEKLY_REST: ['لا يوجد يوم راحة في الأسبوع', 'No weekly rest day'],
+  SEVEN_DAYS_IN_A_ROW: ['7 أيام عمل متتالية بدون راحة', 'Seven working days in a row'],
 };
 
 /** Saturday on or before the date: Egyptian work weeks start on Saturday. */
@@ -81,7 +81,7 @@ function cairoToday(): string {
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'الدوام والورديات' | t: 'Shifts and holidays' }}</h1>
-          <span class="caption">{{ 'مين شغال إمتى، والإضافي والتأخير بيتحسبوا على أساسه' | t: 'Who works when; lateness and overtime are measured against it' }}</span>
+          <span class="caption">{{ 'من يعمل ومتى، ويُحسب الإضافي والتأخير على أساس ذلك' | t: 'Who works when; lateness and overtime are measured against it' }}</span>
         </div>
       </header>
 
@@ -100,15 +100,15 @@ function cairoToday(): string {
           <section class="card">
             <div class="toolbar">
               <div class="chips">
-                <button class="btn sm" type="button" (click)="moveWeek(-7)">{{ '‹ الأسبوع اللي فات' | t: '‹ Previous week' }}</button>
+                <button class="btn sm" type="button" (click)="moveWeek(-7)">{{ '‹ الأسبوع الماضي' | t: '‹ Previous week' }}</button>
                 <span class="strong">{{ week() | d: 'day' }} – {{ weekEnd() | d: 'date' }}</span>
-                <button class="btn sm" type="button" (click)="moveWeek(7)">{{ 'الأسبوع الجاي ›' | t: 'Next week ›' }}</button>
+                <button class="btn sm" type="button" (click)="moveWeek(7)">{{ 'الأسبوع القادم ›' | t: 'Next week ›' }}</button>
               </div>
               @if (pending().size) {
                 <div class="chips">
                   <span class="caption">{{ pending().size }} {{ 'تغيير' | t: 'changes' }}</span>
                   <button class="btn sm" type="button" (click)="discard()">{{ 'إلغاء' | t: 'Discard' }}</button>
-                  <button class="btn sm primary" type="button" [disabled]="busy()" (click)="saveRota()">{{ 'احفظ الجدول' | t: 'Save rota' }}</button>
+                  <button class="btn sm primary" type="button" [disabled]="busy()" (click)="saveRota()">{{ 'حفظ الجدول' | t: 'Save rota' }}</button>
                 </div>
               }
             </div>
@@ -151,12 +151,12 @@ function cairoToday(): string {
                       }
                     </tr>
                   } @empty {
-                    <tr><td [attr.colspan]="8" class="empty">{{ 'مفيش موظفين' | t: 'No employees' }}</td></tr>
+                    <tr><td [attr.colspan]="8" class="empty">{{ 'لا يوجد موظفون' | t: 'No employees' }}</td></tr>
                   }
                 </tbody>
               </table>
             </div>
-            <p class="caption">{{ 'تلقائي = الوردية الأساسية للموظف. اليوم اللي تغيّره هنا بيغلب عليها لليوم ده بس.' | t: 'Auto = the employee’s usual shift. A day changed here overrides it for that day only.' }}</p>
+            <p class="caption">{{ 'تلقائي = الوردية الأساسية للموظف. اليوم الذي تغيّره هنا له الأولوية في هذا اليوم فقط.' | t: 'Auto = the employee’s usual shift. A day changed here overrides it for that day only.' }}</p>
           </section>
         }
 
@@ -171,7 +171,7 @@ function cairoToday(): string {
                 <thead><tr>
                   <th>{{ 'الوردية' | t: 'Shift' }}</th>
                   <th>{{ 'المواعيد' | t: 'Hours' }}</th>
-                  <th>{{ 'أيام الشغل' | t: 'Working days' }}</th>
+                  <th>{{ 'أيام العمل' | t: 'Working days' }}</th>
                   <th>{{ 'الموظفين' | t: 'Employees' }}</th>
                   <th>{{ 'القانون' | t: 'Law check' }}</th>
                   <th></th>
@@ -179,23 +179,23 @@ function cairoToday(): string {
                 <tbody>
                   @for (s of shifts.value() ?? []; track s.id) {
                     <tr [class.muted]="!s.isActive">
-                      <td><strong>{{ s.name }}</strong>@if (!s.isActive) { <span class="badge tiny">{{ 'مقفولة' | t: 'Off' }}</span> }</td>
-                      <td class="ltr-cell">{{ s.startTime }}–{{ s.endTime }} <span class="caption">· {{ s.workHours }} {{ 'ساعة شغل' | t: 'h work' }} · {{ s.breakMinutes }} {{ 'د راحة' | t: 'min break' }}</span></td>
+                      <td><strong>{{ s.name }}</strong>@if (!s.isActive) { <span class="badge tiny">{{ 'مغلقة' | t: 'Off' }}</span> }</td>
+                      <td class="ltr-cell">{{ s.startTime }}–{{ s.endTime }} <span class="caption">· {{ s.workHours }} {{ 'ساعة عمل' | t: 'h work' }} · {{ s.breakMinutes }} {{ 'د راحة' | t: 'min break' }}</span></td>
                       <td>{{ daysLabel(s.workDays) }}</td>
                       <td>{{ s.employees }}</td>
                       <td>
                         @for (w of s.warnings; track w.code) { <span class="badge warning tiny">{{ warnText(w) }}</span> }
-                        @if (!s.warnings.length) { <span class="badge success tiny">{{ 'تمام' | t: 'OK' }}</span> }
+                        @if (!s.warnings.length) { <span class="badge success tiny">{{ 'تم' | t: 'OK' }}</span> }
                       </td>
                       <td>
                         @if (isHr()) {
                           <button class="btn ghost sm" type="button" (click)="openShift(s)">{{ 'تعديل' | t: 'Edit' }}</button>
-                          <button class="btn ghost sm" type="button" (click)="toggleShift(s)">{{ s.isActive ? ('اقفلها' | t: 'Turn off') : ('شغّلها' | t: 'Turn on') }}</button>
+                          <button class="btn ghost sm" type="button" (click)="toggleShift(s)">{{ s.isActive ? ('إيقافها' | t: 'Turn off') : ('تفعيلها' | t: 'Turn on') }}</button>
                         }
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="6" class="empty">{{ 'لسه مفيش ورديات. اللي مالهمش وردية بيشتغلوا بمواعيد الشركة من الإعدادات.' | t: 'No shifts yet. Employees without one work the company hours from settings.' }}</td></tr>
+                    <tr><td colspan="6" class="empty">{{ 'لا توجد ورديات بعد. من ليس لهم وردية يعملون بمواعيد الشركة من الإعدادات.' | t: 'No shifts yet. Employees without one work the company hours from settings.' }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -213,11 +213,11 @@ function cairoToday(): string {
               </div>
               @if (isHr() && missing() > 0) {
                 <button class="btn primary sm" type="button" [disabled]="busy()" (click)="importHolidays()">
-                  {{ i18n.t('ضيف العطلات المقترحة (' + missing() + ')', 'Add suggested holidays (' + missing() + ')') }}
+                  {{ i18n.t('إضافة العطلات المقترحة (' + missing() + ')', 'Add suggested holidays (' + missing() + ')') }}
                 </button>
               }
             </div>
-            <p class="caption">{{ 'الأعياد الهجرية تقديرية لحد ما يصدر قرار رئيس الوزراء، وساعات الحكومة بتنقل الإجازة للخميس. عدّلها لما القرار ينزل.' | t: 'Hijri holidays are estimates until the Cabinet decree; the government sometimes moves a holiday to a Thursday. Update them when the decree is out.' }}</p>
+            <p class="caption">{{ 'الأعياد الهجرية تقديرية حتى يصدر قرار رئيس الوزراء، وأحيانًا تنقل الحكومة الإجازة إلى الخميس. عدّلها عند صدور القرار.' | t: 'Hijri holidays are estimates until the Cabinet decree; the government sometimes moves a holiday to a Thursday. Update them when the decree is out.' }}</p>
             <div class="table-wrap">
               <table class="table">
                 <thead><tr><th>{{ 'التاريخ' | t: 'Date' }}</th><th>{{ 'المناسبة' | t: 'Holiday' }}</th><th></th><th></th></tr></thead>
@@ -229,14 +229,14 @@ function cairoToday(): string {
                       <td>@if (h.tentative) { <span class="badge warning tiny">{{ 'تقديري' | t: 'Estimated' }}</span> }</td>
                       <td>
                         @if (isHr()) {
-                          @if (h.tentative) { <button class="btn ghost sm" type="button" (click)="confirmHoliday(h)">{{ 'اتأكد بقرار' | t: 'Confirmed' }}</button> }
-                          <button class="btn ghost sm" type="button" (click)="editHoliday(h)">{{ 'غيّر التاريخ' | t: 'Move' }}</button>
-                          <button class="btn ghost-danger sm" type="button" (click)="removeHoliday(h)">{{ 'امسح' | t: 'Delete' }}</button>
+                          @if (h.tentative) { <button class="btn ghost sm" type="button" (click)="confirmHoliday(h)">{{ 'تأكيد بقرار' | t: 'Confirmed' }}</button> }
+                          <button class="btn ghost sm" type="button" (click)="editHoliday(h)">{{ 'تغيير التاريخ' | t: 'Move' }}</button>
+                          <button class="btn ghost-danger sm" type="button" (click)="removeHoliday(h)">{{ 'حذف' | t: 'Delete' }}</button>
                         }
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="4" class="empty">{{ 'مفيش عطلات متسجلة للسنة دي' | t: 'No holidays for this year yet' }}</td></tr>
+                    <tr><td colspan="4" class="empty">{{ 'لا توجد عطلات مسجّلة لهذه السنة' | t: 'No holidays for this year yet' }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -244,9 +244,9 @@ function cairoToday(): string {
             @if (isHr()) {
               <form class="add-holiday" (ngSubmit)="addHoliday()" #hf="ngForm">
                 <label class="field"><span class="label">{{ 'التاريخ' | t: 'Date' }}</span><input class="input" type="date" name="hd" required [(ngModel)]="newHoliday.date" /></label>
-                <label class="field"><span class="label">{{ 'الاسم بالعربي' | t: 'Name (Arabic)' }}</span><input class="input" name="ha" required [(ngModel)]="newHoliday.nameAr" /></label>
-                <label class="field"><span class="label">{{ 'الاسم بالإنجليزي' | t: 'Name (English)' }}</span><input class="input ltr" name="he" required [(ngModel)]="newHoliday.nameEn" /></label>
-                <button class="btn" type="submit" [disabled]="busy() || hf.invalid">{{ 'ضيف عطلة' | t: 'Add holiday' }}</button>
+                <label class="field"><span class="label">{{ 'الاسم بالعربية' | t: 'Name (Arabic)' }}</span><input class="input" name="ha" required [(ngModel)]="newHoliday.nameAr" /></label>
+                <label class="field"><span class="label">{{ 'الاسم بالإنجليزية' | t: 'Name (English)' }}</span><input class="input ltr" name="he" required [(ngModel)]="newHoliday.nameEn" /></label>
+                <button class="btn" type="submit" [disabled]="busy() || hf.invalid">{{ 'إضافة عطلة' | t: 'Add holiday' }}</button>
               </form>
             }
           </section>
@@ -257,22 +257,22 @@ function cairoToday(): string {
     <dialog #shiftDialog class="card dialog">
       <form (ngSubmit)="saveShift()" #sf="ngForm">
         <h2 class="h3">{{ form.id ? ('تعديل الوردية' | t: 'Edit shift') : ('وردية جديدة' | t: 'New shift') }}</h2>
-        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="name" required maxlength="80" [(ngModel)]="form.name" [placeholder]="'مثلاً: صباحي' | t: 'e.g. Morning'" /></label>
+        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="name" required maxlength="80" [(ngModel)]="form.name" [placeholder]="'مثلًا: صباحي' | t: 'e.g. Morning'" /></label>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'من' | t: 'Starts' }}</span><input class="input" type="time" name="st" required [(ngModel)]="form.startTime" (ngModelChange)="checkLater()" /></label>
-          <label class="field"><span class="label">{{ 'لحد' | t: 'Ends' }}</span><input class="input" type="time" name="en" required [(ngModel)]="form.endTime" (ngModelChange)="checkLater()" /></label>
+          <label class="field"><span class="label">{{ 'إلى' | t: 'Ends' }}</span><input class="input" type="time" name="en" required [(ngModel)]="form.endTime" (ngModelChange)="checkLater()" /></label>
           <label class="field"><span class="label">{{ 'الراحة (دقيقة)' | t: 'Break (minutes)' }}</span><input class="input ltr" type="number" min="0" max="240" name="br" required [(ngModel)]="form.breakMinutes" (ngModelChange)="checkLater()" /></label>
           <label class="field"><span class="label">{{ 'السماح (دقيقة)' | t: 'Grace (minutes)' }}</span><input class="input ltr" type="number" min="0" max="120" name="gr" required [(ngModel)]="form.graceMinutes" /></label>
         </div>
         <fieldset class="days">
-          <legend class="label">{{ 'أيام الشغل' | t: 'Working days' }}</legend>
+          <legend class="label">{{ 'أيام العمل' | t: 'Working days' }}</legend>
           @for (d of weekOrder; track d) {
             <label class="check"><input type="checkbox" [name]="'d' + d" [ngModel]="form.workDays.includes(d)" (ngModelChange)="toggleDay(d, $event)" />{{ i18n.t(weekdays[d]![0], weekdays[d]![1]) }}</label>
           }
         </fieldset>
         @if (check(); as c) {
           <div class="alert" [class.warning]="c.warnings.length" [class.success]="!c.warnings.length" role="status">
-            <strong>{{ c.workHours }} {{ 'ساعة شغل في اليوم' | t: 'working hours a day' }}</strong>
+            <strong>{{ c.workHours }} {{ 'ساعة عمل في اليوم' | t: 'working hours a day' }}</strong>
             @for (w of c.warnings; track w.code) { <div>{{ warnText(w) }}</div> }
             @if (!c.warnings.length) { <div>{{ 'متوافقة مع قانون العمل 14/2025' | t: 'Within Labour Law 14/2025' }}</div> }
           </div>
@@ -527,7 +527,7 @@ export class Schedule {
   }
 
   protected removeHoliday(h: Holiday): Promise<void> {
-    if (!window.confirm(this.i18n.t(`تمسح ${h.nameAr} (${h.date})؟`, `Delete ${h.nameEn} (${h.date})?`))) return Promise.resolve();
+    if (!window.confirm(this.i18n.t(`حذف ${h.nameAr} (${h.date})؟`, `Delete ${h.nameEn} (${h.date})?`))) return Promise.resolve();
     return this.run(async () => {
       await this.api.delete(`/holidays/${h.id}`);
       this.holidays.reload();

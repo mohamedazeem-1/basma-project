@@ -27,7 +27,7 @@ export const DOC_KIND: Record<DocumentKind, [string, string]> = {
   photos: ['صور شخصية', 'Photos'],
   bank: ['الحساب البنكي', 'Bank account'],
   contract: ['العقد', 'Contract'],
-  other: ['مستند تاني', 'Other'],
+  other: ['مستند آخر', 'Other'],
 };
 
 /** An employee's documents for HR: open, accept or send back, and add files (the contract, say). */
@@ -44,7 +44,7 @@ export const DOC_KIND: Record<DocumentKind, [string, string]> = {
             @for (k of kinds; track k) { <option [value]="k">{{ label(k) }}</option> }
           </select>
           <input #file class="input" type="file" accept="application/pdf,image/jpeg,image/png" [attr.aria-label]="'الملف' | t: 'File'" />
-          <button class="btn sm" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'ارفع' | t: 'Upload' }}</button>
+          <button class="btn sm" type="submit" [class.busy]="busy()" [disabled]="busy()">{{ 'رفع' | t: 'Upload' }}</button>
         </form>
       </div>
       @if (error()) {
@@ -74,9 +74,9 @@ export const DOC_KIND: Record<DocumentKind, [string, string]> = {
                 </td>
                 <td>
                   @switch (d.status) {
-                    @case ('approved') { <span class="badge success">{{ 'اتقبل' | t: 'Accepted' }}</span> }
-                    @case ('rejected') { <span class="badge danger">{{ 'اترفض' | t: 'Sent back' }}</span> }
-                    @default { <span class="badge warning">{{ 'محتاج مراجعة' | t: 'To review' }}</span> }
+                    @case ('approved') { <span class="badge success">{{ 'تم القبول' | t: 'Accepted' }}</span> }
+                    @case ('rejected') { <span class="badge danger">{{ 'مرفوض' | t: 'Sent back' }}</span> }
+                    @default { <span class="badge warning">{{ 'يحتاج مراجعة' | t: 'To review' }}</span> }
                   }
                   @if (d.reviewNote) { <div class="muted small">{{ d.reviewNote }}</div> }
                 </td>
@@ -84,21 +84,21 @@ export const DOC_KIND: Record<DocumentKind, [string, string]> = {
                   @if (d.status === 'pending') {
                     @if (rejecting() === d.id) {
                       <form class="reject" (ngSubmit)="review(d, 'rejected')">
-                        <input class="input" name="note" required maxlength="500" [(ngModel)]="note" [placeholder]="'إيه اللي محتاج يتعدّل؟' | t: 'What needs fixing?'" />
-                        <button class="btn sm" type="submit" [disabled]="!note.trim()">{{ 'ابعت' | t: 'Send' }}</button>
+                        <input class="input" name="note" required maxlength="500" [(ngModel)]="note" [placeholder]="'ما الذي يحتاج إلى تعديل؟' | t: 'What needs fixing?'" />
+                        <button class="btn sm" type="submit" [disabled]="!note.trim()">{{ 'إرسال' | t: 'Send' }}</button>
                         <button class="btn sm" type="button" (click)="rejecting.set(null)">{{ 'إلغاء' | t: 'Cancel' }}</button>
                       </form>
                     } @else {
                       <div class="row-actions">
-                        <button class="btn sm primary" type="button" (click)="review(d, 'approved')">{{ 'اقبل' | t: 'Accept' }}</button>
-                        <button class="btn sm" type="button" (click)="rejecting.set(d.id); note = ''">{{ 'رجّعه' | t: 'Send back' }}</button>
+                        <button class="btn sm primary" type="button" (click)="review(d, 'approved')">{{ 'قبول' | t: 'Accept' }}</button>
+                        <button class="btn sm" type="button" (click)="rejecting.set(d.id); note = ''">{{ 'إرجاع' | t: 'Send back' }}</button>
                       </div>
                     }
                   }
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="empty">{{ 'مفيش مستندات لسه' | t: 'No documents yet' }}</td></tr>
+              <tr><td colspan="4" class="empty">{{ 'لا توجد مستندات بعد' | t: 'No documents yet' }}</td></tr>
             }
           </tbody>
         </table>
@@ -145,7 +145,7 @@ export class EmployeeDocuments {
   protected async upload(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) {
-      this.error.set(this.i18n.t('اختار ملف PDF أو صورة', 'Choose a PDF or an image'));
+      this.error.set(this.i18n.t('اختر ملف PDF أو صورة', 'Choose a PDF or an image'));
       return;
     }
     const form = new FormData();

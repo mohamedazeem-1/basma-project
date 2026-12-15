@@ -31,7 +31,7 @@ export const pageLoadInterceptor: HttpInterceptorFn = (req, next) => {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (phase() !== 'off') {
-      <div class="page-loader" [class.beside-menu]="besideMenu()" [class.leaving]="phase() === 'leaving'" role="status" [attr.aria-label]="'بيحمّل' | t: 'Loading'">
+      <div class="page-loader" [class.beside-menu]="besideMenu()" [class.leaving]="phase() === 'leaving'" role="status" [attr.aria-label]="'جارٍ التحميل' | t: 'Loading'">
         <svg viewBox="8 18 48 40" aria-hidden="true">
           <g class="ridges">
             <path pathLength="1" d="M32 40 V50" /><path pathLength="1" d="M26 47 V40 A6 6 0 0 1 38 40 V43" />

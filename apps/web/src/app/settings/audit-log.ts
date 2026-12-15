@@ -15,7 +15,7 @@ const ENTITIES: Array<{ value: string; ar: string; en: string }> = [
   { value: 'penalty', ar: 'الجزاءات', en: 'Penalties' },
   { value: 'asset', ar: 'العهد', en: 'Assets' },
   { value: 'requisition', ar: 'طلبات الاحتياج', en: 'Requisitions' },
-  { value: 'task', ar: 'التاسكات', en: 'Tasks' },
+  { value: 'task', ar: 'المهام', en: 'Tasks' },
 ];
 
 /**
@@ -31,15 +31,15 @@ const ENTITIES: Array<{ value: string; ar: string; en: string }> = [
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'سجل التغييرات' | t: 'Audit log' }}</h1>
-          <span class="caption">{{ 'مين غيّر مرتب، أو اعتمد كشف رواتب، أو عدّل إعداد، أو نزّل بيانات موظف، وإمتى' | t: 'Who changed pay, approved payroll, edited settings or downloaded employee data, and when' }}</span>
+          <span class="caption">{{ 'من غيّر راتبًا، أو اعتمد كشف رواتب، أو عدّل إعدادًا، أو نزّل بيانات موظف، ومتى' | t: 'Who changed pay, approved payroll, edited settings or downloaded employee data, and when' }}</span>
         </div>
         @if (verify.value(); as v) {
           @if (v.ok) {
-            <span class="badge success" [title]="'كل سطر مربوط باللي قبله، ومفيش حاجة اتعدلت أو اتمسحت' | t: 'Each entry is chained to the one before; nothing was edited or removed'">
+            <span class="badge success" [title]="'كل سطر مرتبط بالسطر السابق، ولم يُعدَّل أو يُحذف شيء' | t: 'Each entry is chained to the one before; nothing was edited or removed'">
               <app-icon name="shield" [size]="14" /> {{ 'السجل سليم' | t: 'Log intact' }} · {{ v.checked }}
             </span>
           } @else {
-            <span class="badge danger">{{ 'في تعديل على السجل من بره النظام عند السطر' | t: 'Tampered with outside the app at entry' }} {{ v.brokenAt }}</span>
+            <span class="badge danger">{{ 'يوجد تعديل على السجل من خارج النظام عند السطر' | t: 'Tampered with outside the app at entry' }} {{ v.brokenAt }}</span>
           }
         }
       </header>
@@ -53,7 +53,7 @@ const ENTITIES: Array<{ value: string; ar: string; en: string }> = [
           </div>
           <div class="dates">
             <label class="field"><span class="label">{{ 'من' | t: 'From' }}</span><input class="input" type="date" [value]="from()" (change)="from.set($any($event.target).value)" /></label>
-            <label class="field"><span class="label">{{ 'لحد' | t: 'To' }}</span><input class="input" type="date" [value]="to()" (change)="to.set($any($event.target).value)" /></label>
+            <label class="field"><span class="label">{{ 'إلى' | t: 'To' }}</span><input class="input" type="date" [value]="to()" (change)="to.set($any($event.target).value)" /></label>
           </div>
         </div>
         <app-audit-trail [filter]="filter()" />

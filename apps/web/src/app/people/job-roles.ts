@@ -27,7 +27,7 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
         <div>
           <h1 class="h1">{{ 'الأدوار الوظيفية' | t: 'Job roles' }}</h1>
           <p class="muted">
-            {{ 'زي مطور أو كاتب محتوى. كل دور ممكن يضيف أسئلة لتقرير الموظف اليومي. الدور هنا مش صلاحية دخول.' | t: 'Such as developer or content writer. Each role can add questions to its people’s daily report. A job role is not a sign-in permission.' }}
+            {{ 'مثل مطوّر أو كاتب محتوى. يمكن لكل دور إضافة أسئلة لتقرير الموظف اليومي. الدور هنا ليس صلاحية دخول.' | t: 'Such as developer or content writer. Each role can add questions to its people’s daily report. A job role is not a sign-in permission.' }}
           </p>
         </div>
         <button class="btn primary" type="button" (click)="openEdit()">{{ '+ دور جديد' | t: '+ New role' }}</button>
@@ -59,7 +59,7 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
                   }
                 </ul>
               } @else {
-                <p class="muted small">{{ 'بس الملخص العادي.' | t: 'Just the usual summary.' }}</p>
+                <p class="muted small">{{ 'الملخص العادي فقط.' | t: 'Just the usual summary.' }}</p>
               }
 
               <div class="label">{{ i18n.t('الموظفين (' + r.members.length + ')', 'People (' + r.members.length + ')') }}</div>
@@ -67,13 +67,13 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
                 @for (m of r.members; track m.id) {
                   <span class="chip-static" [style.background]="color(r.color).bg" [style.color]="color(r.color).fg">{{ m.fullName }}</span>
                 } @empty {
-                  <span class="muted small">{{ 'مفيش حد لسه' | t: 'Nobody yet' }}</span>
+                  <span class="muted small">{{ 'لا يوجد أحد بعد' | t: 'Nobody yet' }}</span>
                 }
               </div>
-              <button class="btn sm" type="button" (click)="openMembers(r)">{{ 'اختار الموظفين' | t: 'Choose people' }}</button>
+              <button class="btn sm" type="button" (click)="openMembers(r)">{{ 'اختر الموظفين' | t: 'Choose people' }}</button>
             </section>
           } @empty {
-            <div class="card empty">{{ 'مفيش أدوار. ابدأ بدور زي «مطور» أو «كاتب محتوى».' | t: 'No roles yet. Start with one like “Developer” or “Content writer”.' }}</div>
+            <div class="card empty">{{ 'لا توجد أدوار. ابدأ بدور مثل «مطوّر» أو «كاتب محتوى».' | t: 'No roles yet. Start with one like “Developer” or “Content writer”.' }}</div>
           }
         </div>
       }
@@ -84,7 +84,7 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
         <h2 class="h3">{{ (draft().id ? 'تعديل الدور' : 'دور جديد') | t: (draft().id ? 'Edit role' : 'New role') }}</h2>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="name" required minlength="2" [(ngModel)]="draft().name" /></label>
-          <label class="field"><span class="label">{{ 'الاسم بالإنجليزي' | t: 'English name' }}</span><input class="input ltr" name="nameEn" [(ngModel)]="draft().nameEn" /></label>
+          <label class="field"><span class="label">{{ 'الاسم بالإنجليزية' | t: 'English name' }}</span><input class="input ltr" name="nameEn" [(ngModel)]="draft().nameEn" /></label>
         </div>
         <label class="field"><span class="label">{{ 'وصف' | t: 'Description' }}</span><input class="input" name="description" [(ngModel)]="draft().description" /></label>
         <div class="field">
@@ -97,15 +97,15 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
         </div>
 
         <div class="field">
-          <span class="label">{{ 'أسئلة زيادة في التقرير اليومي' | t: 'Extra questions in the daily report' }}</span>
+          <span class="label">{{ 'أسئلة إضافية في التقرير اليومي' | t: 'Extra questions in the daily report' }}</span>
           @for (f of draft().fields; track $index; let i = $index) {
             <div class="field-row">
-              <input class="input" [name]="'fl' + i" required [(ngModel)]="f.label" [placeholder]="'مثلًا: المقالات اللي اتكتبت' | t: 'e.g. Articles written'" />
+              <input class="input" [name]="'fl' + i" required [(ngModel)]="f.label" [placeholder]="'مثلًا: المقالات المكتوبة' | t: 'e.g. Articles written'" />
               <select class="input" [name]="'ft' + i" [(ngModel)]="f.type">
                 @for (t of types; track t[0]) { <option [value]="t[0]">{{ i18n.t(t[1], t[2]) }}</option> }
               </select>
               <label class="check"><input type="checkbox" [name]="'fr' + i" [(ngModel)]="f.required" />{{ 'إجباري' | t: 'Required' }}</label>
-              <button type="button" class="btn sm" (click)="removeField(i)" [attr.aria-label]="'شيل' | t: 'Remove'">✕</button>
+              <button type="button" class="btn sm" (click)="removeField(i)" [attr.aria-label]="'حذف' | t: 'Remove'">✕</button>
             </div>
           }
           @if (draft().fields.length < 10) {
@@ -118,15 +118,15 @@ const empty = (): Draft => ({ id: null, name: '', nameEn: '', description: '', c
           <button class="btn" type="button" (click)="editDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
           @if (draft().id) {
             <span class="grow"></span>
-            <button class="btn ghost-danger" type="button" (click)="remove()" [disabled]="busy()">{{ 'امسح الدور' | t: 'Delete role' }}</button>
+            <button class="btn ghost-danger" type="button" (click)="remove()" [disabled]="busy()">{{ 'حذف الدور' | t: 'Delete role' }}</button>
           }
         </div>
       </form>
     </dialog>
 
     <dialog #membersDialog class="card dialog">
-      <h2 class="h3">{{ i18n.t('مين بيشتغل «' + (membersRole()?.name ?? '') + '»؟', 'Who works as “' + (membersRole()?.name ?? '') + '”?') }}</h2>
-      <input class="input" type="search" [placeholder]="'دوّر بالاسم' | t: 'Search by name'" [value]="q()" (input)="q.set($any($event.target).value)" />
+      <h2 class="h3">{{ i18n.t('من يعمل في «' + (membersRole()?.name ?? '') + '»؟', 'Who works as “' + (membersRole()?.name ?? '') + '”?') }}</h2>
+      <input class="input" type="search" [placeholder]="'ابحث بالاسم' | t: 'Search by name'" [value]="q()" (input)="q.set($any($event.target).value)" />
       <div class="people">
         @for (e of filteredEmployees(); track e.id) {
           <label class="check person-row">
@@ -247,7 +247,7 @@ export class JobRoles {
 
   protected async remove(): Promise<void> {
     const d = this.draft();
-    if (!d.id || !confirm(this.i18n.t(`تمسح دور «${d.name}»؟ التقارير اللي اتكتبت هتفضل زي ما هي.`, `Delete “${d.name}”? Reports already written stay as they are.`))) return;
+    if (!d.id || !confirm(this.i18n.t(`حذف دور «${d.name}»؟ تبقى التقارير المكتوبة كما هي.`, `Delete “${d.name}”? Reports already written stay as they are.`))) return;
     const ok = await this.run(() => this.api.delete(`/job-roles/${d.id}`));
     if (ok) this.editDialog().nativeElement.close();
   }

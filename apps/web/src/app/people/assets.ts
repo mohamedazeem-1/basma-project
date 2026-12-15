@@ -18,7 +18,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'العهد' | t: 'Assets' }}</h1>
-          <span class="caption">{{ 'تسليم واستلام العهد، والموظف بيأكّد الاستلام من التطبيق' | t: 'Hand assets over and take them back; employees confirm receipt in the app' }}</span>
+          <span class="caption">{{ 'تسليم واستلام العُهد، ويؤكد الموظف الاستلام من التطبيق' | t: 'Hand assets over and take them back; employees confirm receipt in the app' }}</span>
         </div>
         <div class="actions"><button class="btn primary" type="button" (click)="openNew()">{{ '+ عهدة' | t: '+ Asset' }}</button></div>
       </header>
@@ -39,7 +39,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
               <th>{{ 'العهدة' | t: 'Asset' }}</th>
               <th>{{ 'النوع' | t: 'Type' }}</th>
               <th class="end">{{ 'القيمة' | t: 'Value' }}</th>
-              <th>{{ 'مع مين' | t: 'Held by' }}</th>
+              <th>{{ 'مع من' | t: 'Held by' }}</th>
               <th></th>
             </tr></thead>
             <tbody>
@@ -52,7 +52,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
                     @if (a.holder; as h) {
                       <a [routerLink]="['/app/employees', h.employeeId]">{{ h.employeeName }}</a>
                       <div class="caption">{{ 'من' | t: 'Since' }} {{ h.assignedOn | d: 'date' }}
-                        @if (h.acknowledgedAt) { · <span class="ok">{{ 'أكّد الاستلام' | t: 'Confirmed' }}</span> } @else { · <span class="warn">{{ 'لسه ماأكّدش' | t: 'Not confirmed yet' }}</span> }
+                        @if (h.acknowledgedAt) { · <span class="ok">{{ 'أكّد الاستلام' | t: 'Confirmed' }}</span> } @else { · <span class="warn">{{ 'لم يؤكد بعد' | t: 'Not confirmed yet' }}</span> }
                       </div>
                     } @else if (a.retired) {
                       <span class="badge">{{ 'خارج الخدمة' | t: 'Retired' }}</span>
@@ -70,7 +70,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="5" class="empty">{{ list.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش عهد' | t: 'No assets') }}</td></tr>
+                <tr><td colspan="5" class="empty">{{ list.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد عُهد' | t: 'No assets') }}</td></tr>
               }
             </tbody>
           </table>
@@ -81,7 +81,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
     <dialog #newDialog class="card dialog">
       <form (ngSubmit)="create()" #nf="ngForm">
         <h2 class="h3">{{ 'عهدة جديدة' | t: 'New asset' }}</h2>
-        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="n" required minlength="2" maxlength="120" [(ngModel)]="draft.name" [placeholder]="'مثلاً: لابتوب Dell Latitude' | t: 'e.g. Dell Latitude laptop'" /></label>
+        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="n" required minlength="2" maxlength="120" [(ngModel)]="draft.name" [placeholder]="'مثلًا: لابتوب Dell Latitude' | t: 'e.g. Dell Latitude laptop'" /></label>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'النوع' | t: 'Type' }}</span>
             <select class="input" name="c" [(ngModel)]="draft.category">@for (c of categories; track c) { <option [value]="c">{{ category(c) }}</option> }</select>
@@ -102,7 +102,7 @@ type Filter = 'all' | 'held' | 'free' | 'unconfirmed';
         <h2 class="h3">{{ 'تسليم' | t: 'Hand over' }} {{ current()?.name }}</h2>
         <label class="field"><span class="label">{{ 'الموظف' | t: 'Employee' }}</span>
           <select class="input" name="e" required [(ngModel)]="handover.employeeId">
-            <option value="" disabled>{{ 'اختار' | t: 'Choose' }}</option>
+            <option value="" disabled>{{ 'اختر' | t: 'Choose' }}</option>
             @for (e of active(); track e.id) { <option [value]="e.id">{{ e.fullName }} · {{ e.code }}</option> }
           </select>
         </label>
@@ -157,7 +157,7 @@ export class Assets {
   protected readonly filters: Array<[Filter, string, string]> = [
     ['all', 'الكل', 'All'],
     ['held', 'مع موظفين', 'Handed over'],
-    ['unconfirmed', 'مستني تأكيد', 'Awaiting confirmation'],
+    ['unconfirmed', 'بانتظار التأكيد', 'Awaiting confirmation'],
     ['free', 'في المخزن', 'In store'],
   ];
   protected readonly filter = signal<Filter>('all');
@@ -237,7 +237,7 @@ export class Assets {
   }
 
   protected async retire(a: Asset): Promise<void> {
-    if (!confirm(this.i18n.t(`تطلّع "${a.name}" خارج الخدمة؟`, `Retire "${a.name}"?`))) return;
+    if (!confirm(this.i18n.t(`إخراج "${a.name}" من الخدمة؟`, `Retire "${a.name}"?`))) return;
     this.error.set(null);
     try {
       await this.api.patch(`/assets/${a.id}`, { retired: true });

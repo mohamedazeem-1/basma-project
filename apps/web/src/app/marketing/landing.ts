@@ -18,10 +18,10 @@ const ROLES: Array<{ title: Pair; items: Pair[] }> = [
   {
     title: ['صاحب الشركة', 'The owner'],
     items: [
-      ['مين حاضر ومين اتأخر دلوقتي', 'Who is in and who is late, right now'],
-      ['إجمالي المرتبات وتكلفتها على الشركة', 'Total payroll and what it costs the company'],
-      ['صلاحيات لكل وظيفة: مين يشوف إيه', 'Permissions per job role: who sees what'],
-      ['سجل بكل تعديل ومين عمله', 'A log of every change and who made it'],
+      ['من حضر ومن تأخر الآن', 'Who is in and who is late, right now'],
+      ['إجمالي الرواتب وتكلفتها على الشركة', 'Total payroll and what it costs the company'],
+      ['صلاحيات لكل وظيفة: من يرى ماذا', 'Permissions per job role: who sees what'],
+      ['سجل بكل تعديل ومن قام به', 'A log of every change and who made it'],
     ],
   },
   {
@@ -29,15 +29,15 @@ const ROLES: Array<{ title: Pair; items: Pair[] }> = [
     items: [
       ['ورديات وجدول مناوبات وإجازات رسمية', 'Shifts, rota and public holidays'],
       ['عقود ومستندات وعهد وخطابات', 'Contracts, documents, assets and letters'],
-      ['توظيف من الإعلان لحد أول يوم شغل', 'Hiring, from the job post to the first day'],
+      ['التوظيف من الإعلان حتى أول يوم عمل', 'Hiring, from the job post to the first day'],
       ['سلف وجزاءات وعلاوة سنوية وتصفية نهاية الخدمة', 'Loans, penalties, the annual raise and final settlement'],
     ],
   },
   {
     title: ['الموظف', 'The employee'],
     items: [
-      ['بصمته ورصيد إجازاته في تطبيق بالعامية', 'Punches and leave balance in a plain Arabic app'],
-      ['قسيمة مرتبه كل شهر', 'A payslip every month'],
+      ['بصمته ورصيد إجازاته في تطبيق سهل', 'Punches and leave balance in a plain Arabic app'],
+      ['قسيمة راتبه كل شهر', 'A payslip every month'],
       ['طلباته وردّ المدير عليها', 'Requests and the manager’s answer'],
       ['تقييمه وإعلانات الشركة', 'Reviews and company announcements'],
     ],
@@ -46,24 +46,24 @@ const ROLES: Array<{ title: Pair; items: Pair[] }> = [
 
 /** Asked by everyone, whether or not payments are open. */
 const PRODUCT_FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
-  { ar: ['محتاج أشتري جهاز بصمة؟', 'لأ. الموظف بيبصم من موبايله، أو بيمسح كود QR بيتغيّر لوحده على أي شاشة في المكتب.'], en: ['Do I need to buy a fingerprint device?', 'No. People clock in on their phone, or scan a QR code that keeps changing on any screen in the office.'] },
-  { ar: ['ولو حد بصم من بيته؟', 'بصمة بتقارن مكانه بمكان الشركة وقت البصمة بس، ولو كان برّه المدير بيشوف ده. مش بنتتبّع حد طول اليوم.'], en: ['What if someone clocks in from home?', 'Basma compares their location with the office at that moment only, and the manager sees if they were outside. Nobody is tracked during the day.'] },
-  { ar: ['مين يقدر يشوف المرتبات؟', 'صاحب الشركة والـ HR والمحاسب بس. الموظف بيشوف قسيمته هو.'], en: ['Who can see salaries?', 'Only the owner, HR and the accountant. Employees see their own payslip.'] },
+  { ar: ['هل أحتاج لشراء جهاز بصمة؟', 'لا. يسجّل الموظف حضوره من موبايله، أو يمسح كود QR يتغيّر تلقائيًا على أي شاشة في المكتب.'], en: ['Do I need to buy a fingerprint device?', 'No. People clock in on their phone, or scan a QR code that keeps changing on any screen in the office.'] },
+  { ar: ['وماذا لو سجّل أحدهم حضوره من بيته؟', 'تقارن بصمة موقعه بموقع الشركة لحظة البصمة فقط، وإذا كان خارجه يرى المدير ذلك. لا نتتبّع أحدًا طوال اليوم.'], en: ['What if someone clocks in from home?', 'Basma compares their location with the office at that moment only, and the manager sees if they were outside. Nobody is tracked during the day.'] },
+  { ar: ['من يستطيع رؤية الرواتب؟', 'صاحب الشركة والموارد البشرية والمحاسب فقط. ويرى الموظف قسيمته فقط.'], en: ['Who can see salaries?', 'Only the owner, HR and the accountant. Employees see their own payslip.'] },
 ];
 
 const FAQ: typeof PRODUCT_FAQ = [
-  { ar: ['محتاج كارت عشان أجرّب؟', 'لأ. التجربة 14 يوم على الباقة الاحترافية من غير أي بيانات دفع.'], en: ['Do I need a card to try it?', 'No. The 14-day Pro trial needs no payment details.'] },
-  { ar: ['بتحسبوا الموظفين إزاي؟', 'بنحسب الموظفين النشطين بس وقت الفاتورة. اللي ساب الشغل مش بيتحسب.'], en: ['How are employees counted?', 'Only active employees on the invoice date. People who left are not counted.'] },
-  { ar: ['أدفع إزاي؟', 'كارت (وبيتجدد لوحده)، محفظة موبايل، فوري، أو تحويل بنكي/إنستاباي للاشتراك السنوي. الدفع عن طريق Paymob.'], en: ['How do I pay?', 'Card (renews automatically), mobile wallet, Fawry, or bank transfer / InstaPay for annual plans. Payments go through Paymob.'] },
-  { ar: ['لو مادفعتش، بياناتي هتتمسح؟', 'لأ. بعد 7 أيام سماح الحساب بيبقى للقراءة بس، وكل بياناتك موجودة لحد ما تدفع.'], en: ['If I miss a payment, is my data deleted?', 'No. After 7 days of grace the account becomes read-only; all your data stays until you pay.'] },
-  { ar: ['في فاتورة ضريبية؟', 'أيوه، فاتورة بضريبة القيمة المضافة 14% مع كل دفعة، ومتسجلة في منظومة الفاتورة الإلكترونية.'], en: ['Do I get a tax invoice?', 'Yes, an invoice with 14% VAT for every payment, registered with the e-invoice system.'] },
+  { ar: ['هل أحتاج بطاقة دفع للتجربة؟', 'لا. التجربة 14 يومًا على الباقة الاحترافية بدون أي بيانات دفع.'], en: ['Do I need a card to try it?', 'No. The 14-day Pro trial needs no payment details.'] },
+  { ar: ['كيف تحسبون عدد الموظفين؟', 'نحسب الموظفين النشطين فقط وقت إصدار الفاتورة. من ترك العمل لا يُحسب.'], en: ['How are employees counted?', 'Only active employees on the invoice date. People who left are not counted.'] },
+  { ar: ['كيف أدفع؟', 'بطاقة (تتجدد تلقائيًا)، محفظة موبايل، فوري، أو تحويل بنكي/إنستاباي للاشتراك السنوي. الدفع عن طريق Paymob.'], en: ['How do I pay?', 'Card (renews automatically), mobile wallet, Fawry, or bank transfer / InstaPay for annual plans. Payments go through Paymob.'] },
+  { ar: ['إذا لم أدفع، هل ستُحذف بياناتي؟', 'لا. بعد 7 أيام سماح يصبح الحساب للقراءة فقط، وتبقى كل بياناتك محفوظة حتى تدفع.'], en: ['If I miss a payment, is my data deleted?', 'No. After 7 days of grace the account becomes read-only; all your data stays until you pay.'] },
+  { ar: ['هل توجد فاتورة ضريبية؟', 'نعم، فاتورة بضريبة القيمة المضافة 14% مع كل دفعة، ومسجّلة في منظومة الفاتورة الإلكترونية.'], en: ['Do I get a tax invoice?', 'Yes, an invoice with 14% VAT for every payment, registered with the e-invoice system.'] },
 ];
 
 /** While payments are not open yet (the launch period). */
 const FREE_FAQ: typeof PRODUCT_FAQ = [
-  { ar: ['هدفع كام دلوقتي؟', 'ولا حاجة. بصمة مجاني بكل المميزات في فترة الإطلاق، ومن غير أي بيانات دفع.'], en: ['What do I pay now?', 'Nothing. Basma is free with every feature during the launch period, and needs no payment details.'] },
-  { ar: ['ولما الاشتراكات تفتح؟', 'هيبقى معاك 14 يوم تجربة كاملة من يومها تختار فيهم باقة، ولحد 5 موظفين الباقة مجانية.'], en: ['And when subscriptions open?', 'You get a full 14-day trial from that day to choose a plan, and up to 5 employees stay free.'] },
-  { ar: ['بياناتي هتفضل موجودة؟', 'أيوه. مش بنمسح بيانات حد بسبب الاشتراك، وتقدر تنزّل تقاريرك في أي وقت.'], en: ['Will my data stay?', 'Yes. We never delete data because of a subscription, and you can download your reports any time.'] },
+  { ar: ['كم سأدفع الآن؟', 'لا شيء. بصمة مجانية بكل المميزات في فترة الإطلاق، وبدون أي بيانات دفع.'], en: ['What do I pay now?', 'Nothing. Basma is free with every feature during the launch period, and needs no payment details.'] },
+  { ar: ['وعند تفعيل الاشتراكات؟', 'ستحصل على 14 يومًا تجربة كاملة من ذلك اليوم لتختار باقة، والباقة مجانية حتى 5 موظفين.'], en: ['And when subscriptions open?', 'You get a full 14-day trial from that day to choose a plan, and up to 5 employees stay free.'] },
+  { ar: ['هل ستبقى بياناتي محفوظة؟', 'نعم. لا نحذف بيانات أحد بسبب الاشتراك، ويمكنك تنزيل تقاريرك في أي وقت.'], en: ['Will my data stay?', 'Yes. We never delete data because of a subscription, and you can download your reports any time.'] },
 ];
 
 /** The public site: what Basma is, transparent prices in EGP, and the free trial. */
@@ -75,7 +75,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     <header class="top">
       <a routerLink="/" class="brand"><app-logo [size]="34" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
       <nav>
-        <a href="#day">{{ 'بيشتغل إزاي' | t: 'How it works' }}</a>
+        <a href="#day">{{ 'كيف تعمل' | t: 'How it works' }}</a>
         <a href="#law">{{ 'القانون' | t: 'The law' }}</a>
         <a href="#pricing">{{ 'الأسعار' | t: 'Pricing' }}</a>
         <a href="#faq">{{ 'أسئلة' | t: 'FAQ' }}</a>
@@ -100,31 +100,31 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </svg>
       <div class="inner">
         <div class="hero-text">
-          <h1>{{ 'من بصمة الصبح لمرتب آخر الشهر' | t: 'From the morning punch to the monthly payslip' }}</h1>
+          <h1>{{ 'من بصمة الصباح إلى راتب آخر الشهر' | t: 'From the morning punch to the monthly payslip' }}</h1>
           <p class="lead">
-            {{ 'بصمة نظام حضور ورواتب للشركات المصرية من 10 لـ 300 موظف. بيسجّل الحضور بالموبايل، ويحسب المرتبات بالتأمينات والضرايب المصرية.' | t: 'Basma is attendance and payroll for Egyptian companies of 10 to 300 people. It records attendance by phone and works out pay with Egyptian insurance and tax.' }}
+            {{ 'بصمة نظام حضور ورواتب للشركات المصرية من 10 إلى 300 موظف. يسجّل الحضور بالموبايل، ويحسب الرواتب بالتأمينات والضرائب المصرية.' | t: 'Basma is attendance and payroll for Egyptian companies of 10 to 300 people. It records attendance by phone and works out pay with Egyptian insurance and tax.' }}
           </p>
           <div class="cta">
-            <a routerLink="/signup" class="btn lg go">{{ site.free() ? i18n.t('سجّل شركتك مجانًا', 'Register free') : i18n.t('جرّب 14 يوم مجانًا', 'Try free for 14 days') }}</a>
-            <a href="#day" class="btn lg quiet">{{ 'شوف بيشتغل إزاي' | t: 'See how it works' }}</a>
+            <a routerLink="/signup" class="btn lg go">{{ site.free() ? i18n.t('سجّل شركتك مجانًا', 'Register free') : i18n.t('جرّب 14 يومًا مجانًا', 'Try free for 14 days') }}</a>
+            <a href="#day" class="btn lg quiet">{{ 'شاهد كيف تعمل' | t: 'See how it works' }}</a>
           </div>
-          <p class="fine">{{ site.free() ? i18n.t('كل المميزات مجانًا في فترة الإطلاق، ومن غير كارت.', 'Every feature is free during the launch period, no card needed.') : i18n.t('من غير كارت، وتقدر تلغي في أي وقت.', 'No card needed, and you can cancel any time.') }}</p>
+          <p class="fine">{{ site.free() ? i18n.t('كل المميزات مجانًا في فترة الإطلاق، وبدون بطاقة دفع.', 'Every feature is free during the launch period, no card needed.') : i18n.t('بدون بطاقة دفع، ويمكنك الإلغاء في أي وقت.', 'No card needed, and you can cancel any time.') }}</p>
         </div>
         <app-hero-payslip (worked)="law.set($event.law)" />
       </div>
     </section>
 
     <section reveal id="day" class="section">
-      <h2>{{ 'يوم شغل عادي على بصمة' | t: 'An ordinary day on Basma' }}</h2>
+      <h2>{{ 'يوم عمل عادي على بصمة' | t: 'An ordinary day on Basma' }}</h2>
       <app-product-day />
     </section>
 
     <section reveal id="law" class="law">
       <div class="section law-grid">
         <div>
-          <h2>{{ 'القانون بيتغيّر، وحساباتك بتفضل صح' | t: 'The law changes, your numbers stay right' }}</h2>
-          <p>{{ 'الأرقام دي جوه بصمة بتاريخ سريانها. لما يطلع قرار جديد بنحدّثها من عندنا، وكل شهر بيتحسب بقانون وقته.' | t: 'These figures live in Basma with the date they apply from. When a new decree comes out we update them, and each month is worked out under the law of its time.' }}</p>
-          <p>{{ 'والعقود والإجازات والعلاوة ونهاية الخدمة ماشية على قانون العمل 14 لسنة 2025.' | t: 'Contracts, leave, raises and end of service follow Labour Law 14 of 2025.' }}</p>
+          <h2>{{ 'القانون يتغيّر، وحساباتك تبقى صحيحة' | t: 'The law changes, your numbers stay right' }}</h2>
+          <p>{{ 'هذه الأرقام محفوظة في بصمة بتاريخ سريانها. عند صدور قرار جديد نحدّثها بأنفسنا، ويُحسب كل شهر بقانون وقته.' | t: 'These figures live in Basma with the date they apply from. When a new decree comes out we update them, and each month is worked out under the law of its time.' }}</p>
+          <p>{{ 'والعقود والإجازات والعلاوة ونهاية الخدمة تسير وفق قانون العمل 14 لسنة 2025.' | t: 'Contracts, leave, raises and end of service follow Labour Law 14 of 2025.' }}</p>
         </div>
         @if (law(); as l) {
           <dl>
@@ -133,7 +133,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
               <dd>
                 {{ fmt(l.minimumWage) }} <small>{{ 'ج.م' | t: 'EGP' }}</small>
                 @if (l.nextMinimumWage; as n) {
-                  <span class="next">{{ i18n.t('وهيبقى ' + fmt(n.monthly) + ' من ' + monthOf(n.from), 'rising to ' + fmt(n.monthly) + ' from ' + monthOf(n.from)) }}</span>
+                  <span class="next">{{ i18n.t('وسيصبح ' + fmt(n.monthly) + ' من ' + monthOf(n.from), 'rising to ' + fmt(n.monthly) + ' from ' + monthOf(n.from)) }}</span>
                 }
               </dd>
             </div>
@@ -147,7 +147,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     </section>
 
     <section reveal class="section">
-      <h2>{{ 'كل واحد بيشوف اللي يخصه' | t: 'Everyone sees what is theirs' }}</h2>
+      <h2>{{ 'كل شخص يرى ما يخصه' | t: 'Everyone sees what is theirs' }}</h2>
       <div class="roles">
         @for (r of roles; track r.title[1]) {
           <div>
@@ -163,9 +163,9 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     <section reveal id="pricing" class="section pricing">
       <h2>{{ 'أسعار واضحة بالجنيه' | t: 'Clear prices in EGP' }}</h2>
       @if (site.free()) {
-        <p class="launch">{{ 'بصمة مجاني بكل المميزات في فترة الإطلاق. الأسعار دي لما الاشتراكات تفتح، وساعتها هيبقى معاك 14 يوم تجربة كاملة.' | t: 'Basma is free with every feature during the launch period. These prices apply once subscriptions open, and you will have a full 14-day trial from that day.' }}</p>
+        <p class="launch">{{ 'بصمة مجانية بكل المميزات في فترة الإطلاق. هذه الأسعار تُطبَّق عند تفعيل الاشتراكات، وحينها ستحصل على 14 يومًا تجربة كاملة.' | t: 'Basma is free with every feature during the launch period. These prices apply once subscriptions open, and you will have a full 14-day trial from that day.' }}</p>
       }
-      <p class="sub">{{ 'بتدفع على الموظف النشط في الشهر. الأسعار من غير 14% ضريبة قيمة مضافة.' | t: 'You pay per active employee per month. Prices exclude 14% VAT.' }}</p>
+      <p class="sub">{{ 'تدفع عن كل موظف نشط في الشهر. الأسعار لا تشمل ضريبة القيمة المضافة 14%.' | t: 'You pay per active employee per month. Prices exclude 14% VAT.' }}</p>
 
       <div class="calc">
         <label>
@@ -181,14 +181,14 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       <div class="plans">
         @for (p of plans.hasValue() ? plans.value().plans : []; track p.id) {
           <div class="plan" [class.featured]="p.id === 'pro'">
-            @if (p.id === 'pro') { <span class="ribbon">{{ 'ننصح بيها' | t: 'Our pick' }}</span> }
+            @if (p.id === 'pro') { <span class="ribbon">{{ 'ننصح بها' | t: 'Our pick' }}</span> }
             <h3>{{ i18n.lang() === 'ar' ? p.nameAr : p.nameEn }}</h3>
             @if (p.pricePerEmployee === null) {
               <div class="price">{{ 'بالاتفاق' | t: 'Let’s talk' }}</div>
-              <div class="per">{{ 'لـ 300 موظف وأكتر' | t: 'For 300+ employees' }}</div>
+              <div class="per">{{ 'لـ 300 موظف فأكثر' | t: 'For 300+ employees' }}</div>
             } @else if (p.pricePerEmployee === 0) {
               <div class="price">0 <small>{{ 'ج.م' | t: 'EGP' }}</small></div>
-              <div class="per">{{ 'لحد 5 موظفين' | t: 'Up to 5 employees' }}</div>
+              <div class="per">{{ 'حتى 5 موظفين' | t: 'Up to 5 employees' }}</div>
             } @else {
               <div class="price">{{ p.pricePerEmployee }} <small>{{ 'ج.م' | t: 'EGP' }}</small></div>
               <div class="per">{{ 'للموظف في الشهر' | t: 'per employee per month' }}</div>
@@ -197,7 +197,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
                 <b>{{ fmt(estimate(p)) }} {{ 'ج.م' | t: 'EGP' }}</b>
                 <span>{{ 'شامل الضريبة' | t: 'incl. VAT' }}</span>
                 @if (p.minEmployees > employees()) {
-                  <span>{{ i18n.t('(أقل حاجة ' + p.minEmployees + ' موظفين)', '(minimum ' + p.minEmployees + ' employees)') }}</span>
+                  <span>{{ i18n.t('(الحد الأدنى ' + p.minEmployees + ' موظفين)', '(minimum ' + p.minEmployees + ' employees)') }}</span>
                 }
               </div>
             }
@@ -208,25 +208,25 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
             </ul>
             @if (p.id === 'enterprise') {
               @if (site.contactEmail(); as email) {
-                <a class="btn" [href]="'mailto:' + email">{{ 'كلّمنا' | t: 'Contact sales' }}</a>
+                <a class="btn" [href]="'mailto:' + email">{{ 'تواصل معنا' | t: 'Contact sales' }}</a>
               }
             } @else {
-              <a class="btn" [class.primary]="p.id === 'pro'" routerLink="/signup">{{ p.id === 'starter' || site.free() ? i18n.t('ابدأ مجانًا', 'Start free') : i18n.t('جرّب 14 يوم مجانًا', 'Try free for 14 days') }}</a>
+              <a class="btn" [class.primary]="p.id === 'pro'" routerLink="/signup">{{ p.id === 'starter' || site.free() ? i18n.t('ابدأ مجانًا', 'Start free') : i18n.t('جرّب 14 يومًا مجانًا', 'Try free for 14 days') }}</a>
             }
           </div>
         } @empty {
           @if (plans.error()) {
-            <p class="sub">{{ 'مش قادرين نحمّل الأسعار دلوقتي.' | t: 'Prices could not be loaded right now.' }}</p>
+            <p class="sub">{{ 'تعذّر تحميل الأسعار الآن.' | t: 'Prices could not be loaded right now.' }}</p>
           }
         }
       </div>
       @if (!site.free()) {
-        <p class="pay-note">{{ 'ادفع بالكارت، محافظ الموبايل، فوري، أو تحويل بنكي / إنستاباي للسنوي · فاتورة ضريبية مع كل دفعة' | t: 'Pay by card, mobile wallet, Fawry, or bank transfer / InstaPay for annual · a tax invoice with every payment' }}</p>
+        <p class="pay-note">{{ 'ادفع بالبطاقة، أو محافظ الموبايل، أو فوري، أو تحويل بنكي / إنستاباي للسنوي · فاتورة ضريبية مع كل دفعة' | t: 'Pay by card, mobile wallet, Fawry, or bank transfer / InstaPay for annual · a tax invoice with every payment' }}</p>
       }
     </section>
 
     <section reveal id="faq" class="section faq">
-      <h2>{{ 'أسئلة بتتسأل كتير' | t: 'Common questions' }}</h2>
+      <h2>{{ 'أسئلة شائعة' | t: 'Common questions' }}</h2>
       @for (q of faq(); track $index) {
         <details>
           <summary>{{ i18n.lang() === 'ar' ? q.ar[0] : q.en[0] }}</summary>
@@ -236,7 +236,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     </section>
 
     <section reveal class="final">
-      <h2>{{ 'خلّي كشف رواتب الشهر الجاي على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
+      <h2>{{ 'اجعل كشف رواتب الشهر القادم على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
       <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
     </section>
 
@@ -244,7 +244,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       <div class="foot-main">
         <div class="foot-brand">
           <a routerLink="/" class="brand"><app-logo [size]="30" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
-          <p>{{ 'الحضور والرواتب والإجازات للشركات المصرية، على قانون العمل والتأمينات والضرايب المصرية.' | t: 'Attendance, payroll and leave for Egyptian companies, on Egyptian labour, insurance and tax law.' }}</p>
+          <p>{{ 'الحضور والرواتب والإجازات للشركات المصرية، وفق قانون العمل والتأمينات والضرائب المصرية.' | t: 'Attendance, payroll and leave for Egyptian companies, on Egyptian labour, insurance and tax law.' }}</p>
         </div>
         <nav class="links" [attr.aria-label]="'روابط' | t: 'Links'">
           <a routerLink="/login">{{ 'دخول' | t: 'Sign in' }}</a>
@@ -252,7 +252,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
           <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
           <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
           @if (site.contactEmail(); as email) {
-            <a [href]="'mailto:' + email">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
+            <a [href]="'mailto:' + email">{{ 'تواصل معنا' | t: 'Contact us' }}</a>
           }
         </nav>
       </div>

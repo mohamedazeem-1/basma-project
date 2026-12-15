@@ -56,7 +56,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
         </div>
       </header>
       @if (saved()) {
-        <div class="alert success" role="status">{{ 'اتحفظ' | t: 'Saved' }}</div>
+        <div class="alert success" role="status">{{ 'تم الحفظ' | t: 'Saved' }}</div>
       }
       @if (error()) {
         <div class="alert danger" role="alert">{{ error() }}</div>
@@ -66,20 +66,20 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
         <section class="card">
           <h2 class="h3">{{ 'البيانات الرسمية' | t: 'Official details' }}</h2>
           <div class="form-grid">
-            <label class="field"><span class="label">{{ 'اسم الشركة بالعربي' | t: 'Company name (Arabic)' }}</span><input class="input" name="name" required minlength="2" [(ngModel)]="m().name" /></label>
-            <label class="field"><span class="label">{{ 'اسم الشركة بالإنجليزي' | t: 'Company name (English)' }}</span><input class="input ltr" name="nameEn" [(ngModel)]="m().nameEn" /></label>
+            <label class="field"><span class="label">{{ 'اسم الشركة بالعربية' | t: 'Company name (Arabic)' }}</span><input class="input" name="name" required minlength="2" [(ngModel)]="m().name" /></label>
+            <label class="field"><span class="label">{{ 'اسم الشركة بالإنجليزية' | t: 'Company name (English)' }}</span><input class="input ltr" name="nameEn" [(ngModel)]="m().nameEn" /></label>
             <label class="field"><span class="label">{{ 'رقم السجل التجاري' | t: 'Commercial register no.' }}</span><input class="input ltr" name="cr" [(ngModel)]="m().commercialRegister" /></label>
             <label class="field"><span class="label">{{ 'رقم التسجيل الضريبي' | t: 'Tax registration no.' }}</span><input class="input ltr" name="tax" [(ngModel)]="m().taxCardNumber" placeholder="000-000-000" /></label>
             <label class="field"><span class="label">{{ 'رقم المنشأة في التأمينات' | t: 'Social insurance employer no.' }}</span><input class="input ltr" name="ins" [(ngModel)]="m().insuranceNumber" /></label>
           </div>
-          <p class="caption">{{ 'البيانات دي بتطلع على قسائم المرتبات وملفات التأمينات والضرائب.' | t: 'These appear on payslips and on insurance and tax files.' }}</p>
+          <p class="caption">{{ 'تظهر هذه البيانات على قسائم الرواتب وملفات التأمينات والضرائب.' | t: 'These appear on payslips and on insurance and tax files.' }}</p>
         </section>
 
         <section class="card">
           <div class="card-head">
             <h2 class="h3">{{ 'الدولة والقوانين' | t: 'Country and rules' }}</h2>
             @if (reviewCount()) {
-              <span class="badge warning">{{ reviewCount() }} {{ 'محتاجة مراجعة قانونية' | t: 'need legal review' }}</span>
+              <span class="badge warning">{{ reviewCount() }} {{ 'تحتاج مراجعة قانونية' | t: 'need legal review' }}</span>
             } @else {
               <span class="badge success">{{ 'محدّثة' | t: 'Up to date' }}</span>
             }
@@ -102,7 +102,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             <div><span>{{ 'أجر الاشتراك التأميني' | t: 'Insurable wage' }}</span><span>{{ fmt(si()?.['minInsurableWage']) }} – {{ fmt(si()?.['maxInsurableWage']) }} {{ 'ج' | t: 'EGP' }}</span></div>
             <div><span>{{ 'نسب التأمينات' | t: 'Insurance rates' }}</span><span>{{ pct(si()?.['employeeRate']) }} {{ 'موظف' | t: 'employee' }} · {{ pct(si()?.['employerRate']) }} {{ 'شركة' | t: 'employer' }}</span></div>
           </div>
-          <p class="caption">{{ 'فريق بصمة بيحدّث الأرقام دي أول ما يطلع قرار جديد، وكل قاعدة ليها تاريخ سريان.' | t: 'The Basma team updates these when a new decree is issued; each rule has an effective date.' }}</p>
+          <p class="caption">{{ 'يحدّث فريق بصمة هذه الأرقام فور صدور قرار جديد، ولكل قاعدة تاريخ سريان.' | t: 'The Basma team updates these when a new decree is issued; each rule has an effective date.' }}</p>
         </section>
 
         <section class="card">
@@ -112,7 +112,7 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
               <span class="label">{{ 'الراحة الأسبوعية' | t: 'Weekly rest' }}</span>
               <select class="input" name="weekend" [(ngModel)]="m().weekend">
                 <option value="fri-sat">{{ 'الجمعة والسبت' | t: 'Friday and Saturday' }}</option>
-                <option value="fri">{{ 'الجمعة بس' | t: 'Friday only' }}</option>
+                <option value="fri">{{ 'الجمعة فقط' | t: 'Friday only' }}</option>
                 <option value="sat-sun">{{ 'السبت والأحد' | t: 'Saturday and Sunday' }}</option>
                 @if (m().weekend === 'custom') { <option value="custom">{{ weekendLabel() }}</option> }
               </select>
@@ -130,10 +130,10 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             <label class="field">
               <span class="label">{{ 'فترة السماح (دقيقة)' | t: 'Grace period (minutes)' }}</span>
               <input class="input ltr" type="number" min="0" max="120" name="grace" required [(ngModel)]="m().graceMinutes" />
-              <span class="hint">{{ 'بعدها الدخول بيتحسب تأخير' | t: 'Check-ins after this count as late' }}</span>
+              <span class="hint">{{ 'بعدها يُحسب الدخول تأخيرًا' | t: 'Check-ins after this count as late' }}</span>
             </label>
           </div>
-          <p class="caption">{{ 'دي مواعيد اللي مالهمش وردية. الورديات والعطلات الرسمية من صفحة الدوام والورديات.' | t: 'These hours apply to employees with no shift. Shifts and holidays are on the Shifts and holidays page.' }}</p>
+          <p class="caption">{{ 'هذه مواعيد من ليس لهم وردية. الورديات والعطلات الرسمية من صفحة الدوام والورديات.' | t: 'These hours apply to employees with no shift. Shifts and holidays are on the Shifts and holidays page.' }}</p>
         </section>
 
         <section class="card">
@@ -141,22 +141,22 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
           <label class="check"><input type="checkbox" name="otAuto" [(ngModel)]="m().overtimeFromAttendance" />{{ 'احسب الإضافي من الحضور في كشف الرواتب' | t: 'Take overtime hours from attendance in payroll' }}</label>
           <div class="form-grid">
             <label class="field">
-              <span class="label">{{ 'أقل إضافي يتحسب (دقيقة)' | t: 'Minimum overtime (minutes)' }}</span>
+              <span class="label">{{ 'أقل إضافي يُحسب (دقيقة)' | t: 'Minimum overtime (minutes)' }}</span>
               <input class="input ltr" type="number" min="0" max="240" name="otMin" required [(ngModel)]="m().overtimeMinMinutes" />
-              <span class="hint">{{ 'القعدة بعد الوردية أقل من كده مش إضافي' | t: 'Staying less than this after the shift is not overtime' }}</span>
+              <span class="hint">{{ 'البقاء بعد الوردية أقل من ذلك لا يُحسب إضافيًا' | t: 'Staying less than this after the shift is not overtime' }}</span>
             </label>
             <label class="field"><span class="label">{{ 'الليل من' | t: 'Night from' }}</span><input class="input" type="time" name="nightStart" required [(ngModel)]="m().nightStart" /></label>
-            <label class="field"><span class="label">{{ 'لحد' | t: 'Until' }}</span><input class="input" type="time" name="nightEnd" required [(ngModel)]="m().nightEnd" /></label>
+            <label class="field"><span class="label">{{ 'إلى' | t: 'Until' }}</span><input class="input" type="time" name="nightEnd" required [(ngModel)]="m().nightEnd" /></label>
           </div>
-          <p class="caption">{{ 'النهاري +35% والليلي +70% وأيام الراحة والعطلات +100% حسب القانون 14/2025. الساعات اللي بتتكتب يدوي في كشف الرواتب بتغلب.' | t: 'Day +35%, night +70%, rest days and holidays +100% under Law 14/2025. Hours typed into a payroll run win.' }}</p>
-          <label class="check"><input type="checkbox" name="absence" [(ngModel)]="m().deductAbsence" />{{ 'اخصم يوم عن كل يوم غياب (يوم شغل من غير بصمة ولا إجازة)' | t: 'Deduct a day for each absence (a working day with no check-in and no leave)' }}</label>
+          <p class="caption">{{ 'النهاري +35% والليلي +70% وأيام الراحة والعطلات +100% وفقًا للقانون 14/2025. الساعات المكتوبة يدويًا في كشف الرواتب لها الأولوية.' | t: 'Day +35%, night +70%, rest days and holidays +100% under Law 14/2025. Hours typed into a payroll run win.' }}</p>
+          <label class="check"><input type="checkbox" name="absence" [(ngModel)]="m().deductAbsence" />{{ 'اخصم يومًا عن كل يوم غياب (يوم عمل بدون بصمة أو إجازة)' | t: 'Deduct a day for each absence (a working day with no check-in and no leave)' }}</label>
         </section>
 
         <section class="card">
           <h2 class="h3">{{ 'تسجيل الحضور والإجازات' | t: 'Check-in and leave' }}</h2>
-          <label class="check"><input type="checkbox" name="remoteWork" [(ngModel)]="m().remoteWork" />{{ 'شركتنا شغالة ريموت ومفيش مكتب' | t: 'We work remotely, with no office' }}</label>
+          <label class="check"><input type="checkbox" name="remoteWork" [(ngModel)]="m().remoteWork" />{{ 'شركتنا تعمل عن بُعد ولا يوجد مكتب' | t: 'We work remotely, with no office' }}</label>
           @if (m().remoteWork) {
-            <p class="caption">{{ 'كل موظف بيسجّل حضوره وانصرافه بضغطة واحدة من مكانه، من غير موقع ولا سيلفي ولا كود. التأخير بيتحسب على مواعيد الشغل عادي.' | t: 'Everyone checks in and out with one tap from wherever they are, with no location, selfie or code. Lateness still follows the working hours.' }}</p>
+            <p class="caption">{{ 'يسجّل كل موظف حضوره وانصرافه بضغطة واحدة من مكانه، بدون موقع أو سيلفي أو كود. ويُحسب التأخير على مواعيد العمل بشكل عادي.' | t: 'Everyone checks in and out with one tap from wherever they are, with no location, selfie or code. Lateness still follows the working hours.' }}</p>
           } @else {
           <label class="check"><input type="checkbox" name="geoOn" [(ngModel)]="m().geofenceOn" />{{ 'حدّد مكان المكتب للبصمة بالـGPS' | t: 'Set the office location for GPS check-in' }}</label>
           @if (m().geofenceOn) {
@@ -167,33 +167,33 @@ const WEEKENDS: Record<string, number[]> = { 'fri-sat': [5, 6], fri: [5], 'sat-s
             </div>
             <div class="geo-actions">
               <button class="btn sm" type="button" (click)="useMyLocation()">{{ 'استخدم مكاني الحالي' | t: 'Use my current location' }}</button>
-              <label class="check"><input type="checkbox" name="req" [(ngModel)]="m().requireGeofence" />{{ 'ارفض البصمة من برّه المكتب' | t: 'Reject check-ins outside the office' }}</label>
+              <label class="check"><input type="checkbox" name="req" [(ngModel)]="m().requireGeofence" />{{ 'رفض البصمة من خارج المكتب' | t: 'Reject check-ins outside the office' }}</label>
             </div>
           }
           }
           <label class="field">
             <span class="label">{{ 'أيام الإجازة العارضة في السنة' | t: 'Casual leave days a year' }}</span>
             <input class="input ltr" type="number" min="0" max="30" name="casual" required [(ngModel)]="m().casualLeaveDaysPerYear" />
-            <span class="hint">{{ 'بتتخصم من رصيد السنوية' | t: 'Taken from the annual balance' }}</span>
+            <span class="hint">{{ 'تُخصم من رصيد السنوية' | t: 'Taken from the annual balance' }}</span>
           </label>
-          <label class="check"><input type="checkbox" name="leaveHr" [(ngModel)]="m().leaveHrApproval" />{{ 'الإجازة بعد موافقة المدير تروح للموارد البشرية تعتمدها' | t: 'After the manager approves leave, HR approves it too' }}</label>
+          <label class="check"><input type="checkbox" name="leaveHr" [(ngModel)]="m().leaveHrApproval" />{{ 'بعد موافقة المدير تنتقل الإجازة إلى الموارد البشرية لاعتمادها' | t: 'After the manager approves leave, HR approves it too' }}</label>
         </section>
 
         <section class="card" id="careers">
           <h2 class="h3">{{ 'صفحة الوظائف العامة' | t: 'Public careers page' }}</h2>
-          <label class="check"><input type="checkbox" name="careersOn" [(ngModel)]="m().careersOn" />{{ 'افتح صفحة وظائف للشركة يقدر أي حد يقدّم منها' | t: 'Turn on a careers page anyone can apply from' }}</label>
+          <label class="check"><input type="checkbox" name="careersOn" [(ngModel)]="m().careersOn" />{{ 'افتح صفحة وظائف للشركة يمكن لأي شخص التقديم منها' | t: 'Turn on a careers page anyone can apply from' }}</label>
           @if (m().careersOn) {
             <label class="field">
               <span class="label">{{ 'عنوان الصفحة' | t: 'Page address' }}</span>
               <div class="slug ltr"><span class="muted">{{ origin }}/careers/</span><input class="input" name="slug" required pattern="[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])" maxlength="40" [(ngModel)]="m().slug" /></div>
-              <span class="hint">{{ 'حروف إنجليزي صغيرة وأرقام وشرطة (-). مثال: nile-solutions' | t: 'Lowercase letters, digits and dashes. Example: nile-solutions' }}</span>
+              <span class="hint">{{ 'حروف إنجليزية صغيرة وأرقام وشرطة (-). مثال: nile-solutions' | t: 'Lowercase letters, digits and dashes. Example: nile-solutions' }}</span>
             </label>
             <label class="field">
-              <span class="label">{{ 'عن الشركة (عربي)' | t: 'About the company (Arabic)' }}</span>
+              <span class="label">{{ 'عن الشركة (بالعربية)' | t: 'About the company (Arabic)' }}</span>
               <textarea class="input" name="aboutAr" maxlength="2000" [(ngModel)]="m().aboutAr"></textarea>
             </label>
             <label class="field">
-              <span class="label">{{ 'عن الشركة (إنجليزي)' | t: 'About the company (English)' }}</span>
+              <span class="label">{{ 'عن الشركة (بالإنجليزية)' | t: 'About the company (English)' }}</span>
               <textarea class="input ltr-text" name="aboutEn" maxlength="2000" [(ngModel)]="m().aboutEn"></textarea>
             </label>
             @if (auth.company()?.slug) {
@@ -257,7 +257,7 @@ export class CompanySettings {
   protected useMyLocation(): void {
     navigator.geolocation?.getCurrentPosition(
       (p) => this.m.update((f) => ({ ...f, lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) })),
-      () => this.error.set(this.i18n.t('مقدرناش نوصل لمكانك', 'Could not get your location')),
+      () => this.error.set(this.i18n.t('تعذّر الوصول إلى موقعك', 'Could not get your location')),
     );
   }
 

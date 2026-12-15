@@ -29,7 +29,7 @@ import { REVIEW_STATUS, type PerformanceReview } from '../core/reviews';
             {{ r.name }}
           </label>
         } @empty {
-          <span class="muted small">{{ 'مفيش أدوار. اعملها من صفحة «الأدوار الوظيفية».' | t: 'No roles yet. Create them on the Job roles page.' }}</span>
+          <span class="muted small">{{ 'لا توجد أدوار. أنشئها من صفحة «الأدوار الوظيفية».' | t: 'No roles yet. Create them on the Job roles page.' }}</span>
         }
       </div>
       @if (error()) { <span class="err">{{ error() }}</span> }
@@ -103,16 +103,16 @@ export class EmployeeRoles {
             <div class="head">
               <b>{{ r.date | d: 'long' }}</b>
               @if (r.hours !== null) { <span class="badge">{{ i18n.t(r.hours + ' ساعة', r.hours + ' h') }}</span> }
-              <span class="badge" [class.success]="!!r.reviewedAt" [class.warning]="!r.reviewedAt">{{ (r.reviewedAt ? 'اتقرا' : 'لسه ماتقراش') | t: (r.reviewedAt ? 'Reviewed' : 'Not reviewed') }}</span>
+              <span class="badge" [class.success]="!!r.reviewedAt" [class.warning]="!r.reviewedAt">{{ (r.reviewedAt ? 'مقروء' : 'لم يُقرأ بعد') | t: (r.reviewedAt ? 'Reviewed' : 'Not reviewed') }}</span>
             </div>
             <p class="summary">{{ r.summary }}</p>
             @for (a of r.answers; track a.roleId + a.key) {
               <div class="muted small">{{ a.label }}: {{ a.value }}</div>
             }
-            @if (r.blockers) { <div class="small warn">{{ 'واقف قدامه:' | t: 'Blocked by:' }} {{ r.blockers }}</div> }
+            @if (r.blockers) { <div class="small warn">{{ 'ما يعيقه:' | t: 'Blocked by:' }} {{ r.blockers }}</div> }
           </article>
         } @empty {
-          <p class="muted">{{ 'مفيش تقارير في آخر 30 يوم.' | t: 'No reports in the last 30 days.' }}</p>
+          <p class="muted">{{ 'لا توجد تقارير في آخر 30 يومًا.' | t: 'No reports in the last 30 days.' }}</p>
         }
       }
     </section>
@@ -158,7 +158,7 @@ export class EmployeeReports {
             <span [class]="'badge ' + status(r)[2]">{{ i18n.t(status(r)[0], status(r)[1]) }}</span>
           </a>
         } @empty {
-          <p class="muted">{{ 'مفيش تقييمات لحد دلوقتي.' | t: 'No reviews yet.' }}</p>
+          <p class="muted">{{ 'لا توجد تقييمات حتى الآن.' | t: 'No reviews yet.' }}</p>
         }
       }
     </section>

@@ -61,19 +61,19 @@ export interface PerformanceReview {
 /** The 1-5 scale. */
 export const SCALE: Array<[number, string, string]> = [
   [1, 'ضعيف', 'Poor'],
-  [2, 'محتاج تحسين', 'Needs improvement'],
-  [3, 'كويس', 'Meets expectations'],
+  [2, 'يحتاج تحسين', 'Needs improvement'],
+  [3, 'جيد', 'Meets expectations'],
   [4, 'جيد جدًا', 'Very good'],
   [5, 'ممتاز', 'Excellent'],
 ];
 
 /** Status as the person looking at it would say it. */
 export const REVIEW_STATUS: Record<ReviewStatus, [string, string, 'warning' | 'accent' | 'success' | 'plain']> = {
-  self: ['مستني تقييم الموظف لنفسه', 'Waiting for self review', 'warning'],
-  manager: ['مستني تقييم المدير', 'Waiting for the manager', 'warning'],
-  hr: ['مستني الـ HR يشاركه', 'Waiting for HR to share', 'accent'],
-  shared: ['اتشارك مع الموظف', 'Shared with the employee', 'success'],
-  acknowledged: ['الموظف اطلع عليه', 'Acknowledged', 'success'],
+  self: ['بانتظار تقييم الموظف لنفسه', 'Waiting for self review', 'warning'],
+  manager: ['بانتظار تقييم المدير', 'Waiting for the manager', 'warning'],
+  hr: ['بانتظار مشاركة الموارد البشرية', 'Waiting for HR to share', 'accent'],
+  shared: ['تمت مشاركته مع الموظف', 'Shared with the employee', 'success'],
+  acknowledged: ['اطّلع عليه الموظف', 'Acknowledged', 'success'],
 };
 
 /** Weighted average, same as the API. */

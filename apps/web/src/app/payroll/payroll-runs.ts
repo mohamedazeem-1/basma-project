@@ -71,14 +71,14 @@ import type { PayrollRun } from '../core/models';
                     @if (r.status === 'approved') {
                       <span class="badge success">{{ 'معتمد' | t: 'Approved' }}</span>
                     } @else {
-                      <span class="badge warning">{{ 'مستني اعتماده' | t: 'Awaiting approval' }}</span>
+                      <span class="badge warning">{{ 'بانتظار الاعتماد' | t: 'Awaiting approval' }}</span>
                     }
                   </td>
                   <td><a class="btn ghost" [routerLink]="['/app/payroll', r.id]" (click)="$event.stopPropagation()">{{ 'افتح' | t: 'Open' }}</a></td>
                 </tr>
               } @empty {
                 <tr><td colspan="6" class="empty">
-                  {{ runs.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('لسه مفيش كشوف رواتب. ابدأ بكشف رواتب الشهر ده.' | t: 'No payroll runs yet. Start with this month.') }}
+                  {{ runs.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد كشوف رواتب بعد. ابدأ بكشف رواتب هذا الشهر.' | t: 'No payroll runs yet. Start with this month.') }}
                 </td></tr>
               }
             </tbody>
@@ -93,7 +93,7 @@ import type { PayrollRun } from '../core/models';
         <label class="field">
           <span class="label">{{ 'الشهر' | t: 'Month' }}</span>
           <input class="input" type="month" name="period" required [(ngModel)]="period" />
-          <span class="hint">{{ 'بيتحسب لكل الموظفين اللي اشتغلوا في الشهر ده. تقدر تعدّل وتعيد الحساب لحد ما تعتمده.' | t: 'Calculated for everyone employed that month. You can edit and recalculate until you approve it.' }}</span>
+          <span class="hint">{{ 'يُحسب لكل الموظفين الذين عملوا في هذا الشهر. يمكنك التعديل وإعادة الحساب حتى تعتمده.' | t: 'Calculated for everyone employed that month. You can edit and recalculate until you approve it.' }}</span>
         </label>
         @if (error()) {
           <div class="alert danger" role="alert">{{ error() }}</div>
@@ -116,8 +116,8 @@ import type { PayrollRun } from '../core/models';
           <label class="field"><span class="label">{{ 'الربع' | t: 'Quarter' }}</span>
             <select class="input" name="tq" [(ngModel)]="taxQuarter">
               <option [value]="1">{{ 'الأول (يناير–مارس)' | t: 'Q1 (Jan–Mar)' }}</option>
-              <option [value]="2">{{ 'التاني (أبريل–يونيو)' | t: 'Q2 (Apr–Jun)' }}</option>
-              <option [value]="3">{{ 'التالت (يوليو–سبتمبر)' | t: 'Q3 (Jul–Sep)' }}</option>
+              <option [value]="2">{{ 'الثاني (أبريل–يونيو)' | t: 'Q2 (Apr–Jun)' }}</option>
+              <option [value]="3">{{ 'الثالث (يوليو–سبتمبر)' | t: 'Q3 (Jul–Sep)' }}</option>
               <option [value]="4">{{ 'الرابع (أكتوبر–ديسمبر)' | t: 'Q4 (Oct–Dec)' }}</option>
             </select>
           </label>
@@ -126,7 +126,7 @@ import type { PayrollRun } from '../core/models';
           <div class="alert danger" role="alert">{{ error() }}</div>
         }
         <div class="form-actions">
-          <button class="btn primary" type="submit" [disabled]="busy()">{{ 'نزّل الملف' | t: 'Download' }}</button>
+          <button class="btn primary" type="submit" [disabled]="busy()">{{ 'تنزيل الملف' | t: 'Download' }}</button>
           <button class="btn" type="button" (click)="taxDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
         </div>
       </form>

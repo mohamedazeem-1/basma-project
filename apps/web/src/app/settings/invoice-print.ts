@@ -23,7 +23,7 @@ const PLAN_NAMES: Record<string, [string, string]> = {
         <a routerLink="/app/billing" class="btn sm">{{ '→ الفواتير' | t: '← Invoices' }}</a>
         @if (inv.hasValue()) {
           <div class="acts">
-            <button type="button" class="btn primary sm" (click)="print()">{{ 'اطبع' | t: 'Print' }}</button>
+            <button type="button" class="btn primary sm" (click)="print()">{{ 'طباعة' | t: 'Print' }}</button>
             <app-pdf-button [small]="true" [make]="pdf" />
           </div>
         }
@@ -53,7 +53,7 @@ const PLAN_NAMES: Record<string, [string, string]> = {
             <div>
               <span class="label">{{ 'تاريخ الإصدار' | t: 'Issued' }}</span><b>{{ v.createdAt | d }}</b>
               <span class="label">{{ 'الحالة' | t: 'Status' }}</span>
-              <b>{{ (v.status === 'paid' ? 'مدفوعة' : v.status === 'open' ? 'مستنية الدفع' : 'ملغية') | t: (v.status === 'paid' ? 'Paid' : v.status === 'open' ? 'Awaiting payment' : 'Void') }}</b>
+              <b>{{ (v.status === 'paid' ? 'مدفوعة' : v.status === 'open' ? 'بانتظار الدفع' : 'ملغية') | t: (v.status === 'paid' ? 'Paid' : v.status === 'open' ? 'Awaiting payment' : 'Void') }}</b>
               @if (v.paidAt) { <span>{{ v.paidAt | d }} · {{ method(v.method) }}</span> }
             </div>
           </section>
@@ -69,7 +69,7 @@ const PLAN_NAMES: Record<string, [string, string]> = {
             <tbody>
               <tr>
                 <td>
-                  {{ planName(v.plan) }} · {{ (v.cycle === 'annual' ? 'اشتراك سنوي (10 شهور بسعر 12)' : 'اشتراك شهري') | t: (v.cycle === 'annual' ? 'Annual subscription (12 months for the price of 10)' : 'Monthly subscription') }}
+                  {{ planName(v.plan) }} · {{ (v.cycle === 'annual' ? 'اشتراك سنوي (10 أشهر بسعر 12)' : 'اشتراك شهري') | t: (v.cycle === 'annual' ? 'Annual subscription (12 months for the price of 10)' : 'Monthly subscription') }}
                   <div class="muted">{{ v.periodStart | d }} → {{ v.periodEnd | d }} · {{ i18n.t(v.employees + ' موظف نشط', v.employees + ' active employees') }}</div>
                 </td>
                 <td class="num">{{ v.billedEmployees }} × {{ v.cycle === 'annual' ? 10 : 1 }}</td>
@@ -85,8 +85,8 @@ const PLAN_NAMES: Record<string, [string, string]> = {
           </table>
           <p class="muted small">
             @switch (v.etaStatus) {
-              @case ('valid') { {{ 'الفاتورة متسجلة في منظومة الفاتورة الإلكترونية.' | t: 'Registered with the ETA e-invoice system.' }} }
-              @case ('pending') { {{ 'هتتسجل في منظومة الفاتورة الإلكترونية لمصلحة الضرائب.' | t: 'Will be registered with the Tax Authority e-invoice system.' }} }
+              @case ('valid') { {{ 'الفاتورة مسجّلة في منظومة الفاتورة الإلكترونية.' | t: 'Registered with the ETA e-invoice system.' }} }
+              @case ('pending') { {{ 'ستُسجَّل في منظومة الفاتورة الإلكترونية لمصلحة الضرائب.' | t: 'Will be registered with the Tax Authority e-invoice system.' }} }
               @default { }
             }
           </p>

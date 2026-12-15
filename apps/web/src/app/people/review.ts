@@ -27,7 +27,7 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
         <section class="card hero">
           <div class="who">
             <h2 class="h2">{{ r.employeeName }}</h2>
-            <span class="caption">{{ r.jobTitle || r.employeeCode }} · {{ 'الفترة' | t: 'Period' }} {{ r.periodStart | d: 'day' }} – {{ r.periodEnd | d }} · {{ 'آخر ميعاد' | t: 'due' }} {{ r.dueDate | d }}@if (r.reviewerName) { · {{ 'المقيّم:' | t: 'Reviewer:' }} {{ r.reviewerName }} }</span>
+            <span class="caption">{{ r.jobTitle || r.employeeCode }} · {{ 'الفترة' | t: 'Period' }} {{ r.periodStart | d: 'day' }} – {{ r.periodEnd | d }} · {{ 'آخر موعد' | t: 'due' }} {{ r.dueDate | d }}@if (r.reviewerName) { · {{ 'المقيّم:' | t: 'Reviewer:' }} {{ r.reviewerName }} }</span>
           </div>
           <span [class]="'badge ' + status()[2]">{{ i18n.t(status()[0], status()[1]) }}</span>
           @if (shownOverall() !== null) {
@@ -39,10 +39,10 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
         </section>
 
         @if (r.cycleStatus === 'closed' && (canSelf() || canManage())) {
-          <div class="alert info">{{ 'الدورة اتقفلت، مفيش تعديل.' | t: 'This cycle is closed; it cannot be changed.' }}</div>
+          <div class="alert info">{{ 'أُغلقت الدورة، لا يمكن التعديل.' | t: 'This cycle is closed; it cannot be changed.' }}</div>
         }
         @if (mode() === 'employee' && (r.status === 'manager' || r.status === 'hr')) {
-          <div class="alert info">{{ 'تقييمك لنفسك اتبعت. هتشوف تقييم مديرك لما الـ HR يشاركه معاك.' | t: 'Your self review was sent. You will see your manager’s review once HR shares it.' }}</div>
+          <div class="alert info">{{ 'تم إرسال تقييمك لنفسك. سترى تقييم مديرك عندما تشاركه الموارد البشرية معك.' | t: 'Your self review was sent. You will see your manager’s review once HR shares it.' }}</div>
         }
 
         <section class="card">
@@ -86,7 +86,7 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
                   }
                 </div>
                 @if (canManage()) {
-                  <input class="input note" [ngModel]="mgr()[c.key]?.note ?? ''" (ngModelChange)="setNote(c, $event)" [placeholder]="'ملاحظة على المعيار ده (اختياري)' | t: 'A note on this criterion (optional)'" />
+                  <input class="input note" [ngModel]="mgr()[c.key]?.note ?? ''" (ngModelChange)="setNote(c, $event)" [placeholder]="'ملاحظة على هذا المعيار (اختياري)' | t: 'A note on this criterion (optional)'" />
                 } @else if (r.ratings?.[c.key]?.note) {
                   <div class="caption quote">“{{ r.ratings![c.key]!.note }}”</div>
                 }
@@ -99,11 +99,11 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
           <section class="card">
             <h3 class="h3">{{ (mode() === 'employee' ? 'كلمة منك' : 'تعليق الموظف') | t: (mode() === 'employee' ? 'Your comment' : "Employee's comment") }}</h3>
             @if (canSelf()) {
-              <textarea class="input" rows="3" [(ngModel)]="selfComment" [placeholder]="'إيه اللي عملته كويس الفترة دي؟ وإيه اللي محتاج دعم فيه؟' | t: 'What went well? Where do you need support?'"></textarea>
+              <textarea class="input" rows="3" [(ngModel)]="selfComment" [placeholder]="'ما الذي أنجزته جيدًا في هذه الفترة؟ وأين تحتاج إلى دعم؟' | t: 'What went well? Where do you need support?'"></textarea>
               <div class="form-actions">
-                <button class="btn primary" type="button" [disabled]="busy() || !selfComplete()" (click)="saveSelf(true)">{{ 'ابعت تقييمي' | t: 'Send my review' }}</button>
+                <button class="btn primary" type="button" [disabled]="busy() || !selfComplete()" (click)="saveSelf(true)">{{ 'إرسال تقييمي' | t: 'Send my review' }}</button>
                 <button class="btn" type="button" [disabled]="busy()" (click)="saveSelf(false)">{{ 'احفظ مسودة' | t: 'Save draft' }}</button>
-                @if (!selfComplete()) { <span class="caption">{{ 'قيّم كل المعايير عشان تبعت.' | t: 'Rate every criterion to send.' }}</span> }
+                @if (!selfComplete()) { <span class="caption">{{ 'قيّم كل المعايير لتتمكن من الإرسال.' | t: 'Rate every criterion to send.' }}</span> }
               </div>
             } @else {
               <p class="text">{{ r.selfComment }}</p>
@@ -117,21 +117,21 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
             @if (canManage()) {
               <div class="grid-2">
                 <label class="field"><span class="label">{{ 'نقاط القوة' | t: 'Strengths' }}</span><textarea class="input" rows="3" [(ngModel)]="form.strengths"></textarea></label>
-                <label class="field"><span class="label">{{ 'محتاج يتحسن في' | t: 'To improve' }}</span><textarea class="input" rows="3" [(ngModel)]="form.improvements"></textarea></label>
-                <label class="field"><span class="label">{{ 'أهداف الفترة الجاية' | t: 'Goals for next period' }}</span><textarea class="input" rows="3" [(ngModel)]="form.goals"></textarea></label>
+                <label class="field"><span class="label">{{ 'يحتاج إلى تحسين في' | t: 'To improve' }}</span><textarea class="input" rows="3" [(ngModel)]="form.improvements"></textarea></label>
+                <label class="field"><span class="label">{{ 'أهداف الفترة القادمة' | t: 'Goals for next period' }}</span><textarea class="input" rows="3" [(ngModel)]="form.goals"></textarea></label>
                 <label class="field"><span class="label">{{ 'تعليق عام' | t: 'Overall comment' }}</span><textarea class="input" rows="3" [(ngModel)]="form.comment"></textarea></label>
               </div>
               <div class="form-actions">
-                <button class="btn primary" type="button" [disabled]="busy() || !mgrComplete()" (click)="saveManager(true)">{{ (r.status === 'hr' ? 'احفظ التعديل' : 'ابعت للـ HR') | t: (r.status === 'hr' ? 'Save changes' : 'Send to HR') }}</button>
+                <button class="btn primary" type="button" [disabled]="busy() || !mgrComplete()" (click)="saveManager(true)">{{ (r.status === 'hr' ? 'حفظ التعديل' : 'إرسال للموارد البشرية') | t: (r.status === 'hr' ? 'Save changes' : 'Send to HR') }}</button>
                 @if (r.status !== 'hr') { <button class="btn" type="button" [disabled]="busy()" (click)="saveManager(false)">{{ 'احفظ مسودة' | t: 'Save draft' }}</button> }
-                @if (!mgrComplete()) { <span class="caption">{{ 'قيّم كل المعايير عشان تبعت.' | t: 'Rate every criterion to send.' }}</span> }
-                @if (r.status === 'self') { <span class="caption">{{ 'الموظف لسه ماقيّمش نفسه. لو بعت دلوقتي التقييم الذاتي هيتلغي.' | t: 'The employee has not rated themself yet; sending now skips the self review.' }}</span> }
+                @if (!mgrComplete()) { <span class="caption">{{ 'قيّم كل المعايير لتتمكن من الإرسال.' | t: 'Rate every criterion to send.' }}</span> }
+                @if (r.status === 'self') { <span class="caption">{{ 'لم يقيّم الموظف نفسه بعد. إذا أرسلت الآن سيُلغى التقييم الذاتي.' | t: 'The employee has not rated themself yet; sending now skips the self review.' }}</span> }
               </div>
             } @else {
               <div class="kv-text">
                 @if (r.strengths) { <div><b>{{ 'نقاط القوة' | t: 'Strengths' }}</b><p>{{ r.strengths }}</p></div> }
-                @if (r.improvements) { <div><b>{{ 'محتاج يتحسن في' | t: 'To improve' }}</b><p>{{ r.improvements }}</p></div> }
-                @if (r.goals) { <div><b>{{ 'أهداف الفترة الجاية' | t: 'Goals for next period' }}</b><p>{{ r.goals }}</p></div> }
+                @if (r.improvements) { <div><b>{{ 'يحتاج إلى تحسين في' | t: 'To improve' }}</b><p>{{ r.improvements }}</p></div> }
+                @if (r.goals) { <div><b>{{ 'أهداف الفترة القادمة' | t: 'Goals for next period' }}</b><p>{{ r.goals }}</p></div> }
                 @if (r.managerComment) { <div><b>{{ 'تعليق عام' | t: 'Overall comment' }}</b><p>{{ r.managerComment }}</p></div> }
               </div>
             }
@@ -140,18 +140,18 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
 
         @if (isHr() && r.status === 'hr') {
           <section class="card row-card">
-            <span>{{ 'المدير خلص التقييم. شاركه مع الموظف عشان يشوفه.' | t: 'The manager has finished. Share it so the employee can read it.' }}</span>
-            <button class="btn primary" type="button" [disabled]="busy()" (click)="share()">{{ 'شارك مع الموظف' | t: 'Share with the employee' }}</button>
+            <span>{{ 'أنهى المدير التقييم. شاركه مع الموظف ليراه.' | t: 'The manager has finished. Share it so the employee can read it.' }}</span>
+            <button class="btn primary" type="button" [disabled]="busy()" (click)="share()">{{ 'مشاركة مع الموظف' | t: 'Share with the employee' }}</button>
           </section>
         }
 
         @if (mode() === 'employee' && r.status === 'shared') {
           <section class="card">
-            <h3 class="h3">{{ 'اطلعت على تقييمك؟' | t: 'Have you read your review?' }}</h3>
-            <textarea class="input" rows="3" [(ngModel)]="ackComment" [placeholder]="'تعليق (اختياري): متفق، أو عندك رأي تاني' | t: 'Comment (optional): agree, or see it differently'"></textarea>
+            <h3 class="h3">{{ 'هل اطّلعت على تقييمك؟' | t: 'Have you read your review?' }}</h3>
+            <textarea class="input" rows="3" [(ngModel)]="ackComment" [placeholder]="'تعليق (اختياري): موافق، أو لديك رأي آخر' | t: 'Comment (optional): agree, or see it differently'"></textarea>
             <div class="form-actions">
-              <button class="btn primary" type="button" [disabled]="busy()" (click)="acknowledge()">{{ 'اطلعت عليه' | t: 'I have read it' }}</button>
-              <span class="caption">{{ 'ده معناه إنك قريته، مش لازم يكون معناه إنك موافق.' | t: 'This confirms you read it, not necessarily that you agree.' }}</span>
+              <button class="btn primary" type="button" [disabled]="busy()" (click)="acknowledge()">{{ 'اطّلعت عليه' | t: 'I have read it' }}</button>
+              <span class="caption">{{ 'هذا يعني أنك قرأته، وليس بالضرورة أنك موافق.' | t: 'This confirms you read it, not necessarily that you agree.' }}</span>
             </div>
           </section>
         }
@@ -159,7 +159,7 @@ import { REVIEW_STATUS, SCALE, overallScore, scoreLabel, type Criterion, type Pe
         @if (r.acknowledgedAt) {
           <section class="card">
             <h3 class="h3">{{ 'رد الموظف' | t: "Employee's response" }}</h3>
-            <span class="caption">{{ 'اطلع عليه' | t: 'Read on' }} {{ r.acknowledgedAt | d: 'long' }}</span>
+            <span class="caption">{{ 'اطّلع عليه' | t: 'Read on' }} {{ r.acknowledgedAt | d: 'long' }}</span>
             @if (r.employeeComment) { <p class="text">{{ r.employeeComment }}</p> }
           </section>
         }
@@ -267,7 +267,7 @@ export class ReviewPage {
     return this.run(async () => {
       const r = await this.api.put<PerformanceReview>(`/reviews/${this.id()}/self`, { ratings: this.selfScores(), comment: this.selfComment, submit });
       this.review.set(r);
-      return submit ? this.i18n.t('تقييمك اتبعت لمديرك.', 'Your review was sent to your manager.') : this.i18n.t('المسودة اتحفظت.', 'Draft saved.');
+      return submit ? this.i18n.t('تم إرسال تقييمك إلى مديرك.', 'Your review was sent to your manager.') : this.i18n.t('تم حفظ المسودة.', 'Draft saved.');
     });
   }
 
@@ -280,21 +280,21 @@ export class ReviewPage {
       );
       const r = await this.api.put<PerformanceReview>(`/reviews/${this.id()}/manager`, { ratings, ...this.form, submit });
       this.review.set(r);
-      return submit ? this.i18n.t('التقييم اتبعت للـ HR.', 'Review sent to HR.') : this.i18n.t('المسودة اتحفظت.', 'Draft saved.');
+      return submit ? this.i18n.t('تم إرسال التقييم إلى الموارد البشرية.', 'Review sent to HR.') : this.i18n.t('تم حفظ المسودة.', 'Draft saved.');
     });
   }
 
   protected share(): Promise<void> {
     return this.run(async () => {
       this.review.set(await this.api.post<PerformanceReview>(`/reviews/${this.id()}/share`, {}));
-      return this.i18n.t('اتشارك مع الموظف ووصله إشعار.', 'Shared; the employee was notified.');
+      return this.i18n.t('تمت المشاركة مع الموظف ووصله إشعار.', 'Shared; the employee was notified.');
     });
   }
 
   protected acknowledge(): Promise<void> {
     return this.run(async () => {
       this.review.set(await this.api.post<PerformanceReview>(`/reviews/${this.id()}/acknowledge`, { comment: this.ackComment }));
-      return this.i18n.t('شكرًا، مديرك والـ HR عرفوا إنك اطلعت عليه.', 'Thanks; your manager and HR know you read it.');
+      return this.i18n.t('شكرًا، علم مديرك والموارد البشرية أنك اطّلعت عليه.', 'Thanks; your manager and HR know you read it.');
     });
   }
 

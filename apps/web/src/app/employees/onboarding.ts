@@ -25,7 +25,7 @@ import { Icon } from '../shared/icon';
         @if (data.value(); as d) {
           @if (d.total) {
             <div class="progress-wrap" [attr.aria-label]="'التقدم' | t: 'Progress'">
-              <span class="caption">{{ d.done }} {{ 'من' | t: 'of' }} {{ d.total }} {{ 'مهمة خلصت' | t: 'tasks done' }}</span>
+              <span class="caption">{{ d.done }} {{ 'من' | t: 'of' }} {{ d.total }} {{ 'مهمة منتهية' | t: 'tasks done' }}</span>
               <div class="meter"><span [style.width.%]="(d.done / d.total) * 100"></span></div>
             </div>
           }
@@ -38,9 +38,9 @@ import { Icon } from '../shared/icon';
       @if (startsIn() !== null) {
         @let n = startsIn()!;
         <div class="alert info">
-          <strong>{{ n > 0 ? i18n.t('فاضل ' + n + ' يوم على أول يوم', n + ' day(s) to the first day') : i18n.t('أول يوم النهارده', 'First day is today') }}</strong>
+          <strong>{{ n > 0 ? i18n.t('متبقٍ ' + n + ' يوم على أول يوم', n + ' day(s) to the first day') : i18n.t('أول يوم اليوم', 'First day is today') }}</strong>
           @if (insuranceOpen()) {
-            <span>{{ 'التسجيل في التأمينات (استمارة 1) لسه مخلصش.' | t: 'Social insurance registration (Form 1) is not done yet.' }}</span>
+            <span>{{ 'التسجيل في التأمينات (استمارة 1) لم يكتمل بعد.' | t: 'Social insurance registration (Form 1) is not done yet.' }}</span>
           }
         </div>
       }
@@ -48,9 +48,9 @@ import { Icon } from '../shared/icon';
       @if (data.value(); as d) {
         @if (!d.total) {
           <section class="card empty-card">
-            <p>{{ 'الموظف ده ملوش قايمة تعيين.' | t: 'This employee has no onboarding checklist.' }}</p>
+            <p>{{ 'لا توجد قائمة تعيين لهذا الموظف.' | t: 'This employee has no onboarding checklist.' }}</p>
             @if (isHr()) {
-              <button class="btn primary" [class.busy]="busy() === 'start'" (click)="start()">{{ 'اعمل قايمة التعيين' | t: 'Create the checklist' }}</button>
+              <button class="btn primary" [class.busy]="busy() === 'start'" (click)="start()">{{ 'أنشئ قائمة التعيين' | t: 'Create the checklist' }}</button>
             }
           </section>
         } @else {
@@ -80,7 +80,7 @@ import { Icon } from '../shared/icon';
                         <span class="title">{{ i18n.t(t.titleAr, t.titleEn) }}</span>
                         <span class="caption">
                           @if (t.doneAt) {
-                            {{ 'خلصت' | t: 'Done' }} {{ t.doneAt | d: 'day' }} @if (t.doneByName) { · {{ t.doneByName }} }
+                            {{ 'انتهت' | t: 'Done' }} {{ t.doneAt | d: 'day' }} @if (t.doneByName) { · {{ t.doneByName }} }
                           } @else if (t.dueDate) {
                             <span [class.late]="isLate(t)">{{ 'مطلوب قبل' | t: 'Due' }} {{ t.dueDate | d: 'day' }}</span>
                           }

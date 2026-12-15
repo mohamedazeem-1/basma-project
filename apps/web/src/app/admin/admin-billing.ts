@@ -22,9 +22,9 @@ interface AdminSubscription {
 
 const STATUS: Record<AdminSubscription['status'], [string, string, string]> = {
   trialing: ['تجربة', 'Trial', ''],
-  active: ['شغّال', 'Active', 'success'],
+  active: ['يعمل', 'Active', 'success'],
   past_due: ['متأخر', 'Past due', 'warning'],
-  read_only: ['للقراءة بس', 'Read-only', 'danger'],
+  read_only: ['للقراءة فقط', 'Read-only', 'danger'],
 };
 
 const PLAN: Record<string, [string, string]> = {
@@ -43,13 +43,13 @@ const PLAN: Record<string, [string, string]> = {
     <div class="page">
       <header>
         <h1 class="h1">{{ 'الاشتراكات' | t: 'Subscriptions' }}</h1>
-        <p class="muted">{{ 'باقة كل شركة وحالة الدفع. التحويلات البنكية بتتأكد من هنا.' | t: 'Each company’s plan and payment status. Confirm bank transfers here.' }}</p>
+        <p class="muted">{{ 'باقة كل شركة وحالة الدفع. يتم تأكيد التحويلات البنكية من هنا.' | t: 'Each company’s plan and payment status. Confirm bank transfers here.' }}</p>
       </header>
 
       <div class="stats">
-        <div class="stat"><div class="label">{{ 'مدفوعين' | t: 'Paying' }}</div><div class="value" [countUp]="totals().paying"></div></div>
+        <div class="stat"><div class="label">{{ 'مدفوعة' | t: 'Paying' }}</div><div class="value" [countUp]="totals().paying"></div></div>
         <div class="stat"><div class="label">{{ 'في التجربة' | t: 'On trial' }}</div><div class="value" [countUp]="totals().trial"></div></div>
-        <div class="stat"><div class="label">{{ 'متأخرين / موقوفين' | t: 'Past due / read-only' }}</div><div class="value" [countUp]="totals().late"></div></div>
+        <div class="stat"><div class="label">{{ 'متأخرة / موقوفة' | t: 'Past due / read-only' }}</div><div class="value" [countUp]="totals().late"></div></div>
         <div class="stat"><div class="label">{{ 'إيراد محصّل' | t: 'Collected' }}</div><div class="value">{{ totals().collected | egp }}</div></div>
       </div>
 
@@ -62,7 +62,7 @@ const PLAN: Record<string, [string, string]> = {
               <button type="button" class="chip" [attr.aria-pressed]="filter() === f[0]" (click)="filter.set(f[0])">{{ i18n.t(f[1], f[2]) }}</button>
             }
           </div>
-          <button type="button" class="btn sm" (click)="runJob()" [disabled]="busy()">{{ 'شغّل التجديدات دلوقتي' | t: 'Run renewals now' }}</button>
+          <button type="button" class="btn sm" (click)="runJob()" [disabled]="busy()">{{ 'شغّل التجديدات الآن' | t: 'Run renewals now' }}</button>
         </div>
         @if (list.error(); as e) {
           <div class="alert danger" role="alert">{{ message(e) }}</div>
@@ -76,17 +76,17 @@ const PLAN: Record<string, [string, string]> = {
                   <th>{{ 'الشركة' | t: 'Company' }}</th>
                   <th>{{ 'الباقة' | t: 'Plan' }}</th>
                   <th>{{ 'الحالة' | t: 'Status' }}</th>
-                  <th>{{ 'لحد' | t: 'Until' }}</th>
-                  <th class="num">{{ 'موظفين' | t: 'Employees' }}</th>
+                  <th>{{ 'حتى' | t: 'Until' }}</th>
+                  <th class="num">{{ 'موظفون' | t: 'Employees' }}</th>
                   <th class="num">{{ 'مدفوع' | t: 'Paid' }}</th>
-                  <th class="num">{{ 'مستني' | t: 'Open' }}</th>
+                  <th class="num">{{ 'قيد الانتظار' | t: 'Open' }}</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
                 @for (s of filtered(); track s.companyId) {
                   <tr>
-                    <td><div class="name">{{ s.name }}</div>@if (s.hasCard) { <span class="muted small">{{ 'كارت محفوظ' | t: 'Saved card' }}</span> }</td>
+                    <td><div class="name">{{ s.name }}</div>@if (s.hasCard) { <span class="muted small">{{ 'بطاقة محفوظة' | t: 'Saved card' }}</span> }</td>
                     <td>{{ plan(s.plan) }} · {{ (s.cycle === 'annual' ? 'سنوي' : 'شهري') | t: (s.cycle === 'annual' ? 'annual' : 'monthly') }}</td>
                     <td><span class="badge" [class]="'badge ' + statusOf(s)[2]">{{ i18n.t(statusOf(s)[0], statusOf(s)[1]) }}</span></td>
                     <td>{{ (s.status === 'trialing' ? s.trialEndsAt : s.status === 'active' ? s.periodEnd : s.graceEndsAt) | d }}</td>
@@ -94,7 +94,7 @@ const PLAN: Record<string, [string, string]> = {
                     <td class="num">{{ s.paidTotal | egp }}</td>
                     <td class="num">{{ s.openTotal ? (s.openTotal | egp) : '—' }}</td>
                     <td class="actions">
-                      <button type="button" class="btn sm" (click)="toggle(s.companyId)">{{ (open() === s.companyId ? 'اقفل' : 'الفواتير') | t: (open() === s.companyId ? 'Close' : 'Invoices') }}</button>
+                      <button type="button" class="btn sm" (click)="toggle(s.companyId)">{{ (open() === s.companyId ? 'إغلاق' : 'الفواتير') | t: (open() === s.companyId ? 'Close' : 'Invoices') }}</button>
                       <button type="button" class="btn sm" (click)="extend(s)" [disabled]="busy()">{{ '+7 أيام تجربة' | t: '+7 trial days' }}</button>
                     </td>
                   </tr>
@@ -117,14 +117,14 @@ const PLAN: Record<string, [string, string]> = {
                               }
                             </div>
                           } @empty {
-                            <span class="muted">{{ 'مفيش فواتير' | t: 'No invoices' }}</span>
+                            <span class="muted">{{ 'لا توجد فواتير' | t: 'No invoices' }}</span>
                           }
                         }
                       </td>
                     </tr>
                   }
                 } @empty {
-                  <tr><td colspan="8" class="muted center">{{ 'مفيش' | t: 'None' }}</td></tr>
+                  <tr><td colspan="8" class="muted center">{{ 'لا يوجد' | t: 'None' }}</td></tr>
                 }
               </tbody>
             </table>
@@ -155,7 +155,7 @@ export class AdminBilling {
   protected readonly filters: Array<['all' | 'trialing' | 'active' | 'late', string, string]> = [
     ['all', 'الكل', 'All'],
     ['trialing', 'تجربة', 'Trial'],
-    ['active', 'شغّال', 'Active'],
+    ['active', 'يعمل', 'Active'],
     ['late', 'متأخر / موقوف', 'Past due / read-only'],
   ];
 
@@ -211,7 +211,7 @@ export class AdminBilling {
   }
 
   protected markPaid(s: AdminSubscription, i: Invoice): void {
-    if (!confirm(this.i18n.t(`تأكيد إن ${i.total} ج.م وصلت من ${s.name} عن فاتورة ${i.number}؟`, `Confirm EGP ${i.total} arrived from ${s.name} for ${i.number}?`))) return;
+    if (!confirm(this.i18n.t(`تأكيد وصول ${i.total} ج.م من ${s.name} عن فاتورة ${i.number}؟`, `Confirm EGP ${i.total} arrived from ${s.name} for ${i.number}?`))) return;
     void this.act(() => this.api.post(`/admin/billing/companies/${s.companyId}/invoices/${i.id}/mark-paid`));
   }
 

@@ -9,9 +9,9 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button class="btn" [class.sm]="small()" type="button" [disabled]="busy()" [attr.aria-busy]="busy()" (click)="run()">
-      <app-icon name="download" [size]="small() ? 16 : 18" />{{ busy() ? i18n.t('بيتجهّز…', 'Preparing…') : i18n.t('نزّل PDF', 'Download PDF') }}
+      <app-icon name="download" [size]="small() ? 16 : 18" />{{ busy() ? i18n.t('جارٍ التجهيز…', 'Preparing…') : i18n.t('تنزيل PDF', 'Download PDF') }}
     </button>
-    @if (failed()) { <span class="failed" role="alert">{{ 'الملف ماتعملش. جرّب تاني.' | t: 'The file could not be made. Try again.' }}</span> }
+    @if (failed()) { <span class="failed" role="alert">{{ 'لم يُنشأ الملف. حاول مرة أخرى.' | t: 'The file could not be made. Try again.' }}</span> }
   `,
   styles: `
     :host { display: inline-flex; flex-direction: column; align-items: stretch; gap: 4px; }

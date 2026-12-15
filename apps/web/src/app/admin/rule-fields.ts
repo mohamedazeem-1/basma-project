@@ -91,7 +91,7 @@ export const KINDS: Record<RuleKind, KindDef> = {
   },
   martyrsFund: { ar: 'صندوق الشهداء', en: 'Martyrs Fund', fields: [{ key: 'rate', ar: 'النسبة من الإجمالي', en: 'Share of gross', unit: 'pct' }] },
   overtime: {
-    ar: 'الأوفرتايم',
+    ar: 'العمل الإضافي',
     en: 'Overtime',
     fields: [
       { key: 'dayPremium', ar: 'نهاري', en: 'Day', unit: 'pct' },
@@ -109,9 +109,9 @@ export const KINDS: Record<RuleKind, KindDef> = {
     en: 'Annual leave',
     fields: [
       { key: 'firstYearDays', ar: 'أول سنة (يوم)', en: 'First year (days)', unit: 'int' },
-      { key: 'fromSecondYearDays', ar: 'من تاني سنة (يوم)', en: 'From the second year (days)', unit: 'int' },
-      { key: 'longServiceDays', ar: 'خدمة طويلة أو سن كبير (يوم)', en: 'Long service or senior age (days)', unit: 'int' },
-      { key: 'longServiceYears', ar: 'سنين الخدمة الطويلة', en: 'Long service from (years)', unit: 'int' },
+      { key: 'fromSecondYearDays', ar: 'من السنة الثانية (يوم)', en: 'From the second year (days)', unit: 'int' },
+      { key: 'longServiceDays', ar: 'خدمة طويلة أو سن كبيرة (يوم)', en: 'Long service or senior age (days)', unit: 'int' },
+      { key: 'longServiceYears', ar: 'سنوات الخدمة الطويلة', en: 'Long service from (years)', unit: 'int' },
       { key: 'seniorAge', ar: 'من سن', en: 'Senior from age', unit: 'int' },
       { key: 'disabilityDays', ar: 'ذوي الإعاقة (يوم)', en: 'Disability (days)', unit: 'int' },
       { key: 'hazardousExtraDays', ar: 'زيادة الأعمال الخطرة (يوم)', en: 'Hazardous work extra (days)', unit: 'int' },
@@ -122,9 +122,9 @@ export const KINDS: Record<RuleKind, KindDef> = {
     ar: 'مكافأة نهاية الخدمة',
     en: 'Severance',
     fields: [
-      { key: 'monthsPerYearFirst', ar: 'شهور عن كل سنة (أول فترة)', en: 'Months per year (first period)', unit: 'num' },
-      { key: 'firstYears', ar: 'أول فترة (سنين)', en: 'First period (years)', unit: 'int' },
-      { key: 'monthsPerYearAfter', ar: 'شهور عن كل سنة بعدها', en: 'Months per year after', unit: 'num' },
+      { key: 'monthsPerYearFirst', ar: 'أشهر عن كل سنة (الفترة الأولى)', en: 'Months per year (first period)', unit: 'num' },
+      { key: 'firstYears', ar: 'الفترة الأولى (سنوات)', en: 'First period (years)', unit: 'int' },
+      { key: 'monthsPerYearAfter', ar: 'أشهر عن كل سنة بعدها', en: 'Months per year after', unit: 'num' },
     ],
   },
 };
@@ -157,7 +157,7 @@ export function summary(kind: RuleKind, d: Record<string, unknown>, ar: boolean)
       return `${ltr(`${fmt(d['minInsurableWage'])} – ${fmt(d['maxInsurableWage'])}`)} ${egp} · ${ltr(`${pct(d['employeeRate'])} / ${pct(d['employerRate'])}`)}`;
     case 'incomeTax': {
       const n = Array.isArray(d['brackets']) ? d['brackets'].length : 0;
-      return ar ? `إعفاء ${fmt(d['personalExemption'])} ج · ${n} شرايح` : `Exemption ${fmt(d['personalExemption'])} EGP · ${n} brackets`;
+      return ar ? `إعفاء ${fmt(d['personalExemption'])} ج · ${n} شرائح` : `Exemption ${fmt(d['personalExemption'])} EGP · ${n} brackets`;
     }
     case 'martyrsFund':
       return pct(d['rate']);
@@ -171,7 +171,7 @@ export function summary(kind: RuleKind, d: Record<string, unknown>, ar: boolean)
         : `${d['firstYearDays']} / ${d['fromSecondYearDays']} / ${d['longServiceDays']} days`;
     case 'severance':
       return ar
-        ? `${fmt(d['monthsPerYearFirst'])} شهر/سنة لأول ${d['firstYears']} سنين، بعدها ${fmt(d['monthsPerYearAfter'])}`
+        ? `${fmt(d['monthsPerYearFirst'])} شهر/سنة لأول ${d['firstYears']} سنوات، بعدها ${fmt(d['monthsPerYearAfter'])}`
         : `${fmt(d['monthsPerYearFirst'])} mo/yr for ${d['firstYears']} yrs, then ${fmt(d['monthsPerYearAfter'])}`;
   }
 }

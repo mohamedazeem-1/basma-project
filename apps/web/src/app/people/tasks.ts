@@ -16,12 +16,12 @@ type Scope = 'mine' | 'team';
     <div class="page">
       <header class="page-header">
         <div class="titles">
-          <h1 class="h1">{{ 'التاسكات' | t: 'Tasks' }}</h1>
+          <h1 class="h1">{{ 'المهام' | t: 'Tasks' }}</h1>
           <span class="caption">{{ summary() }}</span>
         </div>
         @if (lead() || hasOwn()) {
           <div class="actions">
-            <button class="btn primary" type="button" (click)="openForm(null)">{{ (lead() ? '+ تاسك جديد' : '+ تاسك ليا') | t: (lead() ? '+ New task' : '+ Task for me') }}</button>
+            <button class="btn primary" type="button" (click)="openForm(null)">{{ (lead() ? '+ مهمة جديدة' : '+ مهمة لي') | t: (lead() ? '+ New task' : '+ Task for me') }}</button>
           </div>
         }
       </header>
@@ -29,7 +29,7 @@ type Scope = 'mine' | 'team';
       @if (lead() && hasOwn()) {
         <nav class="tabs" role="tablist">
           <button role="tab" [attr.aria-selected]="scope() === 'team'" (click)="setScope('team')">{{ (isHr() ? 'كل الموظفين' : 'فريقي') | t: (isHr() ? 'Everyone' : 'My team') }}</button>
-          <button role="tab" [attr.aria-selected]="scope() === 'mine'" (click)="setScope('mine')">{{ 'تاسكاتي' | t: 'My tasks' }}</button>
+          <button role="tab" [attr.aria-selected]="scope() === 'mine'" (click)="setScope('mine')">{{ 'مهامي' | t: 'My tasks' }}</button>
         </nav>
       }
 
@@ -57,8 +57,8 @@ type Scope = 'mine' | 'team';
       } @else if (!all().length) {
         <section class="card"><div class="empty">
           {{ lead() && scope() === 'team'
-            ? i18n.t('لسه مفيش تاسكات. دوس «تاسك جديد» واختار الموظف والموقع أو المشروع.', 'No tasks yet. Press “New task” and pick the employee and the project.')
-            : i18n.t('مفيش تاسكات عندك دلوقتي.', 'You have no tasks right now.') }}
+            ? i18n.t('لا توجد مهام بعد. اضغط «مهمة جديدة» واختر الموظف والموقع أو المشروع.', 'No tasks yet. Press “New task” and pick the employee and the project.')
+            : i18n.t('لا توجد مهام لديك حاليًا.', 'You have no tasks right now.') }}
         </div></section>
       } @else {
         <div class="board">
@@ -78,7 +78,7 @@ type Scope = 'mine' | 'team';
                   </span>
                 </button>
               } @empty {
-                <p class="none">{{ 'فاضي' | t: 'Nothing here' }}</p>
+                <p class="none">{{ 'فارغ' | t: 'Nothing here' }}</p>
               }
             </section>
           }
@@ -89,17 +89,17 @@ type Scope = 'mine' | 'team';
     <dialog #detailDialog class="card dialog" (close)="openId.set(null)">
       @if (detail.error(); as e) {
         <div class="alert danger">{{ message(e) }}</div>
-        <button class="btn" type="button" (click)="closeDetail()">{{ 'اقفل' | t: 'Close' }}</button>
+        <button class="btn" type="button" (click)="closeDetail()">{{ 'إغلاق' | t: 'Close' }}</button>
       } @else if (detail.value(); as t) {
         <div class="head">
           <h2 class="h3">{{ t.title }}</h2>
-          <button class="btn ghost sm" type="button" (click)="closeDetail()">{{ 'اقفل' | t: 'Close' }}</button>
+          <button class="btn ghost sm" type="button" (click)="closeDetail()">{{ 'إغلاق' | t: 'Close' }}</button>
         </div>
         <dl class="facts">
           <dt>{{ 'الموظف' | t: 'Employee' }}</dt><dd>{{ t.employeeName }}</dd>
           @if (t.createdByName) { <dt>{{ 'طلبه' | t: 'Given by' }}</dt><dd>{{ t.createdByName }}</dd> }
           @if (t.project) { <dt>{{ 'الموقع / المشروع' | t: 'Website / project' }}</dt><dd>{{ t.project }}</dd> }
-          @if (t.link) { <dt>{{ 'اللينك' | t: 'Link' }}</dt><dd><a class="ltr" [href]="t.link" target="_blank" rel="noopener noreferrer">{{ t.link }}</a></dd> }
+          @if (t.link) { <dt>{{ 'الرابط' | t: 'Link' }}</dt><dd><a class="ltr" [href]="t.link" target="_blank" rel="noopener noreferrer">{{ t.link }}</a></dd> }
           @if (t.dueDate) { <dt>{{ 'التسليم' | t: 'Due' }}</dt><dd [class.warn]="late(t)">{{ t.dueDate | d: 'long' }}</dd> }
           <dt>{{ 'الأولوية' | t: 'Priority' }}</dt><dd>{{ priority(t.priority) }}</dd>
           <dt>{{ 'الحالة' | t: 'Status' }}</dt><dd><b>{{ status(t.status) }}</b></dd>
@@ -114,7 +114,7 @@ type Scope = 'mine' | 'team';
           }
         </div>
         <label class="field">
-          <span class="label">{{ 'اكتب تعليق أو ملاحظة' | t: 'Write a comment or a note' }}</span>
+          <span class="label">{{ 'اكتب تعليقًا أو ملاحظة' | t: 'Write a comment or a note' }}</span>
           <textarea class="input" rows="2" maxlength="2000" [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
         </label>
         @if (dialogError()) { <div class="alert danger" role="alert">{{ dialogError() }}</div> }
@@ -122,11 +122,11 @@ type Scope = 'mine' | 'team';
           @for (m of moves(t); track m[0]) {
             <button class="btn" [class.primary]="m[3]" type="button" [disabled]="busy()" (click)="move(t, m[0])">{{ i18n.t(m[1], m[2]) }}</button>
           }
-          <button class="btn" type="button" [disabled]="busy() || !note().trim()" (click)="comment(t)">{{ 'ابعت تعليق' | t: 'Send comment' }}</button>
+          <button class="btn" type="button" [disabled]="busy() || !note().trim()" (click)="comment(t)">{{ 'إرسال تعليق' | t: 'Send comment' }}</button>
           @if (t.canManage) {
             <span class="grow"></span>
             <button class="btn ghost sm" type="button" (click)="openForm(t)">{{ 'عدّل' | t: 'Edit' }}</button>
-            <button class="btn ghost sm del" type="button" [disabled]="busy()" (click)="remove(t)">{{ (confirmDelete() ? 'متأكد؟ امسحه' : 'امسح') | t: (confirmDelete() ? 'Sure? Delete it' : 'Delete') }}</button>
+            <button class="btn ghost sm del" type="button" [disabled]="busy()" (click)="remove(t)">{{ (confirmDelete() ? 'هل أنت متأكد؟ احذفها' : 'حذف') | t: (confirmDelete() ? 'Sure? Delete it' : 'Delete') }}</button>
           }
         </div>
       } @else {
@@ -136,27 +136,27 @@ type Scope = 'mine' | 'team';
 
     <dialog #formDialog class="card dialog">
       <form (ngSubmit)="save()" #f="ngForm">
-        <h2 class="h3">{{ (editing() ? 'تعديل التاسك' : 'تاسك جديد') | t: (editing() ? 'Edit task' : 'New task') }}</h2>
+        <h2 class="h3">{{ (editing() ? 'تعديل المهمة' : 'مهمة جديدة') | t: (editing() ? 'Edit task' : 'New task') }}</h2>
         @if (lead()) {
-          <label class="field"><span class="label">{{ 'لمين؟' | t: 'For whom?' }} *</span>
+          <label class="field"><span class="label">{{ 'لمن؟' | t: 'For whom?' }} *</span>
             <select class="input" name="employeeId" required [(ngModel)]="form.employeeId">
-              <option value="" disabled>{{ 'اختار الموظف' | t: 'Pick an employee' }}</option>
+              <option value="" disabled>{{ 'اختر الموظف' | t: 'Pick an employee' }}</option>
               @for (p of options.value()?.people ?? []; track p.id) { <option [value]="p.id">{{ p.fullName }}{{ p.jobTitle ? ' · ' + p.jobTitle : '' }}</option> }
             </select>
           </label>
         }
-        <label class="field"><span class="label">{{ 'المطلوب إيه؟' | t: 'What needs doing?' }} *</span>
-          <input class="input" name="title" required minlength="3" maxlength="200" [placeholder]="'مثلًا: عدّل صفحة الدفع' | t: 'e.g. Fix the checkout page'" [(ngModel)]="form.title" />
+        <label class="field"><span class="label">{{ 'ما المطلوب؟' | t: 'What needs doing?' }} *</span>
+          <input class="input" name="title" required minlength="3" maxlength="200" [placeholder]="'مثلًا: تعديل صفحة الدفع' | t: 'e.g. Fix the checkout page'" [(ngModel)]="form.title" />
         </label>
         <div class="form-grid">
           <label class="field"><span class="label">{{ 'الموقع أو المشروع' | t: 'Website or project' }}</span>
             <input class="input" name="project" maxlength="120" list="task-projects" [(ngModel)]="form.project" />
             <datalist id="task-projects">@for (p of options.value()?.projects ?? []; track p) { <option [value]="p"></option> }</datalist>
           </label>
-          <label class="field"><span class="label">{{ 'اللينك' | t: 'Link' }}</span>
+          <label class="field"><span class="label">{{ 'الرابط' | t: 'Link' }}</span>
             <input class="input ltr" name="link" maxlength="490" placeholder="https://" [(ngModel)]="form.link" />
           </label>
-          <label class="field"><span class="label">{{ 'ميعاد التسليم' | t: 'Due date' }}</span>
+          <label class="field"><span class="label">{{ 'موعد التسليم' | t: 'Due date' }}</span>
             <input class="input" type="date" name="dueDate" [(ngModel)]="form.dueDate" />
           </label>
           <label class="field"><span class="label">{{ 'الأولوية' | t: 'Priority' }}</span>
@@ -170,7 +170,7 @@ type Scope = 'mine' | 'team';
         </label>
         @if (dialogError()) { <div class="alert danger" role="alert">{{ dialogError() }}</div> }
         <div class="form-actions">
-          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ (editing() ? 'احفظ' : 'ضيف التاسك') | t: (editing() ? 'Save' : 'Add task') }}</button>
+          <button class="btn primary" type="submit" [disabled]="busy() || f.invalid">{{ (editing() ? 'احفظ' : 'إضافة المهمة') | t: (editing() ? 'Save' : 'Add task') }}</button>
           <button class="btn ghost" type="button" (click)="closeForm()">{{ 'إلغاء' | t: 'Cancel' }}</button>
         </div>
       </form>
@@ -236,7 +236,7 @@ export class Tasks {
   protected readonly summary = computed(() => {
     const open = this.all().filter((t) => t.status !== 'done');
     const late = open.filter((t) => this.late(t)).length;
-    return this.i18n.t(`لسه مخلصتش: ${open.length}${late ? ` · متأخرة: ${late}` : ''}`, `${open.length} open${late ? ` · ${late} late` : ''}`);
+    return this.i18n.t(`لم تنتهِ بعد: ${open.length}${late ? ` · متأخرة: ${late}` : ''}`, `${open.length} open${late ? ` · ${late} late` : ''}`);
   });
 
   protected readonly priorities: TaskPriority[] = ['high', 'normal', 'low'];
@@ -270,7 +270,7 @@ export class Tasks {
   }
 
   protected priority(p: TaskPriority): string {
-    return p === 'high' ? this.i18n.t('مستعجل', 'Urgent') : p === 'low' ? this.i18n.t('مش مستعجل', 'Low') : this.i18n.t('عادي', 'Normal');
+    return p === 'high' ? this.i18n.t('مستعجل', 'Urgent') : p === 'low' ? this.i18n.t('غير عاجل', 'Low') : this.i18n.t('عادي', 'Normal');
   }
 
   protected open(t: Task): void {

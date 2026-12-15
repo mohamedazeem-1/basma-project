@@ -13,10 +13,10 @@ export const LEAVE_TYPE: Record<LeaveType, [string, string]> = {
 };
 
 export const LEAVE_STATUS: Record<LeaveStatus, [string, string, string]> = {
-  pending: ['مستني', 'Pending', 'warning'],
-  approved: ['اتوافق', 'Approved', 'success'],
-  rejected: ['اترفض', 'Rejected', 'danger'],
-  cancelled: ['اتلغى', 'Cancelled', ''],
+  pending: ['قيد الانتظار', 'Pending', 'warning'],
+  approved: ['تمت الموافقة', 'Approved', 'success'],
+  rejected: ['مرفوض', 'Rejected', 'danger'],
+  cancelled: ['ملغي', 'Cancelled', ''],
 };
 
 export const ROLE: Record<Role, [string, string]> = {
@@ -37,27 +37,27 @@ export const TERMINATION: Record<TerminationType, [string, string]> = {
 };
 
 export const SETTLEMENT_LINE: Record<string, [string, string]> = {
-  final_salary: ['مرتب آخر شهر', 'Final month salary'],
+  final_salary: ['راتب آخر شهر', 'Final month salary'],
   leave_balance: ['مقابل رصيد الإجازات', 'Leave balance'],
   severance: ['تعويض إنهاء الخدمة', 'Severance'],
   employee_insurance: ['تأمينات حصة الموظف (11%)', 'Employee insurance (11%)'],
   income_tax: ['ضريبة كسب العمل', 'Salary tax'],
   martyrs_fund: ['صندوق الشهداء', 'Martyrs Fund'],
-  advances: ['باقي سلفة', 'Outstanding advances'],
+  advances: ['متبقي سلفة', 'Outstanding advances'],
 };
 
 export const WARNING: Record<string, [string, string]> = {
   BELOW_MINIMUM_WAGE: ['أقل من الحد الأدنى للأجور', 'Below the minimum wage'],
   INSURABLE_WAGE_CAPPED: ['الحد الأقصى', 'Capped'],
   INSURABLE_WAGE_RAISED_TO_MINIMUM: ['الحد الأدنى', 'Raised to minimum'],
-  RULE_NEEDS_REVIEW: ['قاعدة محتاجة مراجعة قانونية', 'Rule needs legal review'],
+  RULE_NEEDS_REVIEW: ['قاعدة تحتاج مراجعة قانونية', 'Rule needs legal review'],
 };
 
 export const WEEKDAYS: Array<[string, string]> = [
   ['الأحد', 'Sunday'],
-  ['الاتنين', 'Monday'],
-  ['التلات', 'Tuesday'],
-  ['الأربع', 'Wednesday'],
+  ['الاثنين', 'Monday'],
+  ['الثلاثاء', 'Tuesday'],
+  ['الأربعاء', 'Wednesday'],
   ['الخميس', 'Thursday'],
   ['الجمعة', 'Friday'],
   ['السبت', 'Saturday'],
@@ -74,16 +74,16 @@ export const CONTRACT: Record<ContractType, [string, string]> = {
 export const JOB_STATUS: Record<JobStatus, [string, string, string]> = {
   draft: ['مسودة', 'Draft', ''],
   open: ['مفتوحة', 'Open', 'success'],
-  closed: ['مقفولة', 'Closed', ''],
+  closed: ['مغلقة', 'Closed', ''],
 };
 
 export const STAGE: Record<Stage, [string, string, string]> = {
-  applied: ['اتقدم', 'Applied', 'accent'],
+  applied: ['تقدّم', 'Applied', 'accent'],
   screening: ['فرز', 'Screening', 'accent'],
   interview: ['مقابلة', 'Interview', 'warning'],
   offer: ['عرض عمل', 'Offer', 'warning'],
-  hired: ['اتعيّن', 'Hired', 'success'],
-  rejected: ['اترفض', 'Rejected', 'danger'],
+  hired: ['تم تعيينه', 'Hired', 'success'],
+  rejected: ['مرفوض', 'Rejected', 'danger'],
   withdrawn: ['انسحب', 'Withdrawn', ''],
 };
 /** Board columns in order; rejected and withdrawn stay off the board. */
@@ -95,14 +95,14 @@ export const SOURCE: Record<CandidateSource, [string, string]> = {
   wuzzuf: ['Wuzzuf', 'Wuzzuf'],
   referral: ['ترشيح موظف', 'Employee referral'],
   manual: ['إضافة يدوي', 'Added by HR'],
-  other: ['تاني', 'Other'],
+  other: ['أخرى', 'Other'],
 };
 
 export const OFFER_STATUS: Record<OfferStatus, [string, string, string]> = {
   draft: ['مسودة', 'Draft', ''],
-  sent: ['اتبعت، مستني رد', 'Sent, waiting', 'warning'],
-  accepted: ['اتقبل', 'Accepted', 'success'],
-  declined: ['اترفض', 'Declined', 'danger'],
+  sent: ['تم الإرسال، بانتظار الرد', 'Sent, waiting', 'warning'],
+  accepted: ['تم القبول', 'Accepted', 'success'],
+  declined: ['مرفوض', 'Declined', 'danger'],
 };
 
 export const ONBOARDING_PHASE: Record<OnboardingPhase, [string, string]> = {
@@ -120,24 +120,24 @@ export const TASK_OWNER: Record<TaskOwner, [string, string]> = {
 export const ASSET_CATEGORY: Record<import('./models').AssetCategory, [string, string]> = {
   laptop: ['لابتوب', 'Laptop'],
   phone: ['موبايل', 'Phone'],
-  car: ['عربية', 'Car'],
+  car: ['سيارة', 'Car'],
   keys: ['مفاتيح', 'Keys'],
-  sim: ['خط', 'SIM card'],
+  sim: ['شريحة اتصال', 'SIM card'],
   tools: ['أدوات', 'Tools'],
   other: ['أخرى', 'Other'],
 };
 
 export const RETURN_CONDITION: Record<'good' | 'damaged' | 'lost', [string, string]> = {
   good: ['سليمة', 'Good'],
-  damaged: ['فيها تلف', 'Damaged'],
-  lost: ['ضاعت', 'Lost'],
+  damaged: ['بها تلف', 'Damaged'],
+  lost: ['مفقودة', 'Lost'],
 };
 
 export const HR_REQUEST_TYPE: Record<import('./models').HrRequestType, [string, string]> = {
-  salary_certificate: ['شهادة مفردات مرتب', 'Salary certificate'],
+  salary_certificate: ['شهادة مفردات راتب', 'Salary certificate'],
   employment_letter: ['خطاب تعريف', 'Employment letter'],
   experience_certificate: ['شهادة خبرة', 'Experience certificate'],
-  other: ['طلب تاني', 'Other request'],
+  other: ['طلب آخر', 'Other request'],
 };
 
 export const CONTRACT_TERM: Record<'indefinite' | 'fixed', [string, string]> = {

@@ -22,8 +22,8 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
             <h1 class="h1">{{ 'كشف رواتب' | t: 'Payroll' }} {{ r.period | d: 'month' }}</h1>
             <span class="breadcrumb">
               <a routerLink="/app/payroll">{{ 'الرواتب' | t: 'Payroll' }}</a> /
-              {{ auth.company()?.name }} · {{ r.totals.employees }} {{ 'موظفين' | t: 'employees' }}
-              @if (r.status === 'approved') { · {{ 'اتعمد' | t: 'approved' }} {{ r.approvedAt | d: 'day' }} }
+              {{ auth.company()?.name }} · {{ r.totals.employees }} {{ 'موظفون' | t: 'employees' }}
+              @if (r.status === 'approved') { · {{ 'معتمد' | t: 'approved' }} {{ r.approvedAt | d: 'day' }} }
             </span>
           </div>
           <div class="actions">
@@ -43,7 +43,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
         </header>
 
         <div class="stats">
-          <div class="stat"><div class="label">{{ 'إجمالي المرتبات' | t: 'Total gross' }}</div><div class="value sm">{{ r.totals.gross | money }}</div></div>
+          <div class="stat"><div class="label">{{ 'إجمالي الرواتب' | t: 'Total gross' }}</div><div class="value sm">{{ r.totals.gross | money }}</div></div>
           <div class="stat"><div class="label">{{ 'صافي للصرف' | t: 'Net to pay' }}</div><div class="value sm">{{ r.totals.net | money }}</div></div>
           <div class="stat">
             <div class="label">{{ 'تأمينات (موظف + شركة)' | t: 'Insurance (employee + employer)' }}</div>
@@ -124,7 +124,7 @@ import type { PayrollLine, PayrollRun, RuleEntry } from '../core/models';
         </section>
       </div>
     } @else if (run.error()) {
-      <div class="page"><div class="alert danger">{{ 'كشف الرواتب مش موجود' | t: 'Payroll run not found' }}</div></div>
+      <div class="page"><div class="alert danger">{{ 'كشف الرواتب غير موجود' | t: 'Payroll run not found' }}</div></div>
     }
   `,
   styles: `.sub { font-size: 12px; color: var(--ink-muted); font-weight: 400; } .sub.warn { color: var(--warning); }`,
@@ -161,7 +161,7 @@ export class PayrollRunPage {
     if (!si || !tax) return null;
     const n = (v: unknown) => Number(v).toLocaleString('en-US');
     return this.i18n.t(
-      `أجر الاشتراك بين ${n(si['minInsurableWage'])} و${n(si['maxInsurableWage'])} ج. الضريبة بالشرائح السنوية بعد خصم التأمينات والإعفاء الشخصي ${n(tax['personalExemption'])} ج. الأرقام دي جاية من حزمة قواعد مصر.`,
+      `أجر الاشتراك بين ${n(si['minInsurableWage'])} و${n(si['maxInsurableWage'])} ج. الضريبة بالشرائح السنوية بعد خصم التأمينات والإعفاء الشخصي ${n(tax['personalExemption'])} ج. هذه الأرقام من حزمة قواعد مصر.`,
       `Insurable wage between ${n(si['minInsurableWage'])} and ${n(si['maxInsurableWage'])} EGP. Tax uses the annual brackets after insurance and the ${n(tax['personalExemption'])} EGP personal exemption. Figures come from the Egypt rule pack.`,
     );
   });
@@ -172,10 +172,10 @@ export class PayrollRunPage {
       for (const w of l.warnings) {
         if (w.code === 'BELOW_MINIMUM_WAGE') out.push(`${l.employeeName}: ${this.i18n.t(...WARNING['BELOW_MINIMUM_WAGE']!)}`);
       }
-      if (l.unpaidLeaveDays > 0) out.push(this.i18n.t(`${l.employeeName}: اتخصم ${l.unpaidLeaveDays} يوم إجازة بدون راتب.`, `${l.employeeName}: ${l.unpaidLeaveDays} unpaid leave day(s) deducted.`));
+      if (l.unpaidLeaveDays > 0) out.push(this.i18n.t(`${l.employeeName}: خُصم ${l.unpaidLeaveDays} يوم إجازة بدون راتب.`, `${l.employeeName}: ${l.unpaidLeaveDays} unpaid leave day(s) deducted.`));
     }
     const review = (this.run.value()?.lines ?? []).some((l) => l.warnings.some((w) => w.code === 'RULE_NEEDS_REVIEW'));
-    if (review) out.push(this.i18n.t('بعض القواعد القانونية المستخدمة لسه مستنية مراجعة محامي ومحاسب (docs/legal-review.md).', 'Some legal rules in use still await lawyer / accountant review (docs/legal-review.md).'));
+    if (review) out.push(this.i18n.t('بعض القواعد القانونية المستخدمة ما زالت بانتظار مراجعة محامٍ ومحاسب (docs/legal-review.md).', 'Some legal rules in use still await lawyer / accountant review (docs/legal-review.md).'));
     return out;
   });
 
@@ -186,8 +186,8 @@ export class PayrollRunPage {
     return l.paidDays < (this.auth.company()?.settings.dailyDivisor ?? 30);
   }
   protected sub(l: PayrollLine): string {
-    if (this.partial(l)) return this.i18n.t(`${l.paidDays} يوم بس في الشهر`, `${l.paidDays} days this month`);
-    if (l.overtime || l.bonus) return this.i18n.t('فيه إضافي أو مكافأة', 'Overtime or bonus');
+    if (this.partial(l)) return this.i18n.t(`${l.paidDays} يوم فقط في الشهر`, `${l.paidDays} days this month`);
+    if (l.overtime || l.bonus) return this.i18n.t('يوجد إضافي أو مكافأة', 'Overtime or bonus');
     return l.employeeCode;
   }
   protected capNote(l: PayrollLine): string | null {
@@ -209,7 +209,7 @@ export class PayrollRunPage {
   }
 
   protected async approve(r: PayrollRun): Promise<void> {
-    const msg = this.i18n.t(`اعتماد كشف رواتب ${r.period}؟ بعد الاعتماد مش هينفع يتعدّل.`, `Approve payroll ${r.period}? It cannot be changed afterwards.`);
+    const msg = this.i18n.t(`اعتماد كشف رواتب ${r.period}؟ لا يمكن التعديل بعد الاعتماد.`, `Approve payroll ${r.period}? It cannot be changed afterwards.`);
     if (!confirm(msg)) return;
     await this.act(() => this.api.post(`/payroll/runs/${r.id}/approve`));
   }

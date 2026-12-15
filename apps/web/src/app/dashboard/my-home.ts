@@ -16,7 +16,7 @@ import { PunchCard } from '../me/punch-card';
     <app-punch-card (punched)="attendance.reload()" />
     <div class="stats">
       <a class="stat plain" routerLink="/app/my-attendance">
-        <div class="label">{{ 'حضوري النهارده' | t: 'My day' }}</div>
+        <div class="label">{{ 'حضوري اليوم' | t: 'My day' }}</div>
         @if (todayRecord(); as r) {
           <div class="value sm">{{ r.checkIn | d: 'time' }}@if (r.checkOut) { – {{ r.checkOut | d: 'time' }} }</div>
           @if (r.lateMinutes > 0) {
@@ -25,17 +25,17 @@ import { PunchCard } from '../me/punch-card';
             <div class="note ok">{{ (r.checkOut ? 'انصرفت' : 'حاضر') | t: (r.checkOut ? 'Checked out' : 'Checked in') }}</div>
           }
         } @else {
-          <div class="value sm">{{ 'لسه مابصمتش' | t: 'Not checked in' }}</div>
+          <div class="value sm">{{ 'لم تسجّل حضورك بعد' | t: 'Not checked in' }}</div>
         }
       </a>
       <a class="stat plain" routerLink="/app/reports">
-        <div class="label">{{ 'تقرير النهارده' | t: "Today's report" }}</div>
+        <div class="label">{{ 'تقرير اليوم' | t: "Today's report" }}</div>
         @if (todayReport(); as r) {
-          <div class="value sm">{{ 'اتكتب' | t: 'Written' }}</div>
-          <div class="note" [class.ok]="!!r.reviewedAt">{{ (r.reviewedAt ? 'مديرك قرأه' : 'مستني مديرك يقراه') | t: (r.reviewedAt ? 'Read by your manager' : 'Waiting for your manager') }}</div>
+          <div class="value sm">{{ 'مكتوب' | t: 'Written' }}</div>
+          <div class="note" [class.ok]="!!r.reviewedAt">{{ (r.reviewedAt ? 'قرأه مديرك' : 'بانتظار أن يقرأه مديرك') | t: (r.reviewedAt ? 'Read by your manager' : 'Waiting for your manager') }}</div>
         } @else {
-          <div class="value sm">{{ 'لسه' | t: 'Not yet' }}</div>
-          <div class="note link">{{ 'اكتبه دلوقتي' | t: 'Write it now' }}</div>
+          <div class="value sm">{{ 'ليس بعد' | t: 'Not yet' }}</div>
+          <div class="note link">{{ 'اكتبه الآن' | t: 'Write it now' }}</div>
         }
       </a>
       <a class="stat plain" routerLink="/app/leave">
@@ -44,16 +44,16 @@ import { PunchCard } from '../me/punch-card';
         <div class="note link">{{ 'اطلب إجازة' | t: 'Request leave' }}</div>
       </a>
       <a class="stat plain" routerLink="/app/my-pay">
-        <div class="label">{{ 'آخر مرتب' | t: 'Last pay' }} @if (lastSlip()) { {{ lastSlip()!.period | d: 'month' }} }</div>
+        <div class="label">{{ 'آخر راتب' | t: 'Last pay' }} @if (lastSlip()) { {{ lastSlip()!.period | d: 'month' }} }</div>
         <div class="value sm">{{ lastSlip() ? (lastSlip()!.net | egp) : '—' }}</div>
-        <div class="note link">{{ 'القسايم' | t: 'Payslips' }}</div>
+        <div class="note link">{{ 'القسائم' | t: 'Payslips' }}</div>
       </a>
     </div>
 
     <div class="grid-2">
       <section class="card">
         <div class="card-head">
-          <h2 class="h3">{{ 'طلبات الإجازة بتاعتي' | t: 'My leave requests' }}</h2>
+          <h2 class="h3">{{ 'طلبات إجازتي' | t: 'My leave requests' }}</h2>
           <a routerLink="/app/leave" class="link">{{ 'الكل' | t: 'All' }}</a>
         </div>
         @for (r of leave.value()?.slice(0, 4); track r.id) {
@@ -65,7 +65,7 @@ import { PunchCard } from '../me/punch-card';
             <span class="badge" [class.success]="r.status === 'approved'" [class.warning]="r.status === 'pending'" [class.danger]="r.status === 'rejected'" [class.plain]="r.status === 'cancelled'">{{ statusLabel(r) }}</span>
           </div>
         } @empty {
-          <div class="empty">{{ 'مفيش طلبات.' | t: 'No requests.' }}</div>
+          <div class="empty">{{ 'لا توجد طلبات.' | t: 'No requests.' }}</div>
         }
       </section>
 
@@ -83,7 +83,7 @@ import { PunchCard } from '../me/punch-card';
             <span class="caption">{{ a.createdAt | d: 'day' }}</span>
           </a>
         } @empty {
-          <div class="empty">{{ 'مفيش إعلانات' | t: 'No announcements' }}</div>
+          <div class="empty">{{ 'لا توجد إعلانات' | t: 'No announcements' }}</div>
         }
       </section>
     </div>
@@ -130,10 +130,10 @@ export class MyHome {
   protected statusLabel(r: LeaveRequest): string {
     const t = (ar: string, en: string) => this.i18n.t(ar, en);
     switch (r.status) {
-      case 'approved': return t('اتوافق عليها', 'Approved');
-      case 'rejected': return t('اترفضت', 'Rejected');
-      case 'cancelled': return t('اتلغت', 'Cancelled');
-      default: return r.managerApprovedAt ? t('مستنية الـ HR', 'Waiting for HR') : t('مستنية الرد', 'Pending');
+      case 'approved': return t('تمت الموافقة عليها', 'Approved');
+      case 'rejected': return t('مرفوضة', 'Rejected');
+      case 'cancelled': return t('ملغاة', 'Cancelled');
+      default: return r.managerApprovedAt ? t('بانتظار الموارد البشرية', 'Waiting for HR') : t('بانتظار الرد', 'Pending');
     }
   }
 }

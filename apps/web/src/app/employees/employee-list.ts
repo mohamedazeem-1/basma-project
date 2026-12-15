@@ -30,20 +30,20 @@ import { Icon } from '../shared/icon';
         <div class="stat">
           <div class="label">{{ 'في فترة التجربة' | t: 'On probation' }}</div>
           <div class="value">{{ probation() }}</div>
-          <div class="note muted">{{ 'أول 3 شهور' | t: 'First 3 months' }}</div>
+          <div class="note muted">{{ 'أول 3 أشهر' | t: 'First 3 months' }}</div>
         </div>
         <div class="stat">
-          <div class="label">{{ 'من غير حساب على بصمة' | t: 'Without a Basma account' }}</div>
+          <div class="label">{{ 'بدون حساب على بصمة' | t: 'Without a Basma account' }}</div>
           <div class="value">{{ noLogin() }}</div>
           @if (noLogin() > 0) {
-            <div class="note warn">{{ 'مش هيقدروا يبصموا من الموبايل' | t: 'Cannot check in from the app' }}</div>
+            <div class="note warn">{{ 'لن يتمكنوا من تسجيل الحضور من الموبايل' | t: 'Cannot check in from the app' }}</div>
           }
         </div>
         <div class="stat">
-          <div class="label">{{ 'ناقصهم رقم قومي' | t: 'Missing national ID' }}</div>
+          <div class="label">{{ 'ينقصهم الرقم القومي' | t: 'Missing national ID' }}</div>
           <div class="value">{{ noNationalId() }}</div>
           @if (noNationalId() > 0) {
-            <div class="note danger">{{ 'لازم للتأمينات' | t: 'Needed for insurance' }}</div>
+            <div class="note danger">{{ 'مطلوب للتأمينات' | t: 'Needed for insurance' }}</div>
           }
         </div>
       </div>
@@ -52,7 +52,7 @@ import { Icon } from '../shared/icon';
         <div class="toolbar">
           <label class="search">
             <app-icon name="search" [size]="18" />
-            <input [placeholder]="'دوّر بالاسم أو الكود' | t: 'Search by name or code'" [attr.aria-label]="'دوّر بالاسم أو الكود' | t: 'Search by name or code'"
+            <input [placeholder]="'ابحث بالاسم أو الكود' | t: 'Search by name or code'" [attr.aria-label]="'ابحث بالاسم أو الكود' | t: 'Search by name or code'"
               [value]="query()" (input)="query.set($any($event.target).value)" />
           </label>
           <div class="chips" role="group">
@@ -60,7 +60,7 @@ import { Icon } from '../shared/icon';
             @for (d of departments.value(); track d.id) {
               <button class="chip" [attr.aria-pressed]="dept() === d.id" (click)="dept.set(d.id)">{{ d.name }}</button>
             }
-            <button class="chip" [attr.aria-pressed]="dept() === 'terminated'" (click)="dept.set('terminated')">{{ 'اللي سابوا' | t: 'Former' }}</button>
+            <button class="chip" [attr.aria-pressed]="dept() === 'terminated'" (click)="dept.set('terminated')">{{ 'من تركوا العمل' | t: 'Former' }}</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -91,7 +91,7 @@ import { Icon } from '../shared/icon';
                   <td>{{ e.hireDate | d }}</td>
                   <td>
                     @if (e.status === 'terminated') {
-                      <span class="badge">{{ 'ساب الشركة' | t: 'Left' }}</span>
+                      <span class="badge">{{ 'ترك الشركة' | t: 'Left' }}</span>
                     } @else if (onProbation(e)) {
                       <span class="badge warning">{{ 'فترة تجربة' | t: 'Probation' }}</span>
                     } @else {
@@ -102,7 +102,7 @@ import { Icon } from '../shared/icon';
                 </tr>
               } @empty {
                 <tr><td colspan="7" class="empty">
-                  @if (employees.isLoading()) { {{ 'بيحمّل…' | t: 'Loading…' }} } @else { {{ 'مفيش موظفين' | t: 'No employees' }} }
+                  @if (employees.isLoading()) { {{ 'جارٍ التحميل…' | t: 'Loading…' }} } @else { {{ 'لا يوجد موظفون' | t: 'No employees' }} }
                 </td></tr>
               }
             </tbody>

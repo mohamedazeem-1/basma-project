@@ -33,9 +33,9 @@ import { CountUp } from '../shared/count-up';
 
       <div class="stats">
         <div class="stat"><div class="label">{{ 'وظائف مفتوحة' | t: 'Open jobs' }}</div><div class="value" [countUp]="summary.value()?.openJobs"></div></div>
-        <div class="stat"><div class="label">{{ 'متقدمين جداد الأسبوع ده' | t: 'New applicants this week' }}</div><div class="value" [countUp]="summary.value()?.newThisWeek"></div></div>
-        <div class="stat"><div class="label">{{ 'مقابلات النهارده' | t: 'Interviews today' }}</div><div class="value" [countUp]="summary.value()?.interviewsToday"></div></div>
-        <div class="stat"><div class="label">{{ 'عروض مستنية رد' | t: 'Offers awaiting reply' }}</div><div class="value" [countUp]="summary.value()?.offersPending"></div></div>
+        <div class="stat"><div class="label">{{ 'متقدمون جدد هذا الأسبوع' | t: 'New applicants this week' }}</div><div class="value" [countUp]="summary.value()?.newThisWeek"></div></div>
+        <div class="stat"><div class="label">{{ 'مقابلات اليوم' | t: 'Interviews today' }}</div><div class="value" [countUp]="summary.value()?.interviewsToday"></div></div>
+        <div class="stat"><div class="label">{{ 'عروض بانتظار الرد' | t: 'Offers awaiting reply' }}</div><div class="value" [countUp]="summary.value()?.offersPending"></div></div>
       </div>
 
       <section class="card">
@@ -53,7 +53,7 @@ import { CountUp } from '../shared/count-up';
               <th>{{ 'الوظيفة' | t: 'Job' }}</th>
               <th>{{ 'القسم والمكان' | t: 'Department and place' }}</th>
               <th>{{ 'نوع العقد' | t: 'Contract' }}</th>
-              <th>{{ 'المتقدمين' | t: 'Applicants' }}</th>
+              <th>{{ 'المتقدمون' | t: 'Applicants' }}</th>
               <th>{{ 'المراحل' | t: 'Stages' }}</th>
               <th>{{ 'منشورة من' | t: 'Published' }}</th>
               <th>{{ 'الحالة' | t: 'Status' }}</th>
@@ -79,7 +79,7 @@ import { CountUp } from '../shared/count-up';
                 </tr>
               } @empty {
                 <tr><td colspan="7" class="empty">
-                  @if (jobs.isLoading()) { {{ 'بيحمّل…' | t: 'Loading…' }} } @else { {{ 'مفيش وظائف هنا. ابدأ بإعلان وظيفة.' | t: 'No jobs here. Start by posting one.' }} }
+                  @if (jobs.isLoading()) { {{ 'جارٍ التحميل…' | t: 'Loading…' }} } @else { {{ 'لا توجد وظائف هنا. ابدأ بإعلان وظيفة.' | t: 'No jobs here. Start by posting one.' }} }
                 </td></tr>
               }
             </tbody>
@@ -121,31 +121,31 @@ import { CountUp } from '../shared/count-up';
             </select>
           </label>
           <label class="field">
-            <span class="label">{{ 'عدد المطلوبين' | t: 'Openings' }}</span>
+            <span class="label">{{ 'العدد المطلوب' | t: 'Openings' }}</span>
             <input class="input" type="number" name="openings" min="1" max="500" [(ngModel)]="form.openings" />
           </label>
           <label class="field">
-            <span class="label">{{ 'خبرة من (سنين)' | t: 'Experience from (years)' }}</span>
+            <span class="label">{{ 'خبرة من (سنوات)' | t: 'Experience from (years)' }}</span>
             <input class="input" type="number" name="experienceMin" min="0" max="50" [(ngModel)]="form.experienceMin" />
           </label>
           <label class="field">
-            <span class="label">{{ 'لحد' | t: 'To' }}</span>
+            <span class="label">{{ 'حتى' | t: 'To' }}</span>
             <input class="input" type="number" name="experienceMax" min="0" max="50" [(ngModel)]="form.experienceMax" />
           </label>
           <label class="field">
-            <span class="label">{{ 'المرتب من (اختياري)' | t: 'Pay from (optional)' }}</span>
+            <span class="label">{{ 'الراتب من (اختياري)' | t: 'Pay from (optional)' }}</span>
             <input class="input" type="number" name="salaryMin" min="0" [(ngModel)]="form.salaryMin" />
           </label>
           <label class="field">
-            <span class="label">{{ 'لحد' | t: 'To' }}</span>
+            <span class="label">{{ 'حتى' | t: 'To' }}</span>
             <input class="input" type="number" name="salaryMax" min="0" [(ngModel)]="form.salaryMax" />
           </label>
         </div>
         @if (form.salaryMin !== null || form.salaryMax !== null) {
-          <label class="check"><input type="checkbox" name="showSalary" [(ngModel)]="form.showSalary" />{{ 'اعرض المرتب على صفحة الوظائف' | t: 'Show the pay on the careers page' }}</label>
+          <label class="check"><input type="checkbox" name="showSalary" [(ngModel)]="form.showSalary" />{{ 'اعرض الراتب على صفحة الوظائف' | t: 'Show the pay on the careers page' }}</label>
         }
         <label class="field">
-          <span class="label">{{ 'عن الشغل' | t: 'About the job' }}</span>
+          <span class="label">{{ 'عن العمل' | t: 'About the job' }}</span>
           <textarea class="input" name="description" maxlength="5000" [(ngModel)]="form.description"></textarea>
         </label>
         <label class="field">
@@ -154,7 +154,7 @@ import { CountUp } from '../shared/count-up';
         </label>
         <label class="check">
           <input type="checkbox" name="publish" [(ngModel)]="form.publish" />
-          {{ 'انشرها على صفحة الوظائف دلوقتي' | t: 'Publish on the careers page now' }}
+          {{ 'انشرها على صفحة الوظائف الآن' | t: 'Publish on the careers page now' }}
         </label>
         @if (error()) {
           <div class="alert danger" role="alert">{{ error() }}</div>
@@ -239,7 +239,7 @@ export class Jobs {
   protected age(j: Job): string {
     if (!j.publishedAt) return '—';
     const days = Math.max(0, Math.floor((Date.now() - new Date(j.publishedAt).getTime()) / 86_400_000));
-    return days === 0 ? this.i18n.t('النهارده', 'Today') : this.i18n.t(`${days} يوم`, `${days} day(s)`);
+    return days === 0 ? this.i18n.t('اليوم', 'Today') : this.i18n.t(`${days} يوم`, `${days} day(s)`);
   }
 
   protected open(j: Job): void {

@@ -17,13 +17,13 @@ import { Logo } from '../shared/icon';
   template: `
     <div class="screen">
       <div class="head"><app-logo [size]="40" /><span>{{ auth.company()?.name }}</span></div>
-      <h1>{{ 'افتح بصمة على موبايلك وامسح الكود عشان تسجّل حضورك' | t: 'Open Basma on your phone and scan the code to check in' }}</h1>
+      <h1>{{ 'افتح بصمة على موبايلك وامسح الكود لتسجيل حضورك' | t: 'Open Basma on your phone and scan the code to check in' }}</h1>
       <div class="qr">
         @if (svg()) {
           <img [src]="svg()" [alt]="'كود الحضور' | t: 'Attendance code'" width="360" height="360" />
         }
       </div>
-      <div class="countdown" aria-live="polite">{{ 'الكود بيتغيّر كل 30 ثانية' | t: 'The code changes every 30 seconds' }} · {{ seconds() }}</div>
+      <div class="countdown" aria-live="polite">{{ 'يتغيّر الكود كل 30 ثانية' | t: 'The code changes every 30 seconds' }} · {{ seconds() }}</div>
       @if (error()) {
         <div class="alert danger">{{ error() }}</div>
       }

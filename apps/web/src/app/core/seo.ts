@@ -21,7 +21,7 @@ export interface SeoData {
 const SITE: T = ['بصمة', 'Basma'];
 const HOME_TITLE: T = ['بصمة | نظام الحضور والرواتب للشركات المصرية', 'Basma | Attendance and payroll for Egyptian companies'];
 const HOME_DESCRIPTION: T = [
-  'بصمة: حضور بالموبايل، رواتب بالتأمينات والضرايب، إجازات وطلبات، وتطبيق للموظف بالعامية المصرية. متوافق مع قانون العمل 14 لسنة 2025. ابدأ مجانًا.',
+  'بصمة: حضور بالموبايل، ورواتب بالتأمينات والضرائب، وإجازات وطلبات، وتطبيق للموظف باللغة العربية. متوافق مع قانون العمل 14 لسنة 2025. ابدأ مجا',
   'Basma: mobile check-in, payroll with social insurance and tax, leave and requests, and an employee app in plain Arabic. Ready for Labour Law 14 of 2025. Start free.',
 ];
 

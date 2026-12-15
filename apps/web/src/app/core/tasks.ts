@@ -42,16 +42,16 @@ export const TASK_STATUS: Array<[TaskStatus, string, string]> = [
 export function nextMoves(t: Task): Array<[TaskStatus, string, string, boolean]> {
   switch (t.status) {
     case 'todo':
-      return [['doing', 'ابدأ الشغل', 'Start', true]];
+      return [['doing', 'ابدأ العمل', 'Start', true]];
     case 'doing':
       return t.canManage
-        ? [['done', 'خلص', 'Mark done', true], ['review', 'سلّمه للمراجعة', 'Hand in for review', false]]
-        : [['review', 'خلّصته، سلّمه للمراجعة', 'Hand in for review', true]];
+        ? [['done', 'انتهى', 'Mark done', true], ['review', 'سلّمها للمراجعة', 'Hand in for review', false]]
+        : [['review', 'أنهيتها، سلّمها للمراجعة', 'Hand in for review', true]];
     case 'review':
       return t.canManage
-        ? [['done', 'اقبل التسليم', 'Accept', true], ['doing', 'رجّعه للتعديل', 'Send back', false]]
-        : [['doing', 'رجّعه أكمّل عليه', 'Keep working on it', false]];
+        ? [['done', 'اقبل التسليم', 'Accept', true], ['doing', 'أعدها للتعديل', 'Send back', false]]
+        : [['doing', 'أعدها لأكمل العمل عليها', 'Keep working on it', false]];
     case 'done':
-      return t.canManage ? [['doing', 'افتحه تاني', 'Reopen', false]] : [];
+      return t.canManage ? [['doing', 'إعادة الفتح', 'Reopen', false]] : [];
   }
 }

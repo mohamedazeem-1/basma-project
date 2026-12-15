@@ -19,7 +19,7 @@ type View = 'mine' | 'team';
       <header class="page-header">
         <div>
           <h1 class="h1">{{ 'التقارير اليومية' | t: 'Daily reports' }}</h1>
-          <p class="muted">{{ 'اكتب عملت إيه النهارده، إيه اللي واقف قدامك، وهتعمل إيه بكرة.' | t: 'What you did today, what is blocking you, and what is next.' }}</p>
+          <p class="muted">{{ 'اكتب ما أنجزته اليوم، وما يعيقك، وما ستفعله غدًا.' | t: 'What you did today, what is blocking you, and what is next.' }}</p>
         </div>
       </header>
 
@@ -31,7 +31,7 @@ type View = 'mine' | 'team';
       }
 
       @if (error()) { <div class="alert danger" role="alert">{{ error() }}</div> }
-      @if (saved()) { <div class="alert success" role="status">{{ 'التقرير اتحفظ.' | t: 'Report saved.' }}</div> }
+      @if (saved()) { <div class="alert success" role="status">{{ 'تم حفظ التقرير.' | t: 'Report saved.' }}</div> }
 
       @if (view() === 'mine' && canWrite()) {
         @if (mine.value(); as m) {
@@ -45,12 +45,12 @@ type View = 'mine' | 'team';
             </div>
             @if (current()?.reviewedAt) {
               <div class="alert success">
-                {{ 'اتقرا من' | t: 'Reviewed by' }} {{ current()!.reviewedByName }}@if (current()!.reviewNote) { : «{{ current()!.reviewNote }}» }
+                {{ 'قرأه' | t: 'Reviewed by' }} {{ current()!.reviewedByName }}@if (current()!.reviewNote) { : «{{ current()!.reviewNote }}» }
               </div>
             }
             <form class="form" (ngSubmit)="save()">
               <label class="field">
-                <span class="label">{{ 'عملت إيه؟' | t: 'What did you do?' }} *</span>
+                <span class="label">{{ 'ماذا أنجزت؟' | t: 'What did you do?' }} *</span>
                 <textarea class="input" name="summary" rows="4" required minlength="3" [(ngModel)]="summary" [disabled]="locked()"></textarea>
               </label>
               @for (f of m.template; track f.id) {
@@ -61,11 +61,11 @@ type View = 'mine' | 'team';
               }
               <div class="form-grid">
                 <label class="field">
-                  <span class="label">{{ 'في حاجة واقفة قدامك؟' | t: 'Anything blocking you?' }}</span>
+                  <span class="label">{{ 'هل يوجد ما يعيقك؟' | t: 'Anything blocking you?' }}</span>
                   <textarea class="input" name="blockers" rows="2" [(ngModel)]="blockers" [disabled]="locked()"></textarea>
                 </label>
                 <label class="field">
-                  <span class="label">{{ 'هتعمل إيه بكرة؟' | t: 'What is next?' }}</span>
+                  <span class="label">{{ 'ماذا ستفعل غدًا؟' | t: 'What is next?' }}</span>
                   <textarea class="input" name="tomorrow" rows="2" [(ngModel)]="tomorrow" [disabled]="locked()"></textarea>
                 </label>
               </div>
@@ -75,18 +75,18 @@ type View = 'mine' | 'team';
               </label>
               @if (!locked()) {
                 <div class="form-actions">
-                  <button class="btn primary" type="submit" [disabled]="busy() || summary.trim().length < 3">{{ (current() ? 'حدّث التقرير' : 'ابعت التقرير') | t: (current() ? 'Update report' : 'Send report') }}</button>
+                  <button class="btn primary" type="submit" [disabled]="busy() || summary.trim().length < 3">{{ (current() ? 'حدّث التقرير' : 'إرسال التقرير') | t: (current() ? 'Update report' : 'Send report') }}</button>
                 </div>
               }
             </form>
           </section>
 
           <section class="card">
-            <h2 class="h3">{{ 'تقاريري اللي فاتت' | t: 'My past reports' }}</h2>
+            <h2 class="h3">{{ 'تقاريري السابقة' | t: 'My past reports' }}</h2>
             @for (r of m.reports; track r.id) {
               <ng-container *ngTemplateOutlet="reportCard; context: { $implicit: r, own: true }" />
             } @empty {
-              <p class="muted">{{ 'لسه مكتبتش تقارير.' | t: 'No reports yet.' }}</p>
+              <p class="muted">{{ 'لم تكتب تقارير بعد.' | t: 'No reports yet.' }}</p>
             }
           </section>
         } @else if (mine.error(); as e) {
@@ -109,13 +109,13 @@ type View = 'mine' | 'team';
               @for (r of roles.value() ?? []; track r.id) { <option [value]="r.id">{{ r.name }}</option> }
             </select>
             @if (team.value(); as tv) {
-              <span class="muted">{{ i18n.t(tv.reports.length + ' كتبوا · ' + tv.missing.length + ' لسه', tv.reports.length + ' written · ' + tv.missing.length + ' not yet') }}</span>
+              <span class="muted">{{ i18n.t(tv.reports.length + ' كتبوا · ' + tv.missing.length + ' بعد', tv.reports.length + ' written · ' + tv.missing.length + ' not yet') }}</span>
             }
           </div>
         </section>
 
         @if (team.value(); as tv) {
-          @if (tv.weekend) { <div class="alert info">{{ 'اليوم ده إجازة أسبوعية.' | t: 'This day is a weekend.' }}</div> }
+          @if (tv.weekend) { <div class="alert info">{{ 'هذا اليوم إجازة أسبوعية.' | t: 'This day is a weekend.' }}</div> }
           @for (r of tv.reports; track r.id) {
             <section class="card">
               <ng-container *ngTemplateOutlet="reportCard; context: { $implicit: r, own: false }" />
@@ -123,7 +123,7 @@ type View = 'mine' | 'team';
           }
           @if (tv.missing.length) {
             <section class="card">
-              <h2 class="h3">{{ 'لسه ماكتبوش' | t: 'Not written yet' }}</h2>
+              <h2 class="h3">{{ 'لم يكتبوا بعد' | t: 'Not written yet' }}</h2>
               <div class="missing">
                 @for (m of tv.missing; track m.employeeId) {
                   <a class="person" [routerLink]="['/app/employees', m.employeeId]">
@@ -137,7 +137,7 @@ type View = 'mine' | 'team';
             </section>
           }
           @if (!tv.reports.length && !tv.missing.length) {
-            <div class="card empty">{{ 'مفيش موظفين هنا.' | t: 'Nobody here.' }}</div>
+            <div class="card empty">{{ 'لا يوجد موظفون هنا.' | t: 'Nobody here.' }}</div>
           }
         } @else if (team.error(); as e) {
           <div class="alert danger">{{ message(e) }}</div>
@@ -162,9 +162,9 @@ type View = 'mine' | 'team';
           <span class="grow"></span>
           @if (r.hours !== null) { <span class="badge">{{ i18n.t(r.hours + ' ساعة', r.hours + ' h') }}</span> }
           @if (r.reviewedAt) {
-            <span class="badge success">{{ 'اتقرا' | t: 'Reviewed' }}</span>
+            <span class="badge success">{{ 'مقروء' | t: 'Reviewed' }}</span>
           } @else {
-            <span class="badge warning">{{ 'لسه ماتقراش' | t: 'Not reviewed' }}</span>
+            <span class="badge warning">{{ 'لم يُقرأ بعد' | t: 'Not reviewed' }}</span>
           }
         </div>
         <p class="summary">{{ r.summary }}</p>
@@ -178,13 +178,13 @@ type View = 'mine' | 'team';
             }
           </dl>
         }
-        @if (r.blockers) { <p class="blockers"><b>{{ 'واقف قدامه:' | t: 'Blocked by:' }}</b> {{ r.blockers }}</p> }
-        @if (r.tomorrow) { <p class="muted"><b>{{ 'بكرة:' | t: 'Next:' }}</b> {{ r.tomorrow }}</p> }
+        @if (r.blockers) { <p class="blockers"><b>{{ 'ما يعيقه:' | t: 'Blocked by:' }}</b> {{ r.blockers }}</p> }
+        @if (r.tomorrow) { <p class="muted"><b>{{ 'غدًا:' | t: 'Next:' }}</b> {{ r.tomorrow }}</p> }
         @if (r.reviewedAt && r.reviewNote) { <p class="note">💬 {{ r.reviewedByName }}: {{ r.reviewNote }}</p> }
         @if (!own && !r.reviewedAt) {
           <div class="review">
             <input class="input" [placeholder]="'تعليق (اختياري)' | t: 'Comment (optional)'" [value]="notes()[r.id] ?? ''" (input)="setNote(r.id, $any($event.target).value)" />
-            <button class="btn sm primary" type="button" (click)="review(r)" [disabled]="busy()">{{ 'قريته' | t: 'Mark as read' }}</button>
+            <button class="btn sm primary" type="button" (click)="review(r)" [disabled]="busy()">{{ 'قرأته' | t: 'Mark as read' }}</button>
           </div>
         }
       </article>

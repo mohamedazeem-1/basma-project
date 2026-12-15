@@ -20,7 +20,7 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
       <header class="page-header">
         <div class="titles">
           <h1 class="h1">{{ 'تقييم الأداء' | t: 'Performance reviews' }}</h1>
-          <span class="caption">{{ 'الموظف بيقيّم نفسه، المدير بيقيّمه، والـ HR بيشارك النتيجة معاه.' | t: 'The employee rates themself, the manager reviews, HR shares the result.' }}</span>
+          <span class="caption">{{ 'يقيّم الموظف نفسه، ويقيّمه المدير، وتشارك الموارد البشرية النتيجة معه.' | t: 'The employee rates themself, the manager reviews, HR shares the result.' }}</span>
         </div>
         @if (isHr()) {
           <div class="actions"><button class="btn primary" type="button" (click)="openNew()">{{ '+ دورة تقييم' | t: '+ Review cycle' }}</button></div>
@@ -44,15 +44,15 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
                 <h2 class="h3">{{ r.cycleName }}</h2>
                 <span class="badge" [class]="'badge ' + status(r)[2]">{{ myStatus(r) }}</span>
               </div>
-              <span class="caption">{{ r.periodStart | d: 'day' }} – {{ r.periodEnd | d }} · {{ 'آخر ميعاد' | t: 'due' }} {{ r.dueDate | d }}</span>
+              <span class="caption">{{ r.periodStart | d: 'day' }} – {{ r.periodEnd | d }} · {{ 'آخر موعد' | t: 'due' }} {{ r.dueDate | d }}</span>
               @if (r.overall !== null) {
                 <div class="score"><b>{{ r.overall }}</b> / 5 · {{ i18n.t(label(r.overall)[0], label(r.overall)[1]) }}</div>
               }
               @if (r.status === 'self' && r.cycleStatus === 'open') { <span class="link">{{ 'قيّم نفسك ←' | t: 'Rate yourself →' }}</span> }
-              @if (r.status === 'shared') { <span class="link">{{ 'اقرا تقييمك ←' | t: 'Read your review →' }}</span> }
+              @if (r.status === 'shared') { <span class="link">{{ 'اقرأ تقييمك ←' | t: 'Read your review →' }}</span> }
             </a>
           } @empty {
-            <section class="card"><div class="empty">{{ mine.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش تقييمات ليك لحد دلوقتي.' | t: 'No reviews for you yet.') }}</div></section>
+            <section class="card"><div class="empty">{{ mine.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد تقييمات لك حتى الآن.' | t: 'No reviews for you yet.') }}</div></section>
           }
         }
 
@@ -80,7 +80,7 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
                   @for (r of team.value() ?? []; track r.id) {
                     <tr>
                       <td><a class="name" [routerLink]="['/app/reviews', r.id]">{{ r.employeeName }}</a><div class="caption">{{ r.jobTitle || r.employeeCode }}@if (isHr() && r.reviewerName) { · {{ 'المدير:' | t: 'manager:' }} {{ r.reviewerName }} }</div></td>
-                      <td>{{ r.cycleName }}<div class="caption">{{ 'آخر ميعاد' | t: 'due' }} {{ r.dueDate | d }}</div></td>
+                      <td>{{ r.cycleName }}<div class="caption">{{ 'آخر موعد' | t: 'due' }} {{ r.dueDate | d }}</div></td>
                       <td><span [class]="'badge ' + status(r)[2]">{{ i18n.t(status(r)[0], status(r)[1]) }}</span></td>
                       <td>{{ r.overall ?? '—' }}</td>
                       <td class="end">
@@ -88,7 +88,7 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="5" class="empty">{{ team.isLoading() ? ('بيحمّل…' | t: 'Loading…') : ('مفيش تقييمات مطلوبة منك دلوقتي.' | t: 'No reviews for you to write right now.') }}</td></tr>
+                    <tr><td colspan="5" class="empty">{{ team.isLoading() ? ('جارٍ التحميل…' | t: 'Loading…') : ('لا توجد تقييمات مطلوبة منك حاليًا.' | t: 'No reviews for you to write right now.') }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -102,9 +102,9 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
               <div class="card-head">
                 <div>
                   <h2 class="h3">{{ c.name }}</h2>
-                  <span class="caption">{{ c.periodStart | d: 'day' }} – {{ c.periodEnd | d }} · {{ 'آخر ميعاد' | t: 'due' }} {{ c.dueDate | d }}@if (!c.selfReview) { · {{ 'من غير تقييم ذاتي' | t: 'no self review' }} }</span>
+                  <span class="caption">{{ c.periodStart | d: 'day' }} – {{ c.periodEnd | d }} · {{ 'آخر موعد' | t: 'due' }} {{ c.dueDate | d }}@if (!c.selfReview) { · {{ 'بدون تقييم ذاتي' | t: 'no self review' }} }</span>
                 </div>
-                <span class="badge" [class.success]="c.status === 'open'" [class.plain]="c.status === 'closed'">{{ (c.status === 'open' ? 'مفتوحة' : 'اتقفلت') | t: (c.status === 'open' ? 'Open' : 'Closed') }}</span>
+                <span class="badge" [class.success]="c.status === 'open'" [class.plain]="c.status === 'closed'">{{ (c.status === 'open' ? 'مفتوحة' : 'مغلقة') | t: (c.status === 'open' ? 'Open' : 'Closed') }}</span>
               </div>
               @if (c.counts; as n) {
                 <div class="progress" role="img" [attr.aria-label]="'التقدم' | t: 'Progress'">
@@ -117,22 +117,22 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
                   <span><i class="s-self"></i>{{ 'تقييم ذاتي' | t: 'Self review' }} <b>{{ n.self }}</b></span>
                   <span><i class="s-manager"></i>{{ 'عند المدير' | t: 'With manager' }} <b>{{ n.manager }}</b></span>
                   <span><i class="s-hr"></i>{{ 'جاهز للمشاركة' | t: 'Ready to share' }} <b>{{ n.hr }}</b></span>
-                  <span><i class="s-done"></i>{{ 'اتشارك' | t: 'Shared' }} <b>{{ n.shared + n.acknowledged }}</b> ({{ n.acknowledged }} {{ 'اطلعوا' | t: 'read' }})</span>
+                  <span><i class="s-done"></i>{{ 'تمت المشاركة' | t: 'Shared' }} <b>{{ n.shared + n.acknowledged }}</b> ({{ n.acknowledged }} {{ 'اطّلعوا' | t: 'read' }})</span>
                 </div>
               }
               <span class="caption">{{ 'المعايير:' | t: 'Criteria:' }} @for (k of c.criteria; track k.key; let last = $last) { {{ k.label }} ({{ k.weight }}%)@if (!last) {، } }</span>
               <div class="form-actions">
-                <button class="btn sm" type="button" (click)="showCycle(c.id)">{{ 'شوف التقييمات' | t: 'See reviews' }}</button>
+                <button class="btn sm" type="button" (click)="showCycle(c.id)">{{ 'عرض التقييمات' | t: 'See reviews' }}</button>
                 @if (c.counts?.hr) {
-                  <button class="btn sm primary" type="button" [disabled]="busy()" (click)="shareCycle(c)">{{ i18n.t('شارك الجاهز (' + c.counts!.hr + ')', 'Share ready (' + c.counts!.hr + ')') }}</button>
+                  <button class="btn sm primary" type="button" [disabled]="busy()" (click)="shareCycle(c)">{{ i18n.t('مشاركة الجاهز (' + c.counts!.hr + ')', 'Share ready (' + c.counts!.hr + ')') }}</button>
                 }
                 @if (c.status === 'open') {
-                  <button class="btn sm ghost-danger" type="button" [disabled]="busy()" (click)="closeCycle(c)">{{ 'اقفل الدورة' | t: 'Close cycle' }}</button>
+                  <button class="btn sm ghost-danger" type="button" [disabled]="busy()" (click)="closeCycle(c)">{{ 'إغلاق الدورة' | t: 'Close cycle' }}</button>
                 }
               </div>
             </section>
           } @empty {
-            <section class="card"><div class="empty">{{ 'مفيش دورات تقييم. ابدأ أول دورة من «+ دورة تقييم».' | t: 'No review cycles yet. Start one with “+ Review cycle”.' }}</div></section>
+            <section class="card"><div class="empty">{{ 'لا توجد دورات تقييم. ابدأ أول دورة من «+ دورة تقييم».' | t: 'No review cycles yet. Start one with “+ Review cycle”.' }}</div></section>
           }
         }
       }
@@ -141,29 +141,29 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
     <dialog #cycleDialog class="card dialog">
       <form (ngSubmit)="create()" class="form">
         <h2 class="h3">{{ 'دورة تقييم جديدة' | t: 'New review cycle' }}</h2>
-        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="name" required minlength="3" [(ngModel)]="draft.name" [placeholder]="'مثلًا: تقييم النص التاني 2026' | t: 'e.g. H2 2026 review'" /></label>
+        <label class="field"><span class="label">{{ 'الاسم' | t: 'Name' }}</span><input class="input" name="name" required minlength="3" [(ngModel)]="draft.name" [placeholder]="'مثلًا: تقييم النصف الثاني 2026' | t: 'e.g. H2 2026 review'" /></label>
         <div class="form-grid three">
           <label class="field"><span class="label">{{ 'الفترة من' | t: 'Period from' }}</span><input class="input" type="date" name="ps" required [(ngModel)]="draft.periodStart" /></label>
-          <label class="field"><span class="label">{{ 'لحد' | t: 'to' }}</span><input class="input" type="date" name="pe" required [(ngModel)]="draft.periodEnd" /></label>
-          <label class="field"><span class="label">{{ 'آخر ميعاد للتقييم' | t: 'Due date' }}</span><input class="input" type="date" name="due" required [(ngModel)]="draft.dueDate" /></label>
+          <label class="field"><span class="label">{{ 'إلى' | t: 'to' }}</span><input class="input" type="date" name="pe" required [(ngModel)]="draft.periodEnd" /></label>
+          <label class="field"><span class="label">{{ 'آخر موعد للتقييم' | t: 'Due date' }}</span><input class="input" type="date" name="due" required [(ngModel)]="draft.dueDate" /></label>
         </div>
         <div class="form-grid">
-          <label class="field"><span class="label">{{ 'مين؟' | t: 'Who?' }}</span>
+          <label class="field"><span class="label">{{ 'من؟' | t: 'Who?' }}</span>
             <select class="input" name="dep" [(ngModel)]="draft.departmentId">
               <option value="">{{ 'كل الموظفين' | t: 'All employees' }}</option>
               @for (d of departments.value() ?? []; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
             </select>
           </label>
-          <label class="check self"><input type="checkbox" name="self" [(ngModel)]="draft.selfReview" />{{ 'الموظف يقيّم نفسه الأول' | t: 'Employees rate themselves first' }}</label>
+          <label class="check self"><input type="checkbox" name="self" [(ngModel)]="draft.selfReview" />{{ 'الموظف يقيّم نفسه أولًا' | t: 'Employees rate themselves first' }}</label>
         </div>
         <div class="field">
-          <span class="label">{{ 'المعايير والوزن (لازم المجموع 100%)' | t: 'Criteria and weights (must add up to 100%)' }}</span>
+          <span class="label">{{ 'المعايير والأوزان (يجب أن يكون المجموع 100%)' | t: 'Criteria and weights (must add up to 100%)' }}</span>
           @for (k of draft.criteria; track $index; let i = $index) {
             <div class="crit-row">
               <input class="input" [name]="'cl' + i" required minlength="2" [(ngModel)]="k.label" [placeholder]="'المعيار' | t: 'Criterion'" />
               <input class="input" [name]="'cd' + i" [(ngModel)]="k.description" [placeholder]="'وصف (اختياري)' | t: 'Description (optional)'" />
               <input class="input num" type="number" min="1" max="100" [name]="'cw' + i" required [(ngModel)]="k.weight" />
-              <button type="button" class="btn sm" (click)="draft.criteria.splice(i, 1)" [disabled]="draft.criteria.length < 2" [attr.aria-label]="'شيل' | t: 'Remove'">✕</button>
+              <button type="button" class="btn sm" (click)="draft.criteria.splice(i, 1)" [disabled]="draft.criteria.length < 2" [attr.aria-label]="'حذف' | t: 'Remove'">✕</button>
             </div>
           }
           <div class="form-actions">
@@ -175,7 +175,7 @@ interface CriterionDraft { label: string; labelEn: string; description: string; 
         <div class="form-actions">
           <button class="btn primary" type="submit" [disabled]="busy() || weightSum() !== 100">{{ 'ابدأ الدورة' | t: 'Start the cycle' }}</button>
           <button class="btn" type="button" (click)="cycleDialog.close()">{{ 'إلغاء' | t: 'Cancel' }}</button>
-          <span class="caption">{{ 'هيتعمل تقييم لكل موظف نشط، والموظفين والمديرين هيوصلهم إشعار.' | t: 'Every active employee gets a review; employees and managers are notified.' }}</span>
+          <span class="caption">{{ 'سيُنشأ تقييم لكل موظف نشط، وسيصل إشعار للموظفين والمديرين.' | t: 'Every active employee gets a review; employees and managers are notified.' }}</span>
         </div>
       </form>
     </dialog>
@@ -256,11 +256,11 @@ export class Reviews {
   protected myStatus(r: PerformanceReview): string {
     const t = (ar: string, en: string) => this.i18n.t(ar, en);
     switch (r.status) {
-      case 'self': return r.cycleStatus === 'open' ? t('مستني تقييمك لنفسك', 'Rate yourself') : t('الدورة اتقفلت', 'Cycle closed');
+      case 'self': return r.cycleStatus === 'open' ? t('بانتظار تقييمك لنفسك', 'Rate yourself') : t('أُغلقت الدورة', 'Cycle closed');
       case 'manager': return t('عند مديرك', 'With your manager');
-      case 'hr': return t('بيتراجع', 'Being finalised');
-      case 'shared': return t('جاهز، اقراه', 'Ready to read');
-      default: return t('اطلعت عليه', 'Acknowledged');
+      case 'hr': return t('قيد المراجعة', 'Being finalised');
+      case 'shared': return t('جاهز، اقرأه', 'Ready to read');
+      default: return t('اطّلعت عليه', 'Acknowledged');
     }
   }
 
@@ -324,15 +324,15 @@ export class Reviews {
   protected async shareCycle(c: ReviewCycle): Promise<void> {
     await this.run(async () => {
       const r = await this.api.post<{ shared: number }>(`/review-cycles/${c.id}/share`, {});
-      return this.i18n.t(`اتشارك ${r.shared} تقييم مع الموظفين.`, `${r.shared} review(s) shared with employees.`);
+      return this.i18n.t(`تمت مشاركة ${r.shared} تقييم مع الموظفين.`, `${r.shared} review(s) shared with employees.`);
     });
   }
 
   protected async closeCycle(c: ReviewCycle): Promise<void> {
-    if (!confirm(this.i18n.t(`تقفل «${c.name}»؟ مش هيبقى ينفع حد يعدّل تقييمه بعد كده.`, `Close “${c.name}”? Nobody can change their review after that.`))) return;
+    if (!confirm(this.i18n.t(`إغلاق «${c.name}»؟ لن يتمكن أحد من تعديل تقييمه بعد ذلك.`, `Close “${c.name}”? Nobody can change their review after that.`))) return;
     await this.run(async () => {
       await this.api.post(`/review-cycles/${c.id}/close`, {});
-      return this.i18n.t('الدورة اتقفلت.', 'Cycle closed.');
+      return this.i18n.t('أُغلقت الدورة.', 'Cycle closed.');
     });
   }
 

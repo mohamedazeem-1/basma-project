@@ -27,7 +27,7 @@ const REASON: Record<string, [string, string]> = {
   better_offer: ['فرصة أفضل', 'Better offer'],
   personal: ['ظروف شخصية', 'Personal'],
   travel_study: ['سفر أو دراسة', 'Travel or study'],
-  other: ['سبب تاني', 'Other'],
+  other: ['سبب آخر', 'Other'],
 };
 
 /** Screen 02-web-hr/05-employee-profile. */
@@ -52,13 +52,13 @@ const REASON: Record<string, [string, string]> = {
           <div class="who">
             <h2 class="h2">{{ e.fullName }}</h2>
             <span class="caption">
-              {{ e.jobTitle || '—' }}@if (e.departmentName) { · {{ e.departmentName }} }@if (e.managerName) { · {{ 'بيتابع' | t: 'reports to' }} {{ e.managerName }} }
+              {{ e.jobTitle || '—' }}@if (e.departmentName) { · {{ e.departmentName }} }@if (e.managerName) { · {{ 'يتابع' | t: 'reports to' }} {{ e.managerName }} }
             </span>
             <div class="chips">
               @if (e.status === 'active') {
                 <span class="badge success">{{ 'نشط' | t: 'Active' }}</span>
               } @else {
-                <span class="badge danger">{{ 'ساب الشركة' | t: 'Left' }} {{ e.terminationDate | d }}</span>
+                <span class="badge danger">{{ 'ترك الشركة' | t: 'Left' }} {{ e.terminationDate | d }}</span>
               }
               <span class="badge plain">{{ e.code }}</span>
               <span class="badge plain">{{ tenure() }}</span>
@@ -68,12 +68,12 @@ const REASON: Record<string, [string, string]> = {
           @if (isHr() || e.id === auth.user()?.employeeId) {
             <button class="btn" type="button" [disabled]="exporting()" (click)="exportData(e.id)"
               [title]="'نسخة من كل البيانات المحفوظة عن الموظف (قانون حماية البيانات)' | t: 'A copy of everything stored about this employee (data protection law)'">
-              {{ 'نزّل البيانات' | t: 'Download data' }}
+              {{ 'تنزيل البيانات' | t: 'Download data' }}
             </button>
           }
           @if (isHr() && e.status === 'active') {
             <div class="actions">
-              <a class="btn" [routerLink]="['/app/employees', e.id, 'onboarding']">{{ 'قايمة التعيين' | t: 'Onboarding' }}</a>
+              <a class="btn" [routerLink]="['/app/employees', e.id, 'onboarding']">{{ 'قائمة التعيين' | t: 'Onboarding' }}</a>
               <a class="btn" [routerLink]="['/app/employees', e.id, 'edit']">{{ 'تعديل' | t: 'Edit' }}</a>
               <a class="btn ghost-danger" [routerLink]="['/app/employees', e.id, 'offboarding']">{{ 'إنهاء الخدمة' | t: 'End service' }}</a>
             </div>
@@ -86,7 +86,7 @@ const REASON: Record<string, [string, string]> = {
               @if (r.status === 'pending') {
                 {{ 'قدّم استقالة' | t: 'Handed in a resignation' }}
               } @else {
-                {{ 'الاستقالة اتقبلت' | t: 'Resignation accepted' }}
+                {{ 'تم قبول الاستقالة' | t: 'Resignation accepted' }}
               }
               · {{ 'آخر يوم' | t: 'last day' }} {{ r.lastDay | d: 'long' }}
             </strong>
@@ -96,7 +96,7 @@ const REASON: Record<string, [string, string]> = {
             @if (resignError()) { <span>{{ resignError() }}</span> }
             <div class="alert-actions">
               @if (r.status === 'pending') {
-                <button class="btn sm primary" type="button" (click)="acceptResignation(r.id)">{{ 'اقبل الاستقالة' | t: 'Accept' }}</button>
+                <button class="btn sm primary" type="button" (click)="acceptResignation(r.id)">{{ 'قبول الاستقالة' | t: 'Accept' }}</button>
               } @else if (e.status === 'active') {
                 <a class="btn sm" [routerLink]="['/app/employees', e.id, 'offboarding']">{{ 'ابدأ إنهاء الخدمة' | t: 'Start offboarding' }}</a>
               }
@@ -109,7 +109,7 @@ const REASON: Record<string, [string, string]> = {
           <button role="tab" [attr.aria-selected]="tab() === 'attendance'" (click)="tab.set('attendance')">{{ 'الحضور' | t: 'Attendance' }}</button>
           <button role="tab" [attr.aria-selected]="tab() === 'leave'" (click)="tab.set('leave')">{{ 'الإجازات' | t: 'Leave' }}</button>
           @if (seesPay()) {
-            <button role="tab" [attr.aria-selected]="tab() === 'pay'" (click)="tab.set('pay')">{{ 'المرتب والسلف' | t: 'Pay and loans' }}</button>
+            <button role="tab" [attr.aria-selected]="tab() === 'pay'" (click)="tab.set('pay')">{{ 'الراتب والسلف' | t: 'Pay and loans' }}</button>
           }
           @if (isHr() || e.id === auth.user()?.employeeId) {
             <button role="tab" [attr.aria-selected]="tab() === 'contract'" (click)="tab.set('contract')">{{ 'العقد والعهد' | t: 'Contract and assets' }}</button>
@@ -164,7 +164,7 @@ const REASON: Record<string, [string, string]> = {
                   <div><span>{{ 'القسم' | t: 'Department' }}</span><span>{{ e.departmentName || '—' }}</span></div>
                   <div><span>{{ 'المدير المباشر' | t: 'Manager' }}</span><span>{{ e.managerName || '—' }}</span></div>
                   @if (!isHr()) {
-                    <div><span>{{ 'حساب على بصمة' | t: 'Basma account' }}</span><span>{{ e.userId ? ('موجود' | t: 'Yes') : ('مفيش' | t: 'No') }}</span></div>
+                    <div><span>{{ 'حساب على بصمة' | t: 'Basma account' }}</span><span>{{ e.userId ? ('موجود' | t: 'Yes') : ('لا يوجد' | t: 'No') }}</span></div>
                   }
                   @if (e.terminationType) {
                     <div><span>{{ 'سبب الإنهاء' | t: 'Reason for leaving' }}</span><span>{{ termination(e.terminationType) }}</span></div>
@@ -222,7 +222,7 @@ const REASON: Record<string, [string, string]> = {
                         </td>
                       </tr>
                     } @empty {
-                      <tr><td colspan="5" class="empty">{{ 'مفيش حضور في آخر 30 يوم' | t: 'No attendance in the last 30 days' }}</td></tr>
+                      <tr><td colspan="5" class="empty">{{ 'لا يوجد حضور في آخر 30 يومًا' | t: 'No attendance in the last 30 days' }}</td></tr>
                     }
                   </tbody>
                 </table>
@@ -248,7 +248,7 @@ const REASON: Record<string, [string, string]> = {
                         <td><span class="badge" [class]="'badge ' + statusClass(r)">{{ statusLabel(r) }}</span></td>
                       </tr>
                     } @empty {
-                      <tr><td colspan="4" class="empty">{{ 'مفيش طلبات إجازة' | t: 'No leave requests' }}</td></tr>
+                      <tr><td colspan="4" class="empty">{{ 'لا توجد طلبات إجازة' | t: 'No leave requests' }}</td></tr>
                     }
                   </tbody>
                 </table>
@@ -257,7 +257,7 @@ const REASON: Record<string, [string, string]> = {
           }
         }
       } @else if (employee.error()) {
-        <div class="alert danger">{{ 'الموظف مش موجود' | t: 'Employee not found' }}</div>
+        <div class="alert danger">{{ 'الموظف غير موجود' | t: 'Employee not found' }}</div>
       }
     </div>
   `,

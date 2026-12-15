@@ -17,7 +17,7 @@ const KIND: Record<SalaryChange['kind'], [string, string]> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
-      <h3 class="h3">{{ 'سجل المرتب' | t: 'Salary history' }}</h3>
+      <h3 class="h3">{{ 'سجل الراتب' | t: 'Salary history' }}</h3>
       <div class="table-wrap">
         <table class="table">
           <thead><tr>
@@ -37,7 +37,7 @@ const KIND: Record<SalaryChange['kind'], [string, string]> = {
                 <td>{{ c.createdByName || '—' }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty">{{ 'مفيش تغييرات في المرتب لسه' | t: 'No pay changes yet' }}</td></tr>
+              <tr><td colspan="5" class="empty">{{ 'لا توجد تغييرات في الراتب بعد' | t: 'No pay changes yet' }}</td></tr>
             }
           </tbody>
         </table>
@@ -53,19 +53,19 @@ const KIND: Record<SalaryChange['kind'], [string, string]> = {
             <th class="end">{{ 'المبلغ' | t: 'Amount' }}</th>
             <th class="end">{{ 'القسط' | t: 'Instalment' }}</th>
             <th>{{ 'من شهر' | t: 'From' }}</th>
-            <th class="end">{{ 'الباقي' | t: 'Left' }}</th>
+            <th class="end">{{ 'المتبقي' | t: 'Left' }}</th>
           </tr></thead>
           <tbody>
             @for (l of loans.value() ?? []; track l.id) {
               <tr>
-                <td>{{ l.kind === 'advance' ? ('سلفة مقدّمة' | t: 'Advance') : ('سلفة بأقساط' | t: 'Loan') }} @if (l.status === 'cancelled') { <span class="badge">{{ 'اتوقفت' | t: 'Stopped' }}</span> }</td>
+                <td>{{ l.kind === 'advance' ? ('سلفة مقدّمة' | t: 'Advance') : ('سلفة بأقساط' | t: 'Loan') }} @if (l.status === 'cancelled') { <span class="badge">{{ 'متوقفة' | t: 'Stopped' }}</span> }</td>
                 <td class="end">{{ l.amount | money }}</td>
                 <td class="end">{{ l.installment | money }}</td>
                 <td>{{ l.startPeriod | d: 'month' }}</td>
                 <td class="end"><strong>{{ l.remaining | money }}</strong></td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty">{{ 'مفيش سلف' | t: 'No loans' }}</td></tr>
+              <tr><td colspan="5" class="empty">{{ 'لا توجد سلف' | t: 'No loans' }}</td></tr>
             }
           </tbody>
         </table>
@@ -87,12 +87,12 @@ const KIND: Record<SalaryChange['kind'], [string, string]> = {
               @for (p of penalties.value() ?? []; track p.id) {
                 <tr>
                   <td>{{ p.incidentDate | d: 'date' }}</td>
-                  <td>{{ p.reason }} @if (p.status === 'cancelled') { <span class="badge">{{ 'اتلغى' | t: 'Cancelled' }}</span> }</td>
+                  <td>{{ p.reason }} @if (p.status === 'cancelled') { <span class="badge">{{ 'ملغي' | t: 'Cancelled' }}</span> }</td>
                   <td class="end">@if (p.days) { {{ p.days }} {{ 'يوم' | t: 'days' }} } @else { {{ p.amount | money }} }</td>
                   <td>{{ p.period | d: 'month' }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="4" class="empty">{{ 'مفيش جزاءات' | t: 'No penalties' }}</td></tr>
+                <tr><td colspan="4" class="empty">{{ 'لا توجد جزاءات' | t: 'No penalties' }}</td></tr>
               }
             </tbody>
           </table>

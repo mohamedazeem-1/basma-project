@@ -29,12 +29,12 @@ export interface SitePayslip {
   template: `
     <div class="paper" [class.busy]="busy()">
       <div class="head">
-        <b>{{ 'قسيمة مرتب' | t: 'Payslip' }}</b>
+        <b>{{ 'قسيمة راتب' | t: 'Payslip' }}</b>
         <span>{{ month() }}</span>
       </div>
 
       <label class="gross">
-        <span>{{ 'اكتب المرتب الإجمالي' | t: 'Type a gross salary' }}</span>
+        <span>{{ 'اكتب الراتب الإجمالي' | t: 'Type a gross salary' }}</span>
         <span class="amount">
           <input inputmode="numeric" maxlength="9" autocomplete="off" [value]="text()" (input)="onInput($any($event.target))" />
           <i>{{ 'ج.م' | t: 'EGP' }}</i>
@@ -50,11 +50,11 @@ export interface SitePayslip {
       </dl>
 
       @if (failed()) {
-        <p class="note">{{ 'مش قادرين نحسب دلوقتي. جرّب كمان شوية.' | t: 'We cannot work it out right now. Try again shortly.' }}</p>
+        <p class="note">{{ 'تعذّر الحساب الآن. حاول مرة أخرى بعد قليل.' | t: 'We cannot work it out right now. Try again shortly.' }}</p>
       } @else if (belowMinimum(); as min) {
-        <p class="note warn">{{ i18n.t('ده أقل من الحد الأدنى للأجور: ' + whole(min) + ' ج.م', 'This is below the minimum wage: EGP ' + whole(min)) }}</p>
+        <p class="note warn">{{ i18n.t('هذا أقل من الحد الأدنى للأجور: ' + whole(min) + ' ج.م', 'This is below the minimum wage: EGP ' + whole(min)) }}</p>
       } @else {
-        <p class="note">{{ 'حساب تقديري لشهر كامل، من غير بدلات معفاة ولا خصومات.' | t: 'An estimate for a full month, without exempt allowances or deductions.' }}</p>
+        <p class="note">{{ 'حساب تقديري لشهر كامل، بدون بدلات معفاة أو خصومات.' | t: 'An estimate for a full month, without exempt allowances or deductions.' }}</p>
       }
     </div>
   `,
