@@ -38,7 +38,7 @@ export async function createApp(options: { logger?: false } = {}): Promise<INest
   // Behind a load balancer: how many proxy hops to trust (e.g. 1), so rate limits see the real IP.
   const trustProxy = process.env.TRUST_PROXY;
   if (trustProxy) app.getHttpAdapter().getInstance().set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
-  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
+  app.setGlobalPrefix('api/v1', { exclude: ['health', 'health/live'] });
   app.enableCors({ origin: config.corsOrigins, credentials: false });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new PgExceptionFilter(app.get(HttpAdapterHost).httpAdapter));

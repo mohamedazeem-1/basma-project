@@ -119,4 +119,7 @@ test('production refuses to start with missing or example settings, and lists th
   const warned: string[] = [];
   assert.doesNotThrow(() => checkProductionConfig(ready, { warn: (m: string) => warned.push(m) } as never));
   assert.equal(warned.length, 6);
+  // Render with Neon: no DATABASE_URL, it is made from the owner connection and APP_DB_PASSWORD.
+  const { DATABASE_URL: _left, ...render } = ready;
+  assert.doesNotThrow(() => checkProductionConfig(render, { warn: () => {} } as never));
 });

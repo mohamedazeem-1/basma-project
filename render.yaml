@@ -1,0 +1,80 @@
+# Basma on Render's free plan with a Neon database (see docs/deploy-render.md).
+# Render: New > Blueprint > this repository. It asks for the values marked sync: false.
+services:
+  - type: web
+    name: basma-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Neon's connection string (the owner). The API itself connects as basma_app.
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: APP_DB_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      # 32 random bytes, base64. Copy it somewhere safe: without it saved data cannot be read.
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      # Render keeps no files between restarts, so uploads go into the database.
+      - key: FILES_PROVIDER
+        value: database
+      - key: TRUST_PROXY
+        value: "true"
+      # The website's address, e.g. https://basma-web.onrender.com, in all three.
+      - key: APP_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+
+  - type: web
+    name: basma-web
+    runtime: static
+    buildCommand: npm ci --workspace=@basma/web --ignore-scripts && npm run build --workspace=@basma/web && sh infra/render/site-url.sh apps/web/dist/web/browser
+    staticPublishPath: apps/web/dist/web/browser
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # The website's address, e.g. https://basma-web.onrender.com
+      - key: SITE_URL
+        sync: false
+    routes:
+      # Same address for the site and the API. Change the host if Render gave the API another name.
+      - type: rewrite
+        source: /api/*
+        destination: https://basma-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(self), microphone=(), geolocation=(self)"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache

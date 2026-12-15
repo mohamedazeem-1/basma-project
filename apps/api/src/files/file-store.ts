@@ -1,6 +1,8 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { pg } from '../db/pg-types.js';
+import { appDatabaseUrl } from '../config.js';
 import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 /**
@@ -10,6 +12,8 @@ import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3C
  *   that the backup job copies.
  * - `s3`: any S3-compatible bucket (Cloudflare R2, Backblaze B2, AWS S3, MinIO): S3_BUCKET,
  *   S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_ENDPOINT / S3_REGION when not AWS.
+ * - `database`: the stored_files table, through the API's own connection. For hosts with no lasting disk and
+ *   no bucket; it uses database space, so keep it for small companies.
  */
 export interface FileStore {
   readonly name: string;
@@ -94,6 +98,27 @@ class S3Store implements FileStore {
   }
 }
 
+class DatabaseStore implements FileStore {
+  readonly name = 'database';
+  private readonly pool: pg.Pool;
+  constructor(url: string) {
+    this.pool = new pg.Pool({ connectionString: url, max: 3 });
+  }
+  async put(key: string, data: Buffer): Promise<void> {
+    assertKey(key);
+    await this.pool.query('insert into stored_files (key, data) values ($1, $2) on conflict (key) do nothing', [key, data]);
+  }
+  async get(key: string): Promise<Buffer | null> {
+    assertKey(key);
+    const r = await this.pool.query<{ data: Buffer }>('select data from stored_files where key = $1', [key]);
+    return r.rows[0]?.data ?? null;
+  }
+  async delete(key: string): Promise<void> {
+    assertKey(key);
+    await this.pool.query('delete from stored_files where key = $1', [key]);
+  }
+}
+
 export function createFileStore(env: NodeJS.ProcessEnv = process.env): FileStore {
   const kind = env.FILES_PROVIDER || 'disk';
   if (kind === 'disk') return new DiskStore(env.FILES_DIR || './data/files');
@@ -102,5 +127,10 @@ export function createFileStore(env: NodeJS.ProcessEnv = process.env): FileStore
     if (missing.length) throw new Error(`FILES_PROVIDER=s3 needs ${missing.join(', ')}.`);
     return new S3Store(env.S3_BUCKET!, env);
   }
-  throw new Error(`Unknown FILES_PROVIDER "${kind}" (use disk or s3).`);
+  if (kind === 'database') {
+    const url = appDatabaseUrl(env);
+    if (!url) throw new Error('FILES_PROVIDER=database needs DATABASE_URL.');
+    return new DatabaseStore(url);
+  }
+  throw new Error(`Unknown FILES_PROVIDER "${kind}" (use disk, s3 or database).`);
 }

@@ -8,7 +8,7 @@ export type FileArea = 'documents' | 'selfies' | 'cvs';
 /**
  * Uploaded files: encrypted, then kept in the file store; rows keep the key. Files whose row
  * is deleted (directly, by cascade, by the selfie purge or by a replacement) are queued by a
- * database trigger and deleted here every few minutes.
+ * database trigger and deleted here every hour.
  */
 @Injectable()
 export class FilesService implements OnModuleInit, OnModuleDestroy {
@@ -69,7 +69,8 @@ export class FilesService implements OnModuleInit, OnModuleDestroy {
       this.sweep()
         .then((n) => n > 0 && this.log.log(`Deleted ${n} file(s) no longer used`))
         .catch((err) => this.log.warn(`File clean-up failed: ${err.message}`));
-    this.timer = setInterval(run, 5 * 60 * 1000);
+    // Hourly, so a serverless database can sleep between visits.
+    this.timer = setInterval(run, 60 * 60 * 1000);
     this.timer.unref();
   }
 

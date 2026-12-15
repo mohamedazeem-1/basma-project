@@ -102,3 +102,35 @@ test('file keys cannot point outside the files folder', async () => {
   const store = createFileStore({ FILES_PROVIDER: 'disk', FILES_DIR: filesDir });
   await assert.rejects(store.get('../../etc/passwd'), /Invalid file key/);
 });
+
+test('FILES_PROVIDER=database keeps files in the stored_files table, as the API role', async () => {
+  const { createFileStore, newKey } = await import('../dist/files/file-store.js');
+  const store = createFileStore({ FILES_PROVIDER: 'database', DATABASE_URL: process.env.DATABASE_URL });
+  try {
+    assert.equal(store.name, 'database');
+    const key = newKey('00000000-0000-4000-8000-000000000001', 'documents');
+    assert.equal(await store.get(key), null);
+    await store.put(key, Buffer.from('sealed-bytes'));
+    assert.deepEqual(await store.get(key), Buffer.from('sealed-bytes'));
+    await store.delete(key);
+    assert.equal(await store.get(key), null);
+    await store.delete(key);
+    await assert.rejects(store.put('../escape', Buffer.from('x')), /Invalid file key/);
+  } finally {
+    await (store as unknown as { pool: { end(): Promise<void> } }).pool.end();
+  }
+});
+
+test('with only the owner connection and APP_DB_PASSWORD, the API connects as basma_app', async () => {
+  const { appDatabaseUrl } = await import('../dist/config.js');
+  const url = appDatabaseUrl({ MIGRATION_DATABASE_URL: 'postgresql://owner:pw@ep-x.neon.tech/neondb?sslmode=require', APP_DB_PASSWORD: 'a+b/c=' });
+  assert.equal(url, 'postgresql://basma_app:a%2Bb%2Fc%3D@ep-x.neon.tech/neondb?sslmode=require');
+  assert.equal(appDatabaseUrl({ DATABASE_URL: 'postgresql://x@y/z', MIGRATION_DATABASE_URL: 'postgresql://o@y/z', APP_DB_PASSWORD: 'p' }), 'postgresql://x@y/z');
+  assert.equal(appDatabaseUrl({}), undefined);
+});
+
+test('/health/live answers without the database', async () => {
+  const res = await fetch(`${api.url}/health/live`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { status: 'ok' });
+});
