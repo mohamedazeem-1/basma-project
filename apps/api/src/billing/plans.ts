@@ -44,7 +44,7 @@ export const PLANS: Record<PlanId, Plan> = {
     minEmployees: 0,
     maxEmployees: 5,
     features: [],
-    highlightsAr: ['لحد 5 موظفين مجانًا', 'الحضور والانصراف بالموبايل', 'الإجازات وأرصدتها', 'تطبيق الموظف'],
+    highlightsAr: ['حتى 5 موظفين مجانًا', 'الحضور والانصراف بالموبايل', 'الإجازات وأرصدتها', 'تطبيق الموظف'],
     highlightsEn: ['Free for up to 5 employees', 'Mobile attendance', 'Leave and balances', 'Employee app'],
   },
   basic: {
@@ -55,7 +55,7 @@ export const PLANS: Record<PlanId, Plan> = {
     minEmployees: 10,
     maxEmployees: null,
     features: ['payroll'],
-    highlightsAr: ['كل اللي في البداية', 'الرواتب وقسيمة المرتب', 'التأمينات وضريبة كسب العمل', 'ملف التحويل البنكي', 'السلف والجزاءات'],
+    highlightsAr: ['كل ما في البداية', 'الرواتب وقسيمة الراتب', 'التأمينات وضريبة كسب العمل', 'ملف التحويل البنكي', 'السلف والجزاءات'],
     highlightsEn: ['Everything in Starter', 'Payroll and payslips', 'Social insurance and income tax', 'Bank transfer file', 'Loans and penalties'],
   },
   pro: {
@@ -66,7 +66,7 @@ export const PLANS: Record<PlanId, Plan> = {
     minEmployees: 10,
     maxEmployees: null,
     features: ['payroll', 'advanced_shifts'],
-    highlightsAr: ['كل اللي في الأساسية', 'الورديات وجدول المناوبات', 'ملفات التأمينات والضرائب', 'التوظيف وطلبات الاحتياج', 'سجل التعديلات والتقارير'],
+    highlightsAr: ['كل ما في الأساسية', 'الورديات وجدول المناوبات', 'ملفات التأمينات والضرائب', 'التوظيف وطلبات الاحتياج', 'سجل التعديلات والتقارير'],
     highlightsEn: ['Everything in Basic', 'Shifts and rota', 'Insurance and tax files', 'Recruiting and requisitions', 'Audit log and reports'],
   },
   enterprise: {
@@ -77,7 +77,7 @@ export const PLANS: Record<PlanId, Plan> = {
     minEmployees: 300,
     maxEmployees: null,
     features: ['payroll', 'advanced_shifts'],
-    highlightsAr: ['من 300 موظف', 'سعر حسب الاتفاق', 'دفع سنوي بتحويل بنكي', 'مدير حساب مخصص'],
+    highlightsAr: ['من 300 موظف فأكثر', 'سعر حسب الاتفاق', 'دفع سنوي بتحويل بنكي', 'مدير حساب مخصص'],
     highlightsEn: ['300+ employees', 'Priced by quote', 'Annual bank transfer', 'A dedicated account manager'],
   },
 };

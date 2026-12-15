@@ -100,7 +100,7 @@ function toRequest(r: Record<string, any>): EmployeeRequest {
 }
 
 const TYPE_AR: Record<RequestType, string> = {
-  salary_certificate: 'شهادة مفردات مرتب',
+  salary_certificate: 'شهادة مفردات راتب',
   employment_letter: 'خطاب تعريف',
   experience_certificate: 'شهادة خبرة',
   other: 'طلب',
@@ -235,7 +235,7 @@ export class RequestsService {
         category: 'requests',
         titleAr: `${TYPE_AR[req.type as RequestType]} جاهزة`,
         titleEn: 'Your request is done',
-        bodyAr: letter ? 'تقدر تنزّلها من الطلبات' : (dto.note ?? undefined),
+        bodyAr: letter ? 'يمكنك تنزيلها من الطلبات' : (dto.note ?? undefined),
         bodyEn: letter ? 'Download it from your requests' : (dto.note ?? undefined),
         link: 'letters',
       }, user.userId);
@@ -249,7 +249,7 @@ export class RequestsService {
       await tx.query(`update employee_requests set status = 'rejected', decided_by = $2, decided_at = now(), decision_note = $3 where id = $1`, [id, user.userId, dto.note ?? null]);
       await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, req.employee_id)], {
         category: 'requests',
-        titleAr: `طلب ${TYPE_AR[req.type as RequestType]} اترفض`,
+        titleAr: `رُفض طلب ${TYPE_AR[req.type as RequestType]}`,
         titleEn: 'Your request was declined',
         bodyAr: dto.note ?? undefined,
         bodyEn: dto.note ?? undefined,

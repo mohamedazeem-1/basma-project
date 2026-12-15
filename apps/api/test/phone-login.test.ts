@@ -70,7 +70,7 @@ describe('sign-in by phone', () => {
     assert.equal(req.status, 200, req.text);
     assert.equal(sentSms.length, before + 1);
     const code = lastCode('201012345678');
-    assert.match(sentSms.at(-1)!.text, /كود الدخول لبصمة/);
+    assert.match(sentSms.at(-1)!.text, /كود الدخول إلى بصمة/);
 
     const wrong = await api.call('POST', '/auth/phone/verify', { body: { phone: '01012345678', code: code === '000000' ? '111111' : '000000' } });
     assert.equal(wrong.status, 401);

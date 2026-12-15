@@ -5,7 +5,7 @@ import { Auth } from '../core/auth';
 import type { Cycle, Plan, PlansInfo } from '../core/billing';
 import { I18n, TPipe, type Lang } from '../core/i18n';
 import { Site } from '../core/site';
-import { Icon, Logo } from '../shared/icon';
+import { Icon, Logo, type IconName } from '../shared/icon';
 import { Copyright } from '../shared/copyright';
 import { Reveal } from '../shared/reveal';
 import { HeroPayslip, type SitePayslip } from './hero-payslip';
@@ -44,6 +44,30 @@ const ROLES: Array<{ title: Pair; items: Pair[] }> = [
   },
 ];
 
+/** Everything the product does, one card each. All of it exists today. */
+const FEATURES: Array<{ icon: IconName; title: Pair; text: Pair }> = [
+  { icon: 'clock', title: ['الحضور والانصراف', 'Attendance'], text: ['بالموبايل مع GPS وسيلفي، أو بكود QR على شاشة المكتب، أو بضغطة واحدة للعمل عن بُعد.', 'By phone with GPS and a selfie, a QR code on an office screen, or one tap for remote teams.'] },
+  { icon: 'rota', title: ['الورديات والعطلات', 'Shifts and holidays'], text: ['ورديات وجدول أسبوعي، والعطلات الرسمية المصرية جاهزة، والتأخير والإضافي يُحسبان تلقائيًا.', 'Shifts, a weekly rota and Egyptian public holidays, with lateness and overtime worked out for you.'] },
+  { icon: 'calendar', title: ['الإجازات', 'Leave'], text: ['سنوية وعارضة ومرضية وغيرها بأرصدة القانون، وموافقة المدير ثم الموارد البشرية.', 'Annual, casual, sick and more, with legal balances and manager then HR approval.'] },
+  { icon: 'wallet', title: ['الرواتب', 'Payroll'], text: ['كشف رواتب شهري بالتأمينات وضريبة كسب العمل، وقسيمة لكل موظف، وملف البنك.', 'A monthly payroll with insurance and salary tax, a payslip for everyone and the bank file.'] },
+  { icon: 'coins', title: ['السلف والجزاءات والعلاوة', 'Loans, penalties, raises'], text: ['أقساط تُخصم تلقائيًا، وجزاءات في حدود القانون، والعلاوة الدورية بضغطة.', 'Instalments deducted for you, penalties within the law, and the annual raise in one click.'] },
+  { icon: 'scale', title: ['التأمينات والضرائب', 'Insurance and tax'], text: ['ملفات التأمينات الشهرية ونموذج 4 لضريبة كسب العمل من كشوف الرواتب المعتمدة.', 'Monthly insurance files and the quarterly salary-tax form from approved payrolls.'] },
+  { icon: 'users', title: ['ملفات الموظفين', 'Employee records'], text: ['البيانات والعقود والمستندات والعُهد وسجل الراتب، مع تشفير البيانات الحساسة.', 'Details, contracts, documents, company assets and pay history, with sensitive data encrypted.'] },
+  { icon: 'briefcase', title: ['التوظيف', 'Hiring'], text: ['طلبات الاحتياج، وصفحة وظائف لشركتك، ومراحل المتقدمين، وعرض العمل حتى أول يوم.', 'Headcount requests, your own careers page, candidate stages and the offer, up to day one.'] },
+  { icon: 'star', title: ['تقييم الأداء', 'Performance reviews'], text: ['دورات تقييم بمعايير وأوزان: تقييم ذاتي، ثم المدير، ثم المشاركة مع الموظف.', 'Review cycles with weighted criteria: self review, manager review, then shared with the employee.'] },
+  { icon: 'list', title: ['المهام والتقارير اليومية', 'Tasks and daily reports'], text: ['مهام بمواعيد تسليم ومراجعة، وتقرير يومي قصير يقرؤه المدير.', 'Tasks with due dates and review, and a short daily report the manager reads.'] },
+  { icon: 'letter', title: ['الخطابات والطلبات', 'Letters and requests'], text: ['شهادة مفردات راتب وخطاب تعريف وشهادة خبرة جاهزة للطباعة، واستقالة منظمة.', 'Salary certificates, letters and experience certificates ready to print, and an orderly resignation.'] },
+  { icon: 'shield', title: ['الأمان والصلاحيات', 'Security and permissions'], text: ['كل دور يرى ما يخصه فقط، وتحقق بخطوتين، وسجل لا يمكن تعديله لكل تغيير مهم.', 'Each role sees only its part, two-step sign-in, and a tamper-proof log of every key change.'] },
+];
+
+/** The first steps after signing up. */
+const STEPS: Array<{ title: Pair; text: Pair }> = [
+  { title: ['سجّل شركتك', 'Register your company'], text: ['في دقيقة، بالاسم والبريد الإلكتروني فقط.', 'In a minute, with just a name and an email.'] },
+  { title: ['أضف موظفيك', 'Add your people'], text: ['بياناتهم ورواتبهم، وأنشئ لكل واحد حسابًا.', 'Their details and pay, and an account for each.'] },
+  { title: ['حدّد المواعيد والمكان', 'Set hours and place'], text: ['مواعيد العمل وموقع المكتب أو العمل عن بُعد.', 'Working hours and the office location, or remote.'] },
+  { title: ['أرسل رابط البصمة', 'Share the check-in link'], text: ['ويبدأ الحضور من اليوم، والرواتب آخر الشهر.', 'Attendance starts today, payroll at month end.'] },
+];
+
 /** Asked by everyone, whether or not payments are open. */
 const PRODUCT_FAQ: Array<{ ar: [string, string]; en: [string, string] }> = [
   { ar: ['هل أحتاج لشراء جهاز بصمة؟', 'لا. يسجّل الموظف حضوره من موبايله، أو يمسح كود QR يتغيّر تلقائيًا على أي شاشة في المكتب.'], en: ['Do I need to buy a fingerprint device?', 'No. People clock in on their phone, or scan a QR code that keeps changing on any screen in the office.'] },
@@ -76,6 +100,7 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       <a routerLink="/" class="brand"><app-logo [size]="34" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
       <nav>
         <a href="#day">{{ 'كيف تعمل' | t: 'How it works' }}</a>
+        <a href="#features">{{ 'المميزات' | t: 'Features' }}</a>
         <a href="#law">{{ 'القانون' | t: 'The law' }}</a>
         <a href="#pricing">{{ 'الأسعار' | t: 'Pricing' }}</a>
         <a href="#faq">{{ 'أسئلة' | t: 'FAQ' }}</a>
@@ -114,6 +139,14 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
     </section>
 
+    <div class="strip">
+      <span><app-icon name="check" [size]="16" />{{ 'بدون جهاز بصمة' | t: 'No fingerprint device' }}</span>
+      <span><app-icon name="check" [size]="16" />{{ 'وفق قانون العمل 14 لسنة 2025' | t: 'Labour Law 14 of 2025' }}</span>
+      <span><app-icon name="check" [size]="16" />{{ 'تطبيق موبايل للموظف' | t: 'A phone app for employees' }}</span>
+      <span><app-icon name="check" [size]="16" />{{ 'عربي وإنجليزي' | t: 'Arabic and English' }}</span>
+      <span><app-icon name="check" [size]="16" />{{ 'بياناتك مشفّرة' | t: 'Your data encrypted' }}</span>
+    </div>
+
     <section reveal id="day" class="section">
       <h2>{{ 'يوم عمل عادي على بصمة' | t: 'An ordinary day on Basma' }}</h2>
       <app-product-day />
@@ -146,6 +179,20 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
       </div>
     </section>
 
+    <section reveal id="features" class="section">
+      <h2>{{ 'كل ما تحتاجه شركتك في مكان واحد' | t: 'Everything your company needs, in one place' }}</h2>
+      <p class="sub">{{ 'من أول يوم للموظف حتى آخر يوم، بدون جداول بيانات ولا ورق.' | t: 'From an employee’s first day to their last, without spreadsheets or paper.' }}</p>
+      <div class="features">
+        @for (f of features; track f.icon) {
+          <div class="feature">
+            <span class="f-icon"><app-icon [name]="f.icon" [size]="22" /></span>
+            <h3>{{ f.title[0] | t: f.title[1] }}</h3>
+            <p>{{ f.text[0] | t: f.text[1] }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
     <section reveal class="section">
       <h2>{{ 'كل شخص يرى ما يخصه' | t: 'Everyone sees what is theirs' }}</h2>
       <div class="roles">
@@ -157,6 +204,21 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
             </ul>
           </div>
         }
+      </div>
+    </section>
+
+    <section reveal class="steps-band">
+      <div class="section">
+        <h2>{{ 'ابدأ في أربع خطوات' | t: 'Up and running in four steps' }}</h2>
+        <ol class="steps">
+          @for (s of steps; track $index) {
+            <li>
+              <span class="num">{{ $index + 1 }}</span>
+              <h3>{{ s.title[0] | t: s.title[1] }}</h3>
+              <p>{{ s.text[0] | t: s.text[1] }}</p>
+            </li>
+          }
+        </ol>
       </div>
     </section>
 
@@ -237,7 +299,11 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
 
     <section reveal class="final">
       <h2>{{ 'اجعل كشف رواتب الشهر القادم على بصمة' | t: 'Run next month’s payroll on Basma' }}</h2>
-      <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
+      <p class="final-sub">{{ site.free() ? i18n.t('مجانًا بكل المميزات في فترة الإطلاق، وبدون بطاقة دفع.', 'Free with every feature during the launch period, no card needed.') : i18n.t('14 يومًا تجربة مجانية، وبدون بطاقة دفع.', 'A 14-day free trial, no card needed.') }}</p>
+      <div class="cta">
+        <a routerLink="/signup" class="btn lg go">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
+        <a routerLink="/login" class="btn lg quiet">{{ 'لديّ حساب' | t: 'I have an account' }}</a>
+      </div>
     </section>
 
     <footer class="foot">
@@ -304,6 +370,24 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     .law small { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
     .next { display: block; font-size: 14px; line-height: 22px; font-weight: 600; color: var(--accent-text); }
 
+    .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; padding: 16px clamp(16px, 5vw, 64px); background: var(--surface-card); border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+    .strip span { display: inline-flex; align-items: center; gap: 6px; }
+    .strip app-icon { color: var(--brand-teal); }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 8px; }
+    .feature { background: var(--surface-card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; transition: transform 160ms var(--ease-out), border-color 160ms; }
+    .feature:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--brand-teal) 55%, var(--line)); }
+    .f-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--brand-teal) 16%, transparent); color: var(--brand-teal); }
+    .feature h3 { font-size: 17px; margin: 14px 0 6px; }
+    .feature p { margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 1.75; }
+
+    .steps-band { background: var(--surface-card); border-block: 1px solid var(--line); }
+    .steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; counter-reset: none; }
+    .steps li { position: relative; }
+    .num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2dd4bf; color: #1b2a4a; font-weight: 700; font-size: 18px; }
+    .steps h3 { font-size: 18px; margin: 14px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-muted); line-height: 1.7; }
+
     .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px clamp(28px, 5vw, 64px); margin-top: 28px; }
     .roles h3 { font-size: 20px; padding-bottom: 12px; border-bottom: 3px solid var(--brand-teal); }
     .roles ul { list-style: none; margin: 0; padding: 0; }
@@ -333,6 +417,8 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     summary { font-weight: 600; cursor: pointer; }
     details p { color: var(--ink-muted); line-height: 1.7; margin: 10px 0 0; }
 
+    .final-sub { margin: 0; color: var(--nav-ink); }
+    .final .cta { justify-content: center; margin-top: 10px; }
     .final { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: clamp(56px, 8vw, 96px) 16px; background: var(--nav-bg); color: #fff; }
     .foot { background: #142039; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--nav-ink); font-size: 14px; padding: 40px clamp(16px, 5vw, 64px) 20px; }
     .foot-main { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 28px; padding-bottom: 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
@@ -360,6 +446,8 @@ export class Landing {
   private readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
   protected readonly roles = ROLES;
+  protected readonly features = FEATURES;
+  protected readonly steps = STEPS;
   /** The legal figures behind the payslip, from the same answer. */
   protected readonly law = signal<SitePayslip['law'] | null>(null);
   protected readonly site = inject(Site);

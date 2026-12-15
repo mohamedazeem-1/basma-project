@@ -67,9 +67,9 @@ export interface Contract {
   warnings?: ContractWarning[];
 }
 
-/** "شهر واحد", "شهرين", "3 شهور" … */
+/** "شهر واحد", "شهرين", "3 أشهر" … */
 function arMonths(n: number): string {
-  return n === 1 ? 'شهر واحد' : n === 2 ? 'شهرين' : `${n} شهور`;
+  return n === 1 ? 'شهر واحد' : n === 2 ? 'شهرين' : `${n} أشهر`;
 }
 
 /** start + n months − 1 day (the last day of probation). */

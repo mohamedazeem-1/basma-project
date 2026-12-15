@@ -121,9 +121,9 @@ export class LoginsService {
         [account.id],
         {
           category: 'people',
-          titleAr: 'الموارد البشرية غيّرت كلمة السر بتاعتك',
+          titleAr: 'غيّرت الموارد البشرية كلمة المرور الخاصة بك',
           titleEn: 'HR set a new password for you',
-          bodyAr: 'اختار كلمة سر جديدة تعرفها انت بس من صفحة حسابي والأمان.',
+          bodyAr: 'اختر كلمة مرور جديدة لا يعرفها غيرك من صفحة حسابي والأمان.',
           bodyEn: 'Choose a new one only you know from the Account and security page.',
           link: 'account',
         },

@@ -74,7 +74,7 @@ export class PhoneLoginService {
     const text =
       lang === 'en'
         ? `Your Basma sign-in code: ${code}. Valid for 5 minutes. Do not share it.`
-        : `كود الدخول لبصمة: ${code}. صالح 5 دقايق. ماتديهوش لأي حد.`;
+        : `كود الدخول إلى بصمة: ${code}. صالح 5 دقائق. لا تشاركه مع أحد.`;
     try {
       await this.sms.send(phone, text);
     } catch (err) {

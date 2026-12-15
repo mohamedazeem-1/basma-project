@@ -268,17 +268,17 @@ export class LeaveService {
         const range = `${req.start_date} → ${req.end_date} · ${req.days}`;
         await this.notifications.notify(tx, user.companyId, await this.notifications.hrUsers(tx), {
           category: 'requests',
-          titleAr: `إجازة ${emp.full_name} مستنية اعتمادك`,
+          titleAr: `إجازة ${emp.full_name} بانتظار اعتمادك`,
           titleEn: `${emp.full_name}'s leave needs your approval`,
-          bodyAr: `المدير وافق · ${range} يوم`,
+          bodyAr: `وافق المدير · ${range} يوم`,
           bodyEn: `Approved by the manager · ${range} days`,
           link: 'approvals',
         }, user.userId);
         await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, emp.id)], {
           category: 'requests',
-          titleAr: 'مديرك وافق على إجازتك',
+          titleAr: 'وافق مديرك على إجازتك',
           titleEn: 'Your manager approved your leave',
-          bodyAr: 'مستنية موافقة الموارد البشرية',
+          bodyAr: 'بانتظار موافقة الموارد البشرية',
           bodyEn: 'Waiting for HR to confirm',
           link: 'requests',
         }, user.userId);
@@ -291,7 +291,7 @@ export class LeaveService {
       const ok = decision === 'approved';
       await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, emp.id)], {
         category: 'requests',
-        titleAr: ok ? 'إجازتك اتوافق عليها' : 'طلب إجازتك اترفض',
+        titleAr: ok ? 'تمت الموافقة على إجازتك' : 'رُفض طلب إجازتك',
         titleEn: ok ? 'Your leave was approved' : 'Your leave request was declined',
         bodyAr: `${req.start_date} → ${req.end_date}${dto.note ? ` · ${dto.note}` : ''}`,
         bodyEn: `${req.start_date} → ${req.end_date}${dto.note ? ` · ${dto.note}` : ''}`,

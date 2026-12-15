@@ -161,7 +161,7 @@ export class AssetsService {
         category: 'people',
         titleAr: `استلمت عهدة: ${a.name}`,
         titleEn: `You were given: ${a.name}`,
-        bodyAr: 'أكّد إنك استلمتها من «طلباتي ومستنداتي»',
+        bodyAr: 'أكّد استلامها من «طلباتي ومستنداتي»',
         bodyEn: 'Confirm you received it, from My requests',
         link: 'assets',
       }, user.userId);

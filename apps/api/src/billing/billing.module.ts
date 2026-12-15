@@ -508,7 +508,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       category: 'billing',
       titleAr: 'وصلنا الدفع',
       titleEn: 'Payment received',
-      bodyAr: `فاتورة ${inv.number} بـ ${Number(inv.total).toFixed(2)} ج.م اتدفعت. شكرًا!`,
+      bodyAr: `تم دفع فاتورة ${inv.number} بقيمة ${Number(inv.total).toFixed(2)} ج.م. شكرًا!`,
       bodyEn: `Invoice ${inv.number} for EGP ${Number(inv.total).toFixed(2)} is paid. Thank you!`,
       link: 'billing',
     });
@@ -559,15 +559,15 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       const n = await this.activeEmployees(tx);
       if (n <= PLANS.starter.maxEmployees!) {
         await tx.query(`update subscriptions set plan = 'starter', status = 'active', trial_ends_at = null, updated_at = now() where company_id = $1`, [companyId]);
-        await tell('التجربة خلصت', 'Your trial has ended', 'حسابك بقى على الباقة المجانية (لحد 5 موظفين). تقدر ترقّي في أي وقت.', 'You are now on the free plan (up to 5 employees). Upgrade any time.');
+        await tell('انتهت التجربة', 'Your trial has ended', 'أصبح حسابك على الباقة المجانية (حتى 5 موظفين). يمكنك الترقية في أي وقت.', 'You are now on the free plan (up to 5 employees). Upgrade any time.');
         return;
       }
       const grace = new Date(s.trial_ends_at.getTime() + GRACE_DAYS * DAY);
       await tx.query(`update subscriptions set status = 'past_due', grace_ends_at = $2, updated_at = now() where company_id = $1`, [companyId, grace]);
       await tell(
-        'التجربة خلصت · اختار باقة',
+        'انتهت التجربة · اختر باقة',
         'Your trial has ended · choose a plan',
-        `عندك ${GRACE_DAYS} أيام تختار باقة وتدفع، وبعدها الحساب هيبقى للقراءة بس. بياناتك مش هتتمسح.`,
+        `لديك ${GRACE_DAYS} أيام لاختيار باقة والدفع، بعدها يصبح الحساب للقراءة فقط. لن تُحذف بياناتك.`,
         `You have ${GRACE_DAYS} days to choose a plan and pay; after that the account becomes read-only. No data is deleted.`,
       );
       return;
@@ -587,7 +587,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
         await tell(
           'فاتورة التجديد جاهزة',
           'Your renewal invoice is ready',
-          `فاتورة ${inv.number} بـ ${Number(inv.total).toFixed(2)} ج.م. ادفعها خلال ${GRACE_DAYS} أيام عشان الحساب يفضل شغال.`,
+          `فاتورة ${inv.number} بقيمة ${Number(inv.total).toFixed(2)} ج.م. ادفعها خلال ${GRACE_DAYS} أيام ليستمر الحساب في العمل.`,
           `Invoice ${inv.number} for EGP ${Number(inv.total).toFixed(2)}. Pay within ${GRACE_DAYS} days to keep the account running.`,
         );
       }
@@ -598,9 +598,9 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       if (s.grace_ends_at && s.grace_ends_at <= now) {
         await tx.query(`update subscriptions set status = 'read_only', next_attempt_at = null, updated_at = now() where company_id = $1`, [companyId]);
         await tell(
-          'الحساب بقى للقراءة بس',
+          'أصبح الحساب للقراءة فقط',
           'The account is now read-only',
-          'مافيش دفع وصلنا، فالحساب بقى للقراءة بس. كل بياناتك موجودة، وأول ما تدفع يرجع يشتغل.',
+          'لم يصلنا الدفع، لذلك أصبح الحساب للقراءة فقط. كل بياناتك محفوظة، ويعود الحساب للعمل فور الدفع.',
           'We have not received payment, so the account is read-only. All your data is kept; paying turns it back on.',
         );
         return;
@@ -654,11 +654,11 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       [companyId, attempts, next],
     );
     await tell(
-      'مش قادرين نخصم من الكارت',
+      'تعذّر الخصم من البطاقة',
       'We could not charge your card',
       next
-        ? `محاولة ${attempts} من ${MAX_CHARGE_ATTEMPTS} فشلت. هنحاول تاني، أو ادفع فاتورة ${inv.number} بنفسك أو غيّر الكارت.`
-        : `فشلنا ${MAX_CHARGE_ATTEMPTS} مرات. ادفع فاتورة ${inv.number} بنفسك قبل ما الحساب يبقى للقراءة بس.`,
+        ? `فشلت المحاولة ${attempts} من ${MAX_CHARGE_ATTEMPTS}. سنحاول مرة أخرى، أو ادفع فاتورة ${inv.number} بنفسك أو غيّر البطاقة.`
+        : `فشلت ${MAX_CHARGE_ATTEMPTS} محاولات. ادفع فاتورة ${inv.number} بنفسك قبل أن يصبح الحساب للقراءة فقط.`,
       next
         ? `Attempt ${attempts} of ${MAX_CHARGE_ATTEMPTS} failed. We will try again, or pay invoice ${inv.number} yourself or change the card.`
         : `${MAX_CHARGE_ATTEMPTS} attempts failed. Pay invoice ${inv.number} yourself before the account becomes read-only.`,
@@ -826,7 +826,7 @@ export class BillingController {
     const form = (ok: boolean, label: string, color: string) =>
       `<form method="post"><input type="hidden" name="order" value="${esc(q.order ?? '')}"><input type="hidden" name="amount" value="${esc(q.amount ?? '')}">
        <input type="hidden" name="method" value="${esc(q.method ?? 'card')}"><input type="hidden" name="back" value="${esc(q.back ?? '')}"><input type="hidden" name="ok" value="${ok ? '1' : '0'}">
-       ${ok && q.method === 'card' ? '<label><input type="checkbox" name="save" value="1" checked> احفظ الكارت للتجديد التلقائي</label>' : ''}
+       ${ok && q.method === 'card' ? '<label><input type="checkbox" name="save" value="1" checked> احفظ البطاقة للتجديد التلقائي</label>' : ''}
        <button style="background:${color}">${label}</button></form>`;
     res
       .type('html')

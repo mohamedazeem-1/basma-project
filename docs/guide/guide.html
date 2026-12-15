@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل استخدام بصمة</title>
+<style>
+  @font-face { font-family: 'Readex Pro'; font-weight: 400; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C; }
+  @font-face { font-family: 'Readex Pro'; font-weight: 400; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF; }
+  @font-face { font-family: 'Readex Pro'; font-weight: 600; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C; }
+  @font-face { font-family: 'Readex Pro'; font-weight: 600; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF; }
+  @font-face { font-family: 'Readex Pro'; font-weight: 700; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C; }
+  @font-face { font-family: 'Readex Pro'; font-weight: 700; src: url('../../node_modules/@fontsource/readex-pro/files/readex-pro-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF; }
+
+  :root { --navy: #1B2A4A; --navy2: #26395F; --teal: #14B8A6; --teal-l: #2DD4BF; --teal-t: #0F766E; --teal-s: #CCFBF1; --amber: #F59E0B; --amber-s: #FEF3C7; --ink: #1B2A4A; --muted: #5B6B82; --line: #DCE3EC; --page: #F4F7FA; --red: #B91C1C; --red-s: #FEE2E2; --green: #15803D; --green-s: #DCFCE7; }
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-center { content: counter(page); font-family: 'Readex Pro'; font-size: 9pt; color: #8494A9; } @bottom-right { content: "دليل استخدام بصمة"; font-family: 'Readex Pro'; font-size: 8pt; color: #8494A9; } }
+  @page cover { margin: 0; @bottom-center { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: 'Readex Pro', sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.85; }
+
+  .cover { page: cover; height: 297mm; width: 210mm; background: var(--navy); color: #fff; position: relative; overflow: hidden; padding: 30mm 22mm; display: flex; flex-direction: column; }
+  .cover .arcs { position: absolute; left: -40mm; bottom: -10mm; width: 190mm; opacity: .14; }
+  .cover .brand { display: flex; align-items: center; gap: 14px; }
+  .cover .brand svg { width: 64px; height: 64px; }
+  .cover .brand span { font-size: 34pt; font-weight: 700; }
+  .cover h1 { font-size: 36pt; line-height: 1.35; margin: 40mm 0 6mm; }
+  .cover .lead { font-size: 14pt; color: #B6C3D9; max-width: 140mm; line-height: 1.8; }
+  .cover .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10mm; }
+  .cover .chip { background: rgba(45,212,191,.16); color: #5EEAD4; border-radius: 999px; padding: 4px 14px; font-size: 10pt; font-weight: 600; }
+  .cover .foot { margin-top: auto; display: flex; justify-content: space-between; color: #B6C3D9; font-size: 10pt; border-top: 1px solid rgba(255,255,255,.15); padding-top: 6mm; position: relative; }
+  .cover .tick { position: absolute; top: 24mm; left: 22mm; width: 30mm; height: 4px; background: var(--amber); border-radius: 4px; }
+
+  section { break-before: page; }
+  h2 { font-size: 20pt; line-height: 1.4; margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: 3px solid var(--teal); display: flex; align-items: baseline; gap: 10px; }
+  h2 .n { color: var(--teal-t); font-size: 13pt; font-weight: 700; background: var(--teal-s); border-radius: 8px; padding: 0 10px; }
+  h3 { font-size: 13pt; margin: 6mm 0 2mm; color: var(--navy); break-after: avoid; }
+  h4 { font-size: 11pt; margin: 4mm 0 1mm; color: var(--teal-t); break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-inline-start: 6mm; }
+  li { margin-bottom: 1mm; }
+  b, strong { font-weight: 600; }
+  .muted { color: var(--muted); }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+
+  .toc { list-style: none; padding: 0; margin: 4mm 0 0; columns: 2; column-gap: 10mm; }
+  .toc li { display: flex; gap: 8px; padding: 2.2mm 0; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+  .toc .n { color: var(--teal-t); font-weight: 700; min-width: 8mm; }
+
+  .box { border-radius: 10px; padding: 3.5mm 5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .box.tip { background: var(--teal-s); border-inline-start: 4px solid var(--teal); }
+  .box.warn { background: var(--amber-s); border-inline-start: 4px solid var(--amber); }
+  .box.bad { background: var(--red-s); border-inline-start: 4px solid var(--red); }
+  .box .t { font-weight: 700; display: block; margin-bottom: 1mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.5pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { background: var(--navy); color: #fff; font-weight: 600; text-align: start; padding: 2mm 3mm; }
+  td { padding: 2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #F8FAFC; }
+  .matrix td, .matrix th { text-align: center; }
+  .matrix td:first-child, .matrix th:first-child { text-align: start; }
+  .y { color: var(--green); font-weight: 700; }
+  .x { color: #C0C8D4; }
+  .p { color: #B45309; font-weight: 600; font-size: 8.5pt; }
+
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 4mm 0; }
+  .role { border: 1px solid var(--line); border-radius: 12px; padding: 4mm 5mm; break-inside: avoid; background: #fff; }
+  .role .head { display: flex; align-items: center; gap: 8px; margin-bottom: 2mm; }
+  .role .dot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 11pt; }
+  .role h4 { margin: 0; color: var(--navy); font-size: 12pt; }
+  .role p { font-size: 9.5pt; color: var(--muted); margin: 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-inline-start: 12mm; margin-bottom: 3.5mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 0; width: 8mm; height: 8mm; border-radius: 50%; background: var(--teal-l); color: var(--navy); font-weight: 700; display: grid; place-items: center; font-size: 10pt; }
+  .steps > li b { display: block; color: var(--navy); }
+
+  .page-card { border: 1px solid var(--line); border-radius: 12px; padding: 3.5mm 5mm; margin: 0 0 3.5mm; break-inside: avoid; }
+  .page-card .h { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin-bottom: 1mm; }
+  .page-card .h b { font-size: 11.5pt; color: var(--navy); }
+  .page-card .who { font-size: 8.5pt; color: var(--teal-t); background: var(--teal-s); border-radius: 999px; padding: 0 9px; white-space: nowrap; }
+  .page-card ul { margin-bottom: 0; }
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0; break-inside: avoid; }
+  .flow > div { flex: 1; background: var(--page); border: 1px solid var(--line); padding: 3mm; text-align: center; font-size: 9pt; position: relative; }
+  .flow > div:first-child { border-radius: 0 10px 10px 0; }
+  .flow > div:last-child { border-radius: 10px 0 0 10px; }
+  .flow > div b { display: block; color: var(--navy); font-size: 10pt; }
+  .flow > div + div { border-inline-start: 0; }
+
+  .timeline { border-inline-start: 3px solid var(--teal); margin: 3mm 3mm 4mm 0; padding-inline-start: 6mm; }
+  .timeline > div { position: relative; margin-bottom: 3.5mm; break-inside: avoid; }
+  .timeline > div::before { content: ''; position: absolute; inset-inline-start: calc(-6mm - 7.5px); top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--teal); }
+  .timeline .when { font-weight: 700; color: var(--teal-t); }
+
+  .gap-table td:nth-child(2) { white-space: nowrap; }
+  .tag { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 8.5pt; font-weight: 600; }
+  .tag.hi { background: var(--red-s); color: var(--red); }
+  .tag.mid { background: var(--amber-s); color: #92400E; }
+  .tag.lo { background: var(--green-s); color: var(--green); }
+
+  .end { background: var(--navy); color: #fff; border-radius: 14px; padding: 8mm; margin-top: 8mm; text-align: center; break-inside: avoid; }
+  .end b { font-size: 14pt; display: block; margin-bottom: 2mm; }
+  .end span { color: #B6C3D9; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="tick"></div>
+  <svg class="arcs" viewBox="0 0 640 400"><g fill="none" stroke="#2DD4BF" stroke-width="15" stroke-linecap="round"><path d="M320 400 V350"/><path d="M260 400 V350 A60 60 0 0 1 380 350 V400"/><path d="M200 400 V350 A120 120 0 0 1 440 350 V400"/><path d="M140 400 V350 A180 180 0 0 1 500 350 V400"/><path d="M80 400 V350 A240 240 0 0 1 560 350 V400"/><path d="M20 400 V350 A300 300 0 0 1 620 350 V400"/></g></svg>
+  <div class="brand">
+    <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#26395F"/><g fill="none" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"><path d="M32 40 V50"/><path d="M26 47 V40 A6 6 0 0 1 38 40 V43"/><path d="M20 50 V40 A12 12 0 0 1 44 40 V42"/><path d="M14 46 V40 A18 18 0 0 1 50 40"/></g><path d="M36 48 L41.5 53.5 L50 42" fill="none" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>بصمة</span>
+  </div>
+  <h1>دليل استخدام بصمة<br>الشامل</h1>
+  <p class="lead">كل ما يحتاج أن يعرفه صاحب الشركة والموارد البشرية والمحاسب والمدير والموظف: ما هو النظام، وكيف تبدأ، وماذا يفعل كل دور، وشرح كل صفحة في الموقع والتطبيق، وما الذي ما زال ينقص.</p>
+  <div class="chips">
+    <span class="chip">الحضور بالموبايل</span>
+    <span class="chip">الرواتب بالتأمينات والضرائب</span>
+    <span class="chip">الإجازات والطلبات</span>
+    <span class="chip">قانون العمل 14 لسنة 2025</span>
+  </div>
+  <div class="foot">
+    <span class="ltr">basma-web-lciq.onrender.com</span>
+    <span>الإصدار الأول · ديسمبر 2026</span>
+  </div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<section>
+  <h2>المحتويات</h2>
+  <ol class="toc">
+    <li><span class="n">1</span>ما هي بصمة؟</li>
+    <li><span class="n">2</span>كيف يعمل النظام: الموقع والتطبيق والأدوار</li>
+    <li><span class="n">3</span>البداية خطوة بخطوة</li>
+    <li><span class="n">4</span>صاحب الشركة</li>
+    <li><span class="n">5</span>الموارد البشرية</li>
+    <li><span class="n">6</span>المحاسب</li>
+    <li><span class="n">7</span>المدير المباشر</li>
+    <li><span class="n">8</span>الموظف</li>
+    <li><span class="n">9</span>شرح كل صفحة في الموقع</li>
+    <li><span class="n">10</span>تطبيق الموظف على الموبايل</li>
+    <li><span class="n">11</span>دورة الشهر في بصمة</li>
+    <li><span class="n">12</span>جدول الصلاحيات الكامل</li>
+    <li><span class="n">13</span>الأمان والخصوصية</li>
+    <li><span class="n">14</span>الباقات والأسعار</li>
+    <li><span class="n">15</span>لوحة فريق بصمة (الأدمن)</li>
+    <li><span class="n">16</span>ما الذي ينقص النظام؟</li>
+    <li><span class="n">17</span>أسئلة شائعة</li>
+  </ol>
+  <div class="box tip"><span class="t">كيف تقرأ هذا الدليل؟</span>إذا كنت صاحب شركة تبدأ الآن، اقرأ الأقسام 1 و2 و3 ثم القسم الخاص بدورك. وإذا أردت معرفة ما تفعله صفحة معينة، انتقل مباشرة إلى القسم 9. أما القسم 16 فيشرح ما لم يُبنَ بعد وما ننصح بإضافته.</div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section>
+  <h2><span class="n">1</span>ما هي بصمة؟</h2>
+  <p><b>بصمة</b> نظام متكامل للموارد البشرية والحضور والرواتب، مصمم للشركات المصرية التي يعمل بها من 10 إلى 300 موظف. يعمل من المتصفح على الكمبيوتر، ومعه تطبيق موبايل للموظفين، ولا يحتاج إلى أي جهاز بصمة.</p>
+  <p>الفكرة ببساطة: <b>من بصمة الصباح إلى راتب آخر الشهر</b>. يسجّل الموظف حضوره من موبايله، فيُحسب التأخير والإضافي والغياب تلقائيًا، وتدخل الإجازات والسلف والجزاءات في الحساب، وفي آخر الشهر يخرج كشف الرواتب جاهزًا بالتأمينات وضريبة كسب العمل، مع ملف البنك وملفات التأمينات والضرائب، ويرى كل موظف قسيمته على موبايله.</p>
+
+  <h3>المشكلة التي تحلها بصمة</h3>
+  <ul>
+    <li>جداول Excel للحضور والرواتب تأخذ أيامًا كل شهر، وأي خطأ فيها يصل لراتب الموظف.</li>
+    <li>أجهزة البصمة مكلفة، ولا تنفع مع العمل الميداني أو عن بُعد.</li>
+    <li>حساب التأمينات والضريبة يتغيّر مع كل قرار جديد، والحد الأدنى للأجور يتغيّر.</li>
+    <li>طلبات الإجازات والخطابات تضيع في الواتساب والورق.</li>
+    <li>صاحب الشركة لا يعرف بسهولة من حضر ومن تأخر، ولا تكلفة الرواتب الحقيقية.</li>
+  </ul>
+
+  <h3>ما الذي تقدّمه بصمة؟</h3>
+  <table>
+    <thead><tr><th style="width:30%">الجزء</th><th>ماذا يفعل</th></tr></thead>
+    <tbody>
+      <tr><td><b>الحضور والانصراف</b></td><td>بالموبايل مع تحديد الموقع (GPS) وصورة سيلفي، أو بمسح كود QR يتغيّر كل 30 ثانية على شاشة في المكتب، أو بضغطة واحدة للشركات التي تعمل عن بُعد. يعمل التطبيق حتى بدون إنترنت ويرسل البصمة لاحقًا.</td></tr>
+      <tr><td><b>الورديات والعطلات</b></td><td>ورديات بمواعيد وفترات سماح، وجدول أسبوعي، والعطلات الرسمية المصرية جاهزة.</td></tr>
+      <tr><td><b>الإجازات</b></td><td>سنوية وعارضة ومرضية وبدون راتب ووضع وحج وامتحانات، بأرصدة محسوبة حسب القانون وسن الموظف ومدة خدمته، وموافقة المدير ثم الموارد البشرية.</td></tr>
+      <tr><td><b>الرواتب</b></td><td>كشف رواتب شهري بالتأمينات الاجتماعية وضريبة كسب العمل وصندوق الشهداء، مع الإضافي والغياب والسلف والجزاءات، وقسيمة لكل موظف، وملف تحويل بنكي.</td></tr>
+      <tr><td><b>التأمينات والضرائب</b></td><td>ملف التأمينات الشهري، ونموذج 4 الربع سنوي لضريبة كسب العمل.</td></tr>
+      <tr><td><b>الموظفون</b></td><td>ملف كامل لكل موظف: البيانات، العقد، المستندات، العُهد، سجل الراتب، الحضور، الإجازات، التقييمات، وسجل التغييرات.</td></tr>
+      <tr><td><b>التوظيف</b></td><td>طلبات الاحتياج من المديرين، وصفحة وظائف عامة للشركة، ومراحل المتقدمين، والمقابلات، وعرض العمل، والتحويل إلى موظف، وقائمة التعيين.</td></tr>
+      <tr><td><b>الأداء والعمل اليومي</b></td><td>تقييم الأداء بدورات ومعايير، والمهام، والتقارير اليومية، والإعلانات.</td></tr>
+      <tr><td><b>الخطابات والطلبات</b></td><td>شهادة مفردات راتب، وخطاب تعريف، وشهادة خبرة جاهزة للطباعة، والاستقالة، وإنهاء الخدمة بتسوية المستحقات.</td></tr>
+      <tr><td><b>الأمان</b></td><td>صلاحيات حسب الدور، وتحقق بخطوتين، وتشفير البيانات الحساسة، وسجل تغييرات لا يمكن التلاعب به.</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="t">مطابقة القانون</span>الحسابات مبنية على قانون العمل 14 لسنة 2025، وقانون التأمينات 148 لسنة 2019، وقانون ضريبة الدخل 91 لسنة 2005. كل رقم قانوني (الحد الأدنى للأجور، نسب التأمينات، شرائح الضريبة...) محفوظ بتاريخ سريانه، فيُحسب كل شهر بقانون وقته.</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <h2><span class="n">2</span>كيف يعمل النظام: الموقع والتطبيق والأدوار</h2>
+  <h3>ثلاثة أجزاء</h3>
+  <table>
+    <thead><tr><th style="width:26%">الجزء</th><th style="width:28%">لمن</th><th>ما فيه</th></tr></thead>
+    <tbody>
+      <tr><td><b>الموقع التسويقي</b><br><span class="muted ltr">/</span></td><td>أي زائر</td><td>شرح بصمة، والأسعار، والأسئلة الشائعة، وتسجيل شركة جديدة، والدخول، وسياسة الخصوصية وشروط الاستخدام.</td></tr>
+      <tr><td><b>لوحة الشركة (الموقع)</b><br><span class="muted ltr">/app</span></td><td>كل مستخدمي الشركة</td><td>كل إدارة الموارد البشرية والرواتب. ما يظهر في القائمة الجانبية يختلف حسب دور المستخدم.</td></tr>
+      <tr><td><b>تطبيق الموبايل</b></td><td>الموظفون والمديرون</td><td>البصمة، والإجازات، والقسيمة، والطلبات، والمهام، والتقارير، وموافقات المدير.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>خمسة أدوار للدخول</h3>
+  <p>كل مستخدم في الشركة له دور واحد يحدد ما يستطيع رؤيته وفعله:</p>
+  <div class="roles">
+    <div class="role"><div class="head"><span class="dot" style="background:#1B2A4A">ص</span><h4>صاحب الشركة</h4></div><p>يرى ويعدّل كل شيء، ومنها الاشتراك، ويعطي دور الموارد البشرية.</p></div>
+    <div class="role"><div class="head"><span class="dot" style="background:#0F766E">م</span><h4>الموارد البشرية</h4></div><p>يرى ويعدّل كل الموظفين والرواتب والإعدادات. لا يدير الاشتراك.</p></div>
+    <div class="role"><div class="head"><span class="dot" style="background:#B45309">ح</span><h4>المحاسب</h4></div><p>يرى الموظفين والرواتب ويشغّل كشف الرواتب، دون تعديل بيانات الموظفين.</p></div>
+    <div class="role"><div class="head"><span class="dot" style="background:#4F46E5">د</span><h4>المدير المباشر</h4></div><p>يتابع فريقه: الحضور والإجازات والمهام والتقارير والتقييم، دون الرواتب والرقم القومي.</p></div>
+    <div class="role" style="grid-column: span 2"><div class="head"><span class="dot" style="background:#15803D">و</span><h4>الموظف</h4></div><p>يرى بياناته فقط: حضوره، وإجازاته، وقسيمته، وطلباته، ومهامه، وتقييمه.</p></div>
+  </div>
+  <div class="box warn"><span class="t">الدور الوظيفي ≠ دور الدخول</span>يوجد في بصمة أيضًا «الأدوار الوظيفية» مثل: مطوّر، كاتب محتوى، مندوب مبيعات. هذه تصف عمل الموظف وتضيف أسئلة لتقريره اليومي، لكنها <b>لا تعطي أي صلاحيات</b>. الصلاحيات تأتي فقط من دور الدخول الخمسة أعلاه.</div>
+
+  <h3>من يتبع من؟</h3>
+  <div class="flow">
+    <div><b>الموظف</b>يطلب ويسجّل</div>
+    <div><b>المدير المباشر</b>يوافق أولًا</div>
+    <div><b>الموارد البشرية</b>تعتمد نهائيًا</div>
+    <div><b>المحاسب</b>يحسب ويصرف</div>
+    <div><b>صاحب الشركة</b>يرى الصورة كاملة</div>
+  </div>
+  <p>المدير المباشر يُحدد في ملف كل موظف. أي طلب إجازة أو استقالة يذهب له أولًا، ثم إلى الموارد البشرية (ويمكن من الإعدادات جعل الإجازة تحتاج موافقة الموارد البشرية بعد المدير أو لا).</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <h2><span class="n">3</span>البداية خطوة بخطوة</h2>
+  <p>هذه هي الخطوات التي يمر بها صاحب الشركة من التسجيل حتى أول كشف رواتب. تظهر نفس الخطوات في لوحة «جهّز شركتك على بصمة» في الصفحة الرئيسية حتى تكتمل.</p>
+  <ol class="steps">
+    <li><b>سجّل شركتك</b>من زر «سجّل شركتك» في الموقع: اسم الشركة بالعربية والإنجليزية، واسمك، وبريدك، وكلمة مرور (10 أحرف على الأقل)، والموافقة على الشروط. يصلك بريد ترحيب، وتصبح أنت «صاحب الشركة».</li>
+    <li><b>أكمل بيانات الشركة من «الإعدادات»</b>السجل التجاري، والرقم الضريبي، ورقم المنشأة في التأمينات (تظهر في القسائم والخطابات والملفات)، وأيام الراحة الأسبوعية، ومواعيد الدوام، وفترة السماح، وطريقة حساب الأجر اليومي (÷30 أو ÷26)، وقواعد الإضافي والغياب.</li>
+    <li><b>حدّد طريقة الحضور</b>إما موقع المكتب بالـGPS (خط العرض والطول ونصف القطر بالمتر، أو زر «استخدم مكاني الحالي»)، أو «شركتنا تعمل عن بُعد». ويمكن رفض البصمة من خارج المكتب أو قبولها مع تنبيه المدير.</li>
+    <li><b>أضف الأقسام والموظفين</b>من «الموظفين» ← «موظف جديد»: الاسم، والرقم القومي (14 رقمًا)، والموبايل، وتاريخ التعيين، والقسم، والمدير، والوردية، والراتب الأساسي والبدلات، والحساب البنكي، والرقم التأميني.</li>
+    <li><b>أنشئ حسابًا لكل موظف</b>من نفس الصفحة: «أنشئ له حسابًا الآن» ببريد الدخول وكلمة مرور مبدئية ودوره. أرسلها له ليغيّرها عند أول دخول. ويمكن الدخول برقم الموبايل أيضًا (بكود SMS) إذا كانت الرسائل مفعّلة.</li>
+    <li><b>أنشئ الورديات</b>من «الدوام والورديات» إذا كانت لديك أكثر من وردية. من ليس له وردية يعمل بمواعيد الشركة.</li>
+    <li><b>أرسل رابط البصمة للموظفين</b>من الصفحة الرئيسية: «انسخ الرابط». يفتحه الموظف من موبايله أو يثبّت التطبيق، ويوافق على الموقع والسيلفي مرة واحدة، ثم يسجّل حضوره.</li>
+    <li><b>في آخر الشهر: أول كشف رواتب</b>من «الرواتب» ← «كشف رواتب جديد»، راجع، ثم «اعتمد كشف الرواتب»، ونزّل ملف البنك وملف التأمينات. يرى كل موظف قسيمته فورًا.</li>
+  </ol>
+  <div class="box tip"><span class="t">شاشة QR للمكتب</span>إذا كان الموظفون لا يريدون مشاركة موقعهم، افتح «شاشة QR للمكتب» من صفحة الحضور على أي شاشة أو تابلت عند الباب. الكود يتغيّر كل 30 ثانية، فلا يمكن تصويره واستخدامه من البيت.</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+  <h2><span class="n">4</span>صاحب الشركة</h2>
+  <p>صاحب الشركة هو أول من يسجّل، ولديه كل الصلاحيات. يستطيع كل ما تستطيعه الموارد البشرية، بالإضافة إلى:</p>
+  <ul>
+    <li><b>إدارة الاشتراك والفواتير</b> (مع المحاسب): اختيار الباقة، والدفع، وحفظ البطاقة، وتنزيل الفواتير الضريبية.</li>
+    <li><b>إعطاء دور الموارد البشرية</b> لأي مستخدم، وتعديل حسابات المستخدمين الآخرين أصحاب الصلاحيات.</li>
+    <li>هو الوحيد الذي يستطيع تغيير حساب «صاحب الشركة».</li>
+  </ul>
+  <h3>ما الذي يراه في الصفحة الرئيسية؟</h3>
+  <ul>
+    <li>الحاضرون اليوم، والمتأخرون، ومن لم يسجّل، ومن في إجازة.</li>
+    <li>طلبات الإجازة المعلقة (ومنها ما ينتظر أكثر من يومين).</li>
+    <li>صافي الرواتب لآخر كشف، ومقارنته بالشهر السابق.</li>
+    <li>رسم للحضور في آخر أسبوعين.</li>
+    <li>عقود محددة المدة وفترات اختبار تقترب من نهايتها خلال 30 يومًا.</li>
+    <li>آخر الإعلانات، وخطوات تجهيز الشركة حتى تكتمل.</li>
+  </ul>
+  <h3>مهامه المعتادة</h3>
+  <table>
+    <thead><tr><th style="width:22%">متى</th><th>ماذا يفعل</th></tr></thead>
+    <tbody>
+      <tr><td>يوميًا</td><td>نظرة على الصفحة الرئيسية: الحضور والتأخير والطلبات المعلقة.</td></tr>
+      <tr><td>شهريًا</td><td>مراجعة كشف الرواتب قبل الاعتماد، والتكلفة على الشركة، وسداد فاتورة الاشتراك.</td></tr>
+      <tr><td>عند الحاجة</td><td>مراجعة «سجل التغييرات» لمعرفة من غيّر راتبًا أو اعتمد كشفًا، وإدارة الصلاحيات.</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><span class="t">نصيحة أمان</span>فعّل التحقق بخطوتين من «حسابي والأمان»، لأن دورك يرى الرواتب ويعدّلها. يظهر لك تنبيه بذلك حتى تفعّله.</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2><span class="n">5</span>الموارد البشرية</h2>
+  <p>الموارد البشرية هي المستخدم الأكثر عملًا على النظام. ترى وتعدّل كل الموظفين والرواتب والإعدادات، لكنها لا تدير الاشتراك ولا تستطيع إعطاء دور الموارد البشرية لغيرها (هذا لصاحب الشركة).</p>
+  <h3>الموظفون</h3>
+  <ul>
+    <li>إضافة موظف وتعديل بياناته، وإنشاء حساب له، وتغيير دوره أو بريده، وإعادة تعيين كلمة المرور، وإيقاف الحساب، وإيقاف التحقق بخطوتين إذا فقد الموظف موبايله.</li>
+    <li>العقود (محدد وغير محدد المدة، دوام جزئي، تدريب) مع تنبيه قانوني: فترة الاختبار لا تزيد على 3 أشهر، ولا تتكرر عند نفس صاحب العمل.</li>
+    <li>المستندات: رفعها أو مراجعة ما يرفعه الموظف (قبول أو طلب إعادة رفع).</li>
+    <li>العُهد: لابتوب، موبايل، سيارة، مفاتيح... التسليم والاستلام، والموظف يؤكد الاستلام من التطبيق.</li>
+    <li>قائمة التعيين للموظف الجديد (قبل أول يوم، والمستندات، والأسبوع الأول).</li>
+    <li>إنهاء الخدمة: نوع الإنهاء، وآخر يوم، وحساب المستحقات (رصيد الإجازات، والتعويض، وخصم السلف)، ثم الاعتماد الذي يغلق حساب الموظف.</li>
+    <li>تنزيل نسخة من كل بيانات الموظف (حقه في قانون حماية البيانات).</li>
+  </ul>
+  <h3>الحضور والإجازات والدوام</h3>
+  <ul>
+    <li>متابعة الحضور اليومي، وتصحيح بصمة خاطئة أو ناقصة، وتسجيل حضور يدوي.</li>
+    <li>اعتماد الإجازات بعد المدير، وتقديم إجازة نيابة عن موظف، ومتابعة الأرصدة.</li>
+    <li>إنشاء الورديات، وجدول الأسبوع، والعطلات الرسمية (مع اقتراحات مصر الجاهزة).</li>
+  </ul>
+  <h3>الرواتب وما حولها</h3>
+  <ul>
+    <li>تشغيل كشف الرواتب وتعديله يدويًا واعتماده، وملفات البنك والتأمينات والضرائب.</li>
+    <li>السلف والجزاءات، والعلاوة السنوية (3% على الأقل من الأجر التأميني).</li>
+  </ul>
+  <h3>التوظيف والأداء والتواصل</h3>
+  <ul>
+    <li>نشر الوظائف، ومراحل المتقدمين، والمقابلات، وعرض العمل، والتحويل إلى موظف.</li>
+    <li>الموافقة على طلبات الاحتياج من المديرين.</li>
+    <li>فتح دورات تقييم الأداء ومشاركة النتائج مع الموظفين.</li>
+    <li>الأدوار الوظيفية وأسئلة التقرير اليومي، والإعلانات، وطلبات الموظفين (الخطابات).</li>
+    <li>سجل التغييرات وإعدادات الشركة.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 + 7 ============ -->
+<section>
+  <h2><span class="n">6</span>المحاسب</h2>
+  <p>دور مخصص لمن يتعامل مع الرواتب والمال دون إدارة شؤون الموظفين:</p>
+  <ul>
+    <li><b>يرى</b> قائمة الموظفين وملفاتهم والحضور، لكن <b>لا يعدّل</b> بيانات الموظفين.</li>
+    <li><b>يشغّل كشف الرواتب</b>: إنشاء، ومراجعة، وتعديل يدوي (إضافي، مكافأة، خصومات)، واعتماد.</li>
+    <li>ينزّل ملف التحويل البنكي، وملف التأمينات، وملف ضريبة كسب العمل (نموذج 4).</li>
+    <li>يدير السلف والجزاءات.</li>
+    <li>يدير <b>الاشتراك والفواتير</b> مع صاحب الشركة.</li>
+  </ul>
+  <div class="box tip"><span class="t">قبل اعتماد الكشف</span>تظهر «تنبيهات قبل الاعتماد» مثل: راتب أقل من الحد الأدنى للأجور، أو موظف بدون رقم تأميني، أو قاعدة قانونية تحتاج مراجعة. بعد الاعتماد لا يمكن تعديل الكشف.</div>
+
+  <h2 style="margin-top:10mm"><span class="n">7</span>المدير المباشر</h2>
+  <p>المدير هو أي موظف يتبعه موظفون آخرون، ويُعطى دور «مدير». يرى <b>فريقه فقط</b>:</p>
+  <ul>
+    <li><b>الحضور</b>: من حضر ومن تأخر ومن غاب في فريقه، ومن سجّل من خارج المكتب.</li>
+    <li><b>الإجازات</b>: يوافق أو يرفض أولًا، ويرى الرصيد المتبقي قبل القرار، ويرى من في الفريق سيكون في إجازة في نفس الأيام.</li>
+    <li><b>المهام</b>: ينشئ مهام لفريقه بموعد تسليم وأولوية، ويقبل التسليم أو يعيده للتعديل.</li>
+    <li><b>التقارير اليومية</b>: يقرأ تقارير الفريق، ويرى من لم يكتب، ويعلّم التقرير كمقروء مع ملاحظة.</li>
+    <li><b>تقييم الأداء</b>: يقيّم فريقه في كل دورة بالمعايير والأوزان.</li>
+    <li><b>طلبات الاحتياج</b>: يطلب موظفين جددًا لفريقه، والموارد البشرية تراجع وتنشر الإعلان.</li>
+    <li><b>الدوام والورديات</b>: يرى جدول الأسبوع.</li>
+  </ul>
+  <div class="box bad"><span class="t">ما لا يراه المدير</span>رواتب فريقه، والرقم القومي، والإعدادات، والتوظيف (عدا طلبات الاحتياج)، وسجل التغييرات.</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <h2><span class="n">8</span>الموظف</h2>
+  <p>الموظف يستخدم بصمة غالبًا من <b>تطبيق الموبايل</b>، ويمكنه أيضًا استخدام الموقع. يرى بياناته فقط.</p>
+  <table>
+    <thead><tr><th style="width:26%">ماذا يريد</th><th>كيف يفعله</th></tr></thead>
+    <tbody>
+      <tr><td>تسجيل الحضور</td><td>«سجّل حضورك» من الصفحة الرئيسية: موقع GPS + سيلفي (حسب إعداد الشركة)، أو مسح QR المكتب. وفي آخر اليوم «سجّل انصرافك».</td></tr>
+      <tr><td>معرفة حضوره</td><td>«حضوري»: كل يوم في الشهر، والتأخير، والإضافي، وساعات العمل. إذا كانت هناك بصمة خاطئة يتواصل مع الموارد البشرية.</td></tr>
+      <tr><td>طلب إجازة</td><td>«اطلب إجازة»: النوع والتاريخ. يرى رصيده المتاح قبل الإرسال، والطلب يذهب للمدير ثم للموارد البشرية، ويصله إشعار بالقرار. يمكنه إلغاء الطلب قبل الموافقة.</td></tr>
+      <tr><td>قسيمة الراتب</td><td>«راتبي»: المستحقات والاستقطاعات والصافي، وتنزيل PDF. تظهر بعد اعتماد كشف الشهر.</td></tr>
+      <tr><td>خطاب أو شهادة</td><td>«طلباتي ومستنداتي»: شهادة مفردات راتب، أو خطاب تعريف، أو شهادة خبرة، أو طلب آخر. عندما تصدره الموارد البشرية يصله إشعار وينزّله PDF.</td></tr>
+      <tr><td>رفع مستنداته</td><td>البطاقة، المؤهل، الفيش، شهادة التجنيد... PDF أو صورة حتى 8 ميجابايت. الموارد البشرية فقط ترى المستندات.</td></tr>
+      <tr><td>العهدة</td><td>«عهدتي»: يرى ما معه ويؤكد الاستلام.</td></tr>
+      <tr><td>العمل اليومي</td><td>«المهام» و«التقرير اليومي»: ماذا أنجز، وما يعيقه، وماذا سيفعل غدًا.</td></tr>
+      <tr><td>التقييم</td><td>يقيّم نفسه، ثم يرى تقييم مديره بعد أن تشاركه الموارد البشرية، ويؤكد الاطلاع عليه.</td></tr>
+      <tr><td>الاستقالة</td><td>«تقديم استقالة»: آخر يوم عمل متوقع والسبب. يمكنه سحبها ما دامت لم تُقبل.</td></tr>
+      <tr><td>بياناته</td><td>«نسخة من بياناتي» لتنزيل كل ما تحفظه بصمة عنه.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+  <h2><span class="n">9</span>شرح كل صفحة في الموقع</h2>
+  <p class="muted">الصفحات بترتيب القائمة الجانبية. تحت كل اسم: من يراها.</p>
+
+  <div class="page-card"><div class="h"><b>الرئيسية</b><span class="who">الجميع (تختلف حسب الدور)</span></div>
+    <ul><li>للإدارة: أرقام الحضور اليوم، والطلبات المعلقة، والرواتب، ورسم الحضور، والعقود القريبة من نهايتها، والإعلانات، وخطوات التجهيز، ورابط البصمة.</li><li>للموظف: حضوره اليوم، وزر البصمة، ورصيد الإجازات، وآخر راتب، وطلباته، والتقرير اليومي.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>ملفي</b><span class="who">كل من له ملف موظف</span></div>
+    <ul><li>يفتح ملف الموظف الخاص بك ببياناتك.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الموظفين</b><span class="who">صاحب الشركة · الموارد البشرية · المحاسب · المدير</span></div>
+    <ul><li>قائمة بالبحث بالاسم أو الكود، وفلاتر: في فترة التجربة، بدون حساب، ينقصهم الرقم القومي، من تركوا العمل.</li><li>«موظف جديد» و«تعديل» للموارد البشرية وصاحب الشركة فقط.</li><li><b>ملف الموظف</b> فيه تبويبات: نظرة عامة، الحضور، الإجازات، الراتب والسلف، العقد والعهد، المستندات، التقارير اليومية، التقييمات، سجل التغييرات.</li><li>من الملف: إدارة الحساب، تنزيل البيانات، قائمة التعيين، الاستقالة، إنهاء الخدمة.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الحضور</b><span class="who">صاحب الشركة · الموارد البشرية · المحاسب · المدير</span></div>
+    <ul><li>الحضور اليومي لكل موظف: الدخول والخروج وطريقة التسجيل (موبايل GPS، QR، يدوي، عن بُعد)، والتأخير، والإضافي، وصورة السيلفي.</li><li>«تصحيح» لإضافة أو تعديل بصمة، و«شاشة QR للمكتب».</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>حضوري</b><span class="who">الموظف</span></div>
+    <ul><li>أيام الحضور، ومرات التأخير، وساعات العمل، والوقت الإضافي، وتفاصيل كل يوم في الشهر.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الإجازات</b><span class="who">الجميع</span></div>
+    <ul><li>الطلبات والموافقات: من في إجازة اليوم، والطلبات المعلقة، والقرار.</li><li>الأرصدة: السنوية والعارضة والمرضية لكل موظف وكل سنة. تُحسب تلقائيًا: 15 يومًا في السنة الأولى، و21 بعدها، و30 بعد 10 سنوات أو سن 50، و45 لذوي الإعاقة. العارضة تُخصم من السنوية.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>المهام</b><span class="who">الجميع</span></div>
+    <ul><li>مهام بموظف وموقع/مشروع وموعد تسليم وأولوية (عادي، عاجل، غير عاجل)، والحالات: جديد ← قيد التنفيذ ← في المراجعة ← تم، مع التعليقات.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>التقارير اليومية</b><span class="who">الجميع</span></div>
+    <ul><li>الموظف يكتب تقريره (ويمكنه التعديل حتى 3 أيام سابقة). المدير والموارد البشرية يرون تقارير اليوم ومن لم يكتب، ويعلّمون التقرير كمقروء.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>تقييم الأداء</b><span class="who">الجميع</span></div>
+    <ul><li>الموارد البشرية تفتح دورة (الفترة، الموعد، المعايير والأوزان = 100%). الخطوات: تقييم ذاتي ← المدير ← الموارد البشرية تشارك ← الموظف يطّلع.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>راتبي</b><span class="who">كل من له ملف موظف</span></div>
+    <ul><li>قسائم الراتب المعتمدة، وطباعة القسيمة، والسلف والجزاءات الخاصة به.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>طلباتي ومستنداتي</b><span class="who">كل من له ملف موظف</span></div>
+    <ul><li>الخطابات والطلبات، والمستندات، والعهدة، والاستقالة.</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">9</span>شرح كل صفحة في الموقع (تابع)</h2>
+
+  <div class="page-card"><div class="h"><b>التوظيف</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>الوظائف المفتوحة وعدد المتقدمين ومقابلات اليوم والعروض بانتظار الرد.</li><li>إعلان وظيفة: المسمى، القسم، المكان، العدد، الخبرة، الراتب (واختيار عرضه أو إخفائه)، الوصف والمطلوب. ونشرها على صفحة الوظائف العامة.</li><li>مراحل المتقدم: تقدّم ← فرز ← مقابلة ← عرض عمل ← تعيين، أو رفض/انسحاب. وتقييم المقابلات، والملاحظات، وسجل النشاط.</li><li>عرض العمل بالحساب التقديري للصافي والتكلفة، ثم «تحويل إلى موظف» مع إنشاء حساب وقائمة تعيين.</li><li>حذف بيانات المتقدم نهائيًا عند الطلب.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>طلبات الاحتياج</b><span class="who">صاحب الشركة · الموارد البشرية · المدير</span></div>
+    <ul><li>المدير يطلب موظفين (وظيفة جديدة أو بديل لموظف) مع السبب والميزانية، والموارد البشرية توافق أو ترفض ثم تنشر الإعلان.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الأدوار الوظيفية</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>أدوار مثل «مطوّر» أو «كاتب محتوى» بلون ووصف وأسئلة إضافية في التقرير اليومي (نص، رقم، رابط، إجباري أو اختياري)، وتعيين الموظفين لها.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الإعلانات</b><span class="who">الجميع يقرأ · الإدارة تنشر</span></div>
+    <ul><li>إعلان لكل الشركة أو قسم، مع التثبيت في الأعلى، ويصل كإشعار، ويظهر من قرأه.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>طلبات الموظفين</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>طلبات الخطابات الواردة، وإصدارها جاهزة للطباعة بالأرقام وقت الإصدار، أو رفضها بسبب. و«خطاب لموظف» بدون طلب منه.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>العهد</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>كل العُهد: في المخزن، مع موظفين، خارج الخدمة. التسليم والاستلام والحالة والقيمة والسيريال.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الدوام والورديات</b><span class="who">صاحب الشركة · الموارد البشرية · المدير</span></div>
+    <ul><li>جدول الأسبوع (تغيير وردية يوم معين لموظف)، والورديات (المواعيد، الاستراحة، السماح، أيام العمل)، والعطلات الرسمية. وتنبيهات قانونية: أكثر من 8 ساعات عمل، أكثر من 48 ساعة أسبوعيًا، 7 أيام متتالية بدون راحة.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الرواتب</b><span class="who">صاحب الشركة · الموارد البشرية · المحاسب</span></div>
+    <ul><li>كل كشوف الرواتب الشهرية وتكلفتها. «كشف رواتب جديد» يحسب لكل من عمل في الشهر، ويمكن إعادة الحساب حتى الاعتماد.</li><li>داخل الكشف: إجمالي الرواتب، والصافي للصرف، والتأمينات، والضريبة، والتكلفة على الشركة، والتنبيهات، وتفاصيل كل موظف مع التعديل اليدوي.</li><li>الملفات: التحويل البنكي، والتأمينات، وضريبة كسب العمل الربع سنوية (نموذج 4).</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>السلف والجزاءات</b><span class="who">صاحب الشركة · الموارد البشرية · المحاسب</span></div>
+    <ul><li>سلفة مقدّمة (مرة واحدة) أو بأقساط، تُخصم تلقائيًا بعد الضريبة، مع تنبيه إذا زاد القسط على 10% من الراتب.</li><li>جزاء بأيام أو مبلغ، مع تأكيد إبلاغ الموظف كتابة وسماع أقواله، وحد أقصى أجر 5 أيام في الشهر.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>العلاوة السنوية</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>المستحقون في تاريخ معين، والنسبة (3% على الأقل)، والأساسي الجديد، ثم التطبيق دفعة واحدة مع تسجيلها في سجل الراتب.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>سجل التغييرات</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>من غيّر راتبًا، أو اعتمد كشفًا، أو عدّل إعدادًا، أو نزّل بيانات موظف، ومتى. كل سطر مرتبط بالسطر السابق، فأي تلاعب من خارج النظام يظهر فورًا.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الإعدادات</b><span class="who">صاحب الشركة · الموارد البشرية</span></div>
+    <ul><li>البيانات الرسمية، والدولة والقوانين (للعرض)، والدوام والصرف، والإضافي والغياب، وتسجيل الحضور والإجازات، وصفحة الوظائف العامة.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>الاشتراك</b><span class="who">صاحب الشركة · المحاسب</span></div>
+    <ul><li>الباقة الحالية، والموظفون النشطون، والتجديد، والبطاقة المحفوظة، والفواتير، وطرق الدفع.</li></ul></div>
+
+  <div class="page-card"><div class="h"><b>حسابي والأمان · الإشعارات · اللغة</b><span class="who">الجميع</span></div>
+    <ul><li>تغيير كلمة المرور، والتحقق بخطوتين بتطبيق مصادقة، والخروج من كل الأجهزة الأخرى. والإشعارات من الجرس أعلى الصفحة. والتبديل بين العربية والإنجليزية.</li></ul></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section>
+  <h2><span class="n">10</span>تطبيق الموظف على الموبايل</h2>
+  <p>تطبيق لأندرويد وآيفون بالعربية والإنجليزية. الشاشات الأساسية في الأسفل: <b>الرئيسية، الحضور، الطلبات، الراتب، الموافقات (للمديرين)، حسابي</b>.</p>
+  <table>
+    <thead><tr><th style="width:28%">الشاشة</th><th>ماذا فيها</th></tr></thead>
+    <tbody>
+      <tr><td>الدخول</td><td>بالبريد وكلمة المرور، أو برقم الموبايل وكود SMS، مع التحقق بخطوتين إن كان مفعّلًا.</td></tr>
+      <tr><td>موافقة الموقع والسيلفي</td><td>مرة واحدة قبل أول بصمة. يمكن الرفض والتسجيل بكود QR فقط.</td></tr>
+      <tr><td>الرئيسية</td><td>التحية، وزر «سجّل حضورك/انصرافك»، ومواعيد الدوام، وفريقك اليوم (للمدير)، ورصيد الإجازات، وآخر راتب، والطلبات، وقائمة الأسبوع الأول للموظف الجديد.</td></tr>
+      <tr><td>السيلفي ومسح QR</td><td>كاميرا أمامية للسيلفي، وماسح كود الفرع. إذا لم يوجد إنترنت تُحفظ البصمة بوقتها الحقيقي وتُرسل لاحقًا.</td></tr>
+      <tr><td>الحضور</td><td>سجل الشهر يومًا بيوم، والتأخير، والتسجيل من خارج المكتب.</td></tr>
+      <tr><td>الطلبات</td><td>طلب إجازة بالرصيد المتاح، والطلبات السابقة وحالتها.</td></tr>
+      <tr><td>الراتب</td><td>صافي الراتب، والمستحقات، والاستقطاعات، وتنزيل القسيمة PDF.</td></tr>
+      <tr><td>الموافقات (المدير)</td><td>طلبات الفريق المعلقة، وحضور الفريق، وإجازات الفريق في الأسبوع، وطلبات الاحتياج.</td></tr>
+      <tr><td>حسابي</td><td>المستندات، والخطابات، والمهام، والتقرير اليومي، وتقييم الأداء، والعهدة، والإعلانات، والموقع والسيلفي، ونسخة من البيانات، والإشعارات، وكلمة المرور، واللغة، والاستقالة، والخصوصية والشروط.</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><span class="t">قبل نشر التطبيق على المتاجر</span>التطبيق مبني ويعمل، لكنه يحتاج بناء نسخة نهائية (EAS Build) ونشرها على Google Play وApp Store بحساب مطوّر، وإعداد الإشعارات (Firebase). حتى ذلك الحين يستطيع الموظف استخدام الموقع من متصفح الموبايل، وفيه كل ما يحتاجه.</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section>
+  <h2><span class="n">11</span>دورة الشهر في بصمة</h2>
+  <div class="timeline">
+    <div><span class="when">كل يوم · الصباح</span><br>الموظفون يسجّلون الحضور. المدير يرى في الرئيسية من حضر ومن تأخر. الموارد البشرية تصحّح أي بصمة ناقصة.</div>
+    <div><span class="when">خلال اليوم</span><br>طلبات الإجازة تصل للمدير ثم للموارد البشرية. المهام والتعليقات. الإعلانات.</div>
+    <div><span class="when">نهاية اليوم</span><br>تسجيل الانصراف، والتقرير اليومي، والمدير يقرأ التقارير.</div>
+    <div><span class="when">خلال الشهر</span><br>تسجيل السلف والجزاءات والمكافآت. الطلبات والخطابات.</div>
+    <div><span class="when">آخر الشهر</span><br>«كشف رواتب جديد» ← مراجعة التنبيهات والتعديلات اليدوية ← «اعتمد كشف الرواتب».</div>
+    <div><span class="when">بعد الاعتماد</span><br>تنزيل ملف البنك وتحويل الرواتب، وملف التأمينات. يرى كل موظف قسيمته فورًا ويصله إشعار.</div>
+    <div><span class="when">كل ربع سنة</span><br>تنزيل ملف ضريبة كسب العمل (نموذج 4) من كشوف الربع المعتمدة.</div>
+    <div><span class="when">كل سنة</span><br>العلاوة الدورية، ودورة تقييم الأداء، وتسوية أرصدة الإجازات، ومراجعة العطلات الرسمية الجديدة.</div>
+  </div>
+  <div class="box tip"><span class="t">الأعياد الهجرية</span>تواريخ الأعياد الهجرية في بصمة تقديرية حتى يصدر قرار رئيس الوزراء. عدّل التاريخ عند صدور القرار من «الدوام والورديات» ← «العطلات الرسمية» ← «تأكيد بقرار».</div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section>
+  <h2><span class="n">12</span>جدول الصلاحيات الكامل</h2>
+  <table class="matrix">
+    <thead><tr><th style="width:30%">الصفحة / العملية</th><th>صاحب الشركة</th><th>الموارد البشرية</th><th>المحاسب</th><th>المدير</th><th>الموظف</th></tr></thead>
+    <tbody>
+      <tr><td>الرئيسية وملفي والإشعارات</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>قائمة الموظفين وملفاتهم</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="p">فريقه</td><td class="x">—</td></tr>
+      <tr><td>إضافة وتعديل موظف</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>الرقم القومي والرواتب في الملف</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">نفسه</td></tr>
+      <tr><td>الحضور</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="p">فريقه</td><td class="p">نفسه</td></tr>
+      <tr><td>تصحيح الحضور</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>الموافقة على الإجازات</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">فريقه أولًا</td><td class="x">—</td></tr>
+      <tr><td>طلب إجازة</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>الدوام والورديات</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">عرض</td><td class="x">—</td></tr>
+      <tr><td>كشف الرواتب والملفات</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>السلف والجزاءات</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">نفسه</td></tr>
+      <tr><td>العلاوة السنوية</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>التوظيف (الوظائف والمتقدمون)</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>طلبات الاحتياج</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">يطلب</td><td class="x">—</td></tr>
+      <tr><td>المهام</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="p">فريقه</td><td class="p">مهامه</td></tr>
+      <tr><td>التقارير اليومية</td><td class="y">✓</td><td class="y">✓</td><td class="p">تقريره</td><td class="p">فريقه</td><td class="p">تقريره</td></tr>
+      <tr><td>فتح دورات التقييم</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>تقييم الآخرين</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="p">فريقه</td><td class="p">نفسه</td></tr>
+      <tr><td>الإعلانات (نشر)</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>العهد وطلبات الموظفين والأدوار الوظيفية</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>سجل التغييرات والإعدادات</td><td class="y">✓</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>الاشتراك والفواتير</td><td class="y">✓</td><td class="x">—</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td></tr>
+      <tr><td>إعطاء دور الموارد البشرية</td><td class="y">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">«فريقه» = الموظفون الذين هو مديرهم المباشر. «نفسه» = بياناته الشخصية فقط.</p>
+</section>
+
+<!-- ============ 13 + 14 ============ -->
+<section>
+  <h2><span class="n">13</span>الأمان والخصوصية</h2>
+  <ul>
+    <li><b>عزل كامل بين الشركات</b> على مستوى قاعدة البيانات نفسها، فلا يمكن لشركة رؤية بيانات شركة أخرى حتى لو حدث خطأ في البرنامج.</li>
+    <li><b>تشفير</b> الرقم القومي والحساب البنكي والسيلفي والمستندات والسير الذاتية داخل قاعدة البيانات، وكل الاتصال عبر HTTPS.</li>
+    <li><b>التحقق بخطوتين</b> بتطبيق مصادقة (Google أو Microsoft Authenticator)، و«الخروج من كل الأجهزة الأخرى».</li>
+    <li><b>سجل تغييرات</b> مترابط لا يمكن تعديله أو حذفه دون أن يظهر ذلك.</li>
+    <li><b>الموقع</b> يُقرأ لحظة البصمة فقط وليس طوال اليوم، و<b>صور السيلفي</b> يراها الموظف ومديره والموارد البشرية فقط، وتُحذف تلقائيًا بعد 90 يومًا.</li>
+    <li>حقوق الموظف وفق <b>قانون حماية البيانات الشخصية 151 لسنة 2020</b>: نسخة من بياناته، والتصحيح، وطلب الحذف.</li>
+    <li>لا إعلانات ولا كوكيز تتبّع، ولا بيع للبيانات.</li>
+  </ul>
+
+  <h2 style="margin-top:10mm"><span class="n">14</span>الباقات والأسعار</h2>
+  <div class="box tip"><span class="t">الآن: فترة الإطلاق</span>بصمة مجانية بالكامل بكل المميزات وبدون حد لعدد الموظفين، وبدون بطاقة دفع. عند تفعيل الاشتراكات تحصل كل شركة على 14 يومًا تجربة كاملة لاختيار باقة.</div>
+  <table>
+    <thead><tr><th>الباقة</th><th>السعر</th><th>ما فيها</th></tr></thead>
+    <tbody>
+      <tr><td><b>البداية</b></td><td>مجانًا حتى 5 موظفين</td><td>الحضور بالموبايل، والإجازات وأرصدتها، وتطبيق الموظف.</td></tr>
+      <tr><td><b>الأساسية</b></td><td>45 ج.م للموظف شهريًا</td><td>كل ما في البداية + الرواتب والقسيمة، والتأمينات والضريبة، وملف البنك، والسلف والجزاءات.</td></tr>
+      <tr><td><b>الاحترافية</b> (ننصح بها)</td><td>75 ج.م للموظف شهريًا</td><td>كل ما في الأساسية + الورديات والجدول، وملفات التأمينات والضرائب، والتوظيف، وسجل التعديلات والتقارير.</td></tr>
+      <tr><td><b>المؤسسات</b></td><td>بالاتفاق</td><td>300 موظف فأكثر، ودفع سنوي بتحويل بنكي، ومدير حساب مخصص.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">الأسعار لا تشمل ضريبة القيمة المضافة 14%. الاشتراك السنوي = 10 أشهر بسعر 12. الدفع بالبطاقة أو المحافظ أو فوري عبر Paymob، أو تحويل بنكي/إنستاباي للسنوي، مع فاتورة ضريبية لكل دفعة.</p>
+</section>
+
+<!-- ============ 15 ============ -->
+<section>
+  <h2><span class="n">15</span>لوحة فريق بصمة (الأدمن)</h2>
+  <p>لوحة منفصلة لفريق بصمة فقط على <span class="ltr">/admin</span>، بحساب مختلف عن حسابات الشركات:</p>
+  <ul>
+    <li><b>الشركات</b>: كل الشركات المسجلة بأرقام إجمالية فقط (عدد الموظفين، هل شغّلت رواتب، هل صفحة الوظائف مفعّلة)، بدون بيانات الموظفين.</li>
+    <li><b>قوانين الدول</b>: تحديث الأرقام القانونية (الحد الأدنى للأجور، التأمينات، شرائح الضريبة، الإضافي، الإجازات، مكافأة نهاية الخدمة) بتاريخ سريان ومصدر (رقم القانون أو القرار)، مع تجربتها على رواتب نموذجية قبل الحفظ، وسجل لكل تعديل.</li>
+    <li><b>الاشتراكات</b>: الشركات المدفوعة والتجريبية والمتأخرة، والإيراد، وتأكيد التحويلات البنكية، وتمديد التجربة.</li>
+  </ul>
+  <div class="box warn"><span class="t">مسؤولية مهمة</span>عند صدور قرار جديد (مثل رفع الحد الأدنى للأجور)، على فريق بصمة إدخاله من «قوانين الدول» بتاريخ سريانه، حتى تبقى حسابات كل الشركات صحيحة.</div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section>
+  <h2><span class="n">16</span>ما الذي ينقص النظام؟</h2>
+  <p>بصمة مكتملة في جوهرها: الحضور والإجازات والرواتب والتوظيف والأداء تعمل من البداية للنهاية. لكن هذه قائمة صريحة بما لم يُبنَ بعد، وما ننصح به قبل التشغيل الحقيقي مع عملاء، مرتبة حسب الأهمية:</p>
+  <table class="gap-table">
+    <thead><tr><th style="width:34%">الناقص</th><th>الأهمية</th><th>التفاصيل</th></tr></thead>
+    <tbody>
+      <tr><td><b>مراجعة قانونية ومحاسبية</b></td><td><span class="tag hi">عالية</span></td><td>بعض القواعد القانونية مُعلّمة «تحتاج مراجعة» (ملف docs/legal-review.md). يجب أن يراجعها محامٍ ومحاسب قبل عملاء حقيقيين، ومعها سياسة الخصوصية وفق القانون 151.</td></tr>
+      <tr><td><b>الاستضافة المجانية تنام</b></td><td><span class="tag hi">عالية</span></td><td>خادم Render المجاني يتوقف بعد 15 دقيقة بدون استخدام، وأول طلب بعدها يأخذ حوالي دقيقة. UptimeRobot يقلل ذلك. مع عملاء حقيقيين ننصح بخطة مدفوعة ونطاق (دومين) خاص.</td></tr>
+      <tr><td><b>البريد والرسائل والدفع</b></td><td><span class="tag hi">عالية</span></td><td>إرسال البريد الإلكتروني (استعادة كلمة المرور والترحيب)، ورسائل SMS للدخول بالموبايل، والدفع عبر Paymob، كلها مبنية لكنها تحتاج حسابات ومفاتيح حقيقية لتعمل في الإنتاج.</td></tr>
+      <tr><td><b>نشر تطبيق الموبايل</b></td><td><span class="tag hi">عالية</span></td><td>بناء النسخة النهائية ونشرها على Google Play وApp Store، وإعداد الإشعارات الفورية (Firebase/APNs). الإشعارات الآن داخل التطبيق فقط.</td></tr>
+      <tr><td><b>استيراد الموظفين من Excel</b></td><td><span class="tag mid">متوسطة</span></td><td>الإضافة الآن موظفًا موظفًا. شركة بها 100 موظف تحتاج استيرادًا جماعيًا من ملف.</td></tr>
+      <tr><td><b>الفاتورة الإلكترونية (ETA)</b></td><td><span class="tag mid">متوسطة</span></td><td>فواتير الاشتراك تُحفظ «بانتظار الإرسال» لمنظومة الفاتورة الإلكترونية، لكن الإرسال الفعلي لم يُبنَ.</td></tr>
+      <tr><td><b>صيغ الرفع الرسمية</b></td><td><span class="tag mid">متوسطة</span></td><td>ملفات التأمينات والضرائب جاهزة، لكن ليست بصيغة الرفع الرسمية لبوابة التأمينات (NOSI) ومصلحة الضرائب.</td></tr>
+      <tr><td><b>تقارير وتحليلات</b></td><td><span class="tag mid">متوسطة</span></td><td>لا توجد صفحة تقارير شاملة قابلة للتصدير (الحضور الشهري، الغياب، دوران الموظفين، تكلفة الأقسام) إلى Excel.</td></tr>
+      <tr><td><b>استرداد وتغيير الباقة</b></td><td><span class="tag lo">منخفضة</span></td><td>لا يوجد حساب نسبي عند تغيير الباقة في منتصف الفترة، ولا استرداد مبالغ.</td></tr>
+      <tr><td><b>التدريب</b></td><td><span class="tag lo">منخفضة</span></td><td>وحدة لإدارة الدورات التدريبية للموظفين لم تُبنَ.</td></tr>
+      <tr><td><b>معايير تقييم لكل دور وظيفي</b></td><td><span class="tag lo">منخفضة</span></td><td>المعايير الآن لكل دورة تقييم، وليست مختلفة حسب الدور الوظيفي.</td></tr>
+      <tr><td><b>الدعم من لوحة الأدمن</b></td><td><span class="tag lo">منخفضة</span></td><td>لا يوجد نظام تذاكر دعم أو محادثة مع العملاء.</td></tr>
+      <tr><td><b>في التطبيق</b></td><td><span class="tag lo">منخفضة</span></td><td>الدخول بالبصمة/الوجه، وشاشات تفويض المدير، والمحادثة.</td></tr>
+      <tr><td><b>إشعارات واتساب</b></td><td><span class="tag lo">اقتراح</span></td><td>في مصر واتساب أكثر استخدامًا من البريد؛ إشعار الإجازة أو القسيمة على واتساب سيزيد الاستخدام.</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="t">قبل أول عميل حقيقي</span>1) احفظ مفتاح التشفير (DATA_ENCRYPTION_KEY) في مكان آمن، فبدونه لا يمكن قراءة البيانات المشفرة. 2) فعّل التحقق بخطوتين على GitHub وRender وNeon. 3) احذف شركة التجربة. 4) المراجعة القانونية. 5) نطاق خاص وبريد رسمي.</div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section>
+  <h2><span class="n">17</span>أسئلة شائعة</h2>
+  <h4>هل أحتاج لشراء جهاز بصمة؟</h4><p>لا. الموظف يسجّل من موبايله، أو يمسح كود QR يتغيّر تلقائيًا على أي شاشة في المكتب.</p>
+  <h4>ماذا لو سجّل أحدهم حضوره من بيته؟</h4><p>تقارن بصمة موقعه بموقع الشركة لحظة البصمة فقط. إذا كان خارجه يرى المدير ذلك، أو تُرفض البصمة حسب إعداد الشركة.</p>
+  <h4>ماذا لو لم يكن لدى الموظف إنترنت؟</h4><p>التطبيق يحفظ البصمة بوقتها الحقيقي ويرسلها تلقائيًا عند عودة الاتصال.</p>
+  <h4>من يستطيع رؤية الرواتب؟</h4><p>صاحب الشركة والموارد البشرية والمحاسب فقط. الموظف يرى قسيمته فقط، والمدير لا يرى رواتب فريقه.</p>
+  <h4>هل يمكن تعديل كشف رواتب بعد اعتماده؟</h4><p>لا. راجع التنبيهات والتفاصيل قبل الاعتماد. التعديلات بعدها تدخل في الشهر التالي (مكافأة أو خصم).</p>
+  <h4>نسي الموظف كلمة المرور؟</h4><p>«نسيت كلمة المرور» في صفحة الدخول يرسل رابطًا لبريده، أو تعيد الموارد البشرية تعيينها من ملفه.</p>
+  <h4>فقد الموظف موبايله والتحقق بخطوتين مفعّل؟</h4><p>توقف الموارد البشرية التحقق بخطوتين من ملفه بعد التأكد من هويته، ثم يفعّله من جديد.</p>
+  <h4>كيف تتعامل بصمة مع تغيير القانون؟</h4><p>فريق بصمة يُدخل القرار الجديد بتاريخ سريانه، فيُحسب كل شهر بقانون وقته تلقائيًا، دون أي عمل من الشركة.</p>
+  <h4>هل تُحذف بياناتي إذا لم أدفع؟</h4><p>لا. بعد 7 أيام سماح يصبح الحساب للقراءة فقط، وتبقى كل البيانات حتى الدفع.</p>
+  <h4>هل يعمل النظام بالإنجليزية؟</h4><p>نعم، الموقع والتطبيق بالعربية والإنجليزية، ويمكن لكل مستخدم اختيار لغته.</p>
+
+  <div class="end"><b>بصمة · من بصمة الصباح إلى راتب آخر الشهر</b><span class="ltr">basma-web-lciq.onrender.com</span></div>
+</section>
+
+</body>
+</html>

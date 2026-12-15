@@ -514,9 +514,9 @@ export class DailyReportsService {
         [await this.notifications.userOf(tx, r.employee_id)],
         {
           category: 'people',
-          titleAr: 'مديرك قرأ تقريرك',
+          titleAr: 'قرأ مديرك تقريرك',
           titleEn: 'Your report was reviewed',
-          bodyAr: note ? `تقرير ${date}: ${note}` : `تقرير يوم ${date} اتقرا.`,
+          bodyAr: note ? `تقرير ${date}: ${note}` : `تمت قراءة تقرير يوم ${date}.`,
           bodyEn: note ? `Report for ${date}: ${note}` : `Your report for ${date} was read.`,
           link: 'reports',
         },

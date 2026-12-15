@@ -129,7 +129,7 @@ export class DocumentsService {
         await this.completeOnboardingTask(tx, employeeId, kind, user.userId);
         await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, employeeId)], {
           category: 'documents',
-          titleAr: `الموارد البشرية ضافت ${KIND_AR[kind]} لملفك`,
+          titleAr: `أضافت الموارد البشرية ${KIND_AR[kind]} إلى ملفك`,
           titleEn: `HR added your ${KIND_EN[kind].toLowerCase()}`,
           link: 'documents',
         }, user.userId);
@@ -138,7 +138,7 @@ export class DocumentsService {
           category: 'documents',
           titleAr: `${emp.rows[0].full_name} رفع ${KIND_AR[kind]}`,
           titleEn: `${emp.rows[0].full_name} uploaded a ${KIND_EN[kind].toLowerCase()}`,
-          bodyAr: 'محتاج مراجعة',
+          bodyAr: 'يحتاج مراجعة',
           bodyEn: 'Waiting for review',
           link: `employee:${employeeId}`,
         }, user.userId);
@@ -178,7 +178,7 @@ export class DocumentsService {
       if (status === 'approved') await this.completeOnboardingTask(tx, d.employee_id, kind, user.userId);
       await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, d.employee_id)], {
         category: 'documents',
-        titleAr: status === 'approved' ? `${KIND_AR[kind]} اتراجع واتقبل` : `${KIND_AR[kind]} محتاج يترفع تاني`,
+        titleAr: status === 'approved' ? `تمت مراجعة ${KIND_AR[kind]} وقبوله` : `${KIND_AR[kind]} يحتاج إلى إعادة رفع`,
         titleEn: status === 'approved' ? `Your ${KIND_EN[kind].toLowerCase()} was accepted` : `Please upload your ${KIND_EN[kind].toLowerCase()} again`,
         bodyAr: note?.trim() || null,
         bodyEn: note?.trim() || null,

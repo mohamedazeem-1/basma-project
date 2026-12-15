@@ -45,11 +45,11 @@ const MAX_CRITERIA = 12;
 
 /** Used when HR opens a cycle without its own criteria. Weights add up to 100. */
 export const DEFAULT_CRITERIA: Array<Omit<Criterion, 'key'>> = [
-  { label: 'جودة الشغل', labelEn: 'Quality of work', description: 'دقة الشغل وقلة الأخطاء ومستوى الإتقان.', weight: 30 },
-  { label: 'الإنتاجية والمواعيد', labelEn: 'Productivity and deadlines', description: 'حجم الشغل اللي بيخلص والالتزام بالمواعيد.', weight: 25 },
-  { label: 'التعاون والتواصل', labelEn: 'Teamwork and communication', description: 'الشغل مع الفريق ووضوح التواصل.', weight: 20 },
+  { label: 'جودة العمل', labelEn: 'Quality of work', description: 'دقة العمل وقلة الأخطاء ومستوى الإتقان.', weight: 30 },
+  { label: 'الإنتاجية والمواعيد', labelEn: 'Productivity and deadlines', description: 'حجم العمل المنجز والالتزام بالمواعيد.', weight: 25 },
+  { label: 'التعاون والتواصل', labelEn: 'Teamwork and communication', description: 'العمل مع الفريق ووضوح التواصل.', weight: 20 },
   { label: 'الالتزام والانضباط', labelEn: 'Commitment and discipline', description: 'الحضور واتباع سياسات الشركة.', weight: 15 },
-  { label: 'المبادرة والتطوّر', labelEn: 'Initiative and growth', description: 'اقتراح حلول وتعلم حاجات جديدة.', weight: 10 },
+  { label: 'المبادرة والتطوّر', labelEn: 'Initiative and growth', description: 'اقتراح حلول وتعلّم أشياء جديدة.', weight: 10 },
 ];
 
 // ── DTOs ────────────────────────────────────────────────────────────────────────────────────
@@ -314,7 +314,7 @@ export class ReviewsService {
           category: 'people',
           titleAr: 'قيّم نفسك',
           titleEn: 'Rate yourself',
-          bodyAr: `بدأ «${c.name}». قيّم شغلك قبل ${day(c.due_date)}.`,
+          bodyAr: `بدأ «${c.name}». قيّم عملك قبل ${day(c.due_date)}.`,
           bodyEn: `“${c.name}” has started. Rate your work by ${day(c.due_date)}.`,
           link: 'reviews',
         }, user.userId);
@@ -433,7 +433,7 @@ export class ReviewsService {
           category: 'people',
           titleAr: 'تقييم ذاتي جديد',
           titleEn: 'Self review sent',
-          bodyAr: `${r.employee_name} قيّم نفسه في «${r.cycle_name}». دورك تقيّمه.`,
+          bodyAr: `${r.employee_name} قيّم نفسه في «${r.cycle_name}». حان دورك لتقييمه.`,
           bodyEn: `${r.employee_name} sent their self review for “${r.cycle_name}”. Your turn.`,
           link: 'reviews',
         }, user.userId);
@@ -471,7 +471,7 @@ export class ReviewsService {
           category: 'people',
           titleAr: 'تقييم جاهز للمشاركة',
           titleEn: 'Review ready to share',
-          bodyAr: `تقييم ${r.employee_name} في «${r.cycle_name}» خلص (${overall}/5).`,
+          bodyAr: `اكتمل تقييم ${r.employee_name} في «${r.cycle_name}» (${overall}/5).`,
           bodyEn: `${r.employee_name}’s review for “${r.cycle_name}” is done (${overall}/5).`,
           link: 'reviews',
         }, user.userId);
@@ -502,9 +502,9 @@ export class ReviewsService {
       const to = [...(r.reviewer_id ? [await this.notifications.userOf(tx, r.reviewer_id)] : []), ...(await this.notifications.hrUsers(tx))];
       await this.notifications.notify(tx, user.companyId, to, {
         category: 'people',
-        titleAr: 'الموظف اطلع على تقييمه',
+        titleAr: 'اطّلع الموظف على تقييمه',
         titleEn: 'Review acknowledged',
-        bodyAr: `${r.employee_name} اطلع على تقييم «${r.cycle_name}»${dto.comment?.trim() ? ' وكتب تعليق.' : '.'}`,
+        bodyAr: `${r.employee_name} اطّلع على تقييم «${r.cycle_name}»${dto.comment?.trim() ? ' وكتب تعليقًا.' : '.'}`,
         bodyEn: `${r.employee_name} read their review for “${r.cycle_name}”${dto.comment?.trim() ? ' and left a comment.' : '.'}`,
         link: 'reviews',
       }, user.userId);
@@ -521,7 +521,7 @@ export class ReviewsService {
       category: 'people',
       titleAr: 'تقييمك جاهز',
       titleEn: 'Your review is ready',
-      bodyAr: `تقدر تشوف تقييمك في «${r.cycle_name}».`,
+      bodyAr: `يمكنك الاطلاع على تقييمك في «${r.cycle_name}».`,
       bodyEn: `You can read your review for “${r.cycle_name}”.`,
       link: 'reviews',
     }, user.userId);

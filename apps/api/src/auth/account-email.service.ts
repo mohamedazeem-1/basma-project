@@ -66,12 +66,12 @@ export class AccountEmailService {
       buildMail(
         email.trim(),
         user.locale,
-        ar ? 'غيّر كلمة السر بتاعتك في بصمة' : 'Reset your Basma password',
+        ar ? 'تغيير كلمة المرور الخاصة بك في بصمة' : 'Reset your Basma password',
         ar
-          ? [`أهلاً ${user.full_name}،`, `حد طلب تغيير كلمة السر لحسابك. لو ده انت، دوس على الزرار واختار كلمة سر جديدة. اللينك صالح ${RESET_TTL_MINUTES} دقيقة ولمرة واحدة.`]
+          ? [`مرحبًا ${user.full_name}،`, `طلب أحدهم تغيير كلمة المرور لحسابك. إذا كنت أنت، اضغط على الزر واختر كلمة مرور جديدة. الرابط صالح ${RESET_TTL_MINUTES} دقيقة ولمرة واحدة.`]
           : [`Hi ${user.full_name},`, `Someone asked to reset the password of your account. If it was you, use the button to choose a new one. The link works once, for ${RESET_TTL_MINUTES} minutes.`],
-        { label: ar ? 'اختار كلمة سر جديدة' : 'Choose a new password', url },
-        ar ? 'لو ماطلبتش ده، تجاهل الإيميل وكلمة السر هتفضل زي ما هي.' : 'If you did not ask for this, ignore this email; your password stays the same.',
+        { label: ar ? 'اختر كلمة مرور جديدة' : 'Choose a new password', url },
+        ar ? 'إذا لم تطلب ذلك، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي.' : 'If you did not ask for this, ignore this email; your password stays the same.',
       ),
     );
     return answer;
@@ -116,13 +116,13 @@ export class AccountEmailService {
       buildMail(
         user.email,
         user.locale,
-        ar ? 'كلمة السر بتاعتك اتغيرت' : 'Your Basma password was changed',
+        ar ? 'تم تغيير كلمة المرور الخاصة بك' : 'Your Basma password was changed',
         ar
-          ? [`أهلاً ${user.full_name}،`, 'كلمة السر بتاعة حسابك في بصمة اتغيرت دلوقتي.']
+          ? [`مرحبًا ${user.full_name}،`, 'تم تغيير كلمة المرور لحسابك في بصمة الآن.']
           : [`Hi ${user.full_name},`, 'The password of your Basma account was just changed.'],
-        { label: ar ? 'ادخل بصمة' : 'Sign in to Basma', url: `${config.appUrl}/login` },
+        { label: ar ? 'الدخول إلى بصمة' : 'Sign in to Basma', url: `${config.appUrl}/login` },
         ar
-          ? 'لو مش انت اللي غيرتها، اطلب تغيير كلمة السر من صفحة الدخول فورًا وكلّم مسؤول الحساب في شركتك.'
+          ? 'إذا لم تكن أنت من غيّرها، اطلب تغيير كلمة المرور من صفحة الدخول فورًا وتواصل مع مسؤول الحساب في شركتك.'
           : 'If this was not you, reset your password from the sign-in page now and tell your company admin.',
       ),
     );
@@ -136,19 +136,19 @@ export class AccountEmailService {
       buildMail(
         owner.email,
         owner.locale,
-        ar ? `أهلاً بيك في بصمة، ${companyName} جاهزة` : `Welcome to Basma: ${companyName} is ready`,
+        ar ? `مرحبًا بك في بصمة، ${companyName} جاهزة` : `Welcome to Basma: ${companyName} is ready`,
         ar
           ? [
-              `أهلاً ${owner.fullName}،`,
-              `حساب ${companyName} اتعمل، ومعاك 14 يوم تجربة للباقة الاحترافية من غير كارت.`,
-              'عشان تبدأ: ضيف الأقسام والموظفين، اظبط مواعيد الشغل وأماكن الحضور، وابعت للموظفين لينك بصمة يبصموا منه من موبايلهم.',
+              `مرحبًا ${owner.fullName}،`,
+              `تم إنشاء حساب ${companyName}، ولديك 14 يومًا تجربة للباقة الاحترافية بدون بطاقة دفع.`,
+              'للبدء: أضف الأقسام والموظفين، واضبط مواعيد العمل وأماكن الحضور، وأرسل للموظفين رابط بصمة لتسجيل الحضور من موبايلاتهم.',
             ]
           : [
               `Hi ${owner.fullName},`,
               `${companyName} is set up, with a 14-day trial of the Pro plan and no card needed.`,
               'To start: add departments and employees, set work hours and check-in places, and send your team the Basma link so they can check in from their phones.',
             ],
-        { label: ar ? 'ادخل حسابك' : 'Open Basma', url: `${config.appUrl}/app` },
+        { label: ar ? 'الدخول إلى حسابك' : 'Open Basma', url: `${config.appUrl}/app` },
       ),
     );
   }

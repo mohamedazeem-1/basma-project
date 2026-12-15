@@ -117,7 +117,7 @@ export class ResignationsService {
       const name = e.rows[0].full_name;
       await this.notifications.notify(tx, user.companyId, [await this.notifications.managerOf(tx, employeeId), ...(await this.notifications.hrUsers(tx))], {
         category: 'people',
-        titleAr: `${name} قدّم استقالة`,
+        titleAr: `${name} قدّم استقالته`,
         titleEn: `${name} handed in a resignation`,
         bodyAr: `آخر يوم مقترح: ${dto.lastDay}`,
         bodyEn: `Proposed last day: ${dto.lastDay}`,
@@ -135,7 +135,7 @@ export class ResignationsService {
       await tx.query(`update resignations set status = 'withdrawn', decided_at = now(), decided_by = $2 where id = $1`, [id, user.userId]);
       await this.notifications.notify(tx, user.companyId, [await this.notifications.managerOf(tx, r.employee_id), ...(await this.notifications.hrUsers(tx))], {
         category: 'people',
-        titleAr: `${r.employee_name} سحب الاستقالة`,
+        titleAr: `${r.employee_name} سحب استقالته`,
         titleEn: `${r.employee_name} withdrew the resignation`,
         link: `employee:${r.employee_id}`,
       }, user.userId);
@@ -151,9 +151,9 @@ export class ResignationsService {
       await tx.query(`update resignations set status = 'accepted', decided_at = now(), decided_by = $2 where id = $1`, [id, user.userId]);
       await this.notifications.notify(tx, user.companyId, [await this.notifications.userOf(tx, r.employee_id)], {
         category: 'people',
-        titleAr: 'الموارد البشرية استلمت استقالتك',
+        titleAr: 'استلمت الموارد البشرية استقالتك',
         titleEn: 'HR accepted your resignation',
-        bodyAr: `آخر يوم عمل: ${r.last_day}. هيتواصلوا معاك بخصوص المستحقات وتسليم العهدة.`,
+        bodyAr: `آخر يوم عمل: ${r.last_day}. سيتواصلون معك بخصوص المستحقات وتسليم العهدة.`,
         bodyEn: `Last working day: ${r.last_day}. They will contact you about your final pay and returning equipment.`,
         link: 'resign',
       }, user.userId);

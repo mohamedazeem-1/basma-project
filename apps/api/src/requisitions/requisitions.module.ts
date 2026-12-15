@@ -191,9 +191,9 @@ export class RequisitionsService {
       });
       await this.notifications.notify(tx, user.companyId, [req.requested_by], {
         category: 'people',
-        titleAr: ok ? `اتوافق على طلب ${req.title}` : `طلب ${req.title} اترفض`,
+        titleAr: ok ? `تمت الموافقة على طلب ${req.title}` : `رُفض طلب ${req.title}`,
         titleEn: ok ? `${req.title}: request approved` : `${req.title}: request declined`,
-        bodyAr: ok ? 'الموارد البشرية هتنزّل إعلان الوظيفة' : dto.note,
+        bodyAr: ok ? 'ستنشر الموارد البشرية إعلان الوظيفة' : dto.note,
         bodyEn: ok ? 'HR will post the job' : dto.note,
         link: 'requisitions',
       }, user.userId);

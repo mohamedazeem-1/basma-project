@@ -156,7 +156,7 @@ describe('requests to HR', () => {
     await api.call('PATCH', `/employees/${monaId}`, { token: owner, body: { basicSalary: 20000 } });
     const l = await api.call('GET', `/requests/${r.body.id}/letter`, { token: mona });
     assert.equal(l.status, 200);
-    assert.match(l.text, /شهادة مفردات مرتب/);
+    assert.match(l.text, /شهادة مفردات راتب/);
     assert.match(l.text, /السيدة\//);
     assert.match(l.text, /12,000\.00/);
     assert.match(l.text, /البنك الأهلي المصري/);

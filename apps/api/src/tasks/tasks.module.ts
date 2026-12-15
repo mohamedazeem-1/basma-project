@@ -208,7 +208,7 @@ export class TasksService {
       ).rows[0].id;
       await this.event(tx, user, id, 'todo');
       const t = await this.find(tx, user, id);
-      await this.tellAssignee(tx, user, t, 'عندك تاسك جديد', 'You have a new task', t.project ? `${t.title} · ${t.project}` : t.title);
+      await this.tellAssignee(tx, user, t, 'لديك مهمة جديدة', 'You have a new task', t.project ? `${t.title} · ${t.project}` : t.title);
       return toTask(user, t);
     });
   }
@@ -234,7 +234,7 @@ export class TasksService {
         ],
       );
       const t = (await tx.query(`${SELECT} where t.id = $1`, [id])).rows[0];
-      if (moved) await this.tellAssignee(tx, user, t, 'عندك تاسك جديد', 'You have a new task', t.title);
+      if (moved) await this.tellAssignee(tx, user, t, 'لديك مهمة جديدة', 'You have a new task', t.title);
       return toTask(user, t);
     });
   }
@@ -260,9 +260,9 @@ export class TasksService {
       await this.event(tx, user, id, dto.status, note);
       const t = (await tx.query(`${SELECT} where t.id = $1`, [id])).rows[0];
       const body = note ? `${t.title}: ${note}` : t.title;
-      if (dto.status === 'review') await this.tellLeads(tx, user, t, `${t.employee_name} سلّم تاسك للمراجعة`, `${t.employee_name} handed in a task`, body);
-      else if (dto.status === 'done') await this.tellAssignee(tx, user, t, 'التاسك بتاعك اتقبل', 'Your task was accepted', body);
-      else if (cur.status === 'review' || cur.status === 'done') await this.tellAssignee(tx, user, t, 'التاسك رجعلك محتاج تعديل', 'Your task was sent back', body);
+      if (dto.status === 'review') await this.tellLeads(tx, user, t, `${t.employee_name} سلّم مهمة للمراجعة`, `${t.employee_name} handed in a task`, body);
+      else if (dto.status === 'done') await this.tellAssignee(tx, user, t, 'تم قبول مهمتك', 'Your task was accepted', body);
+      else if (cur.status === 'review' || cur.status === 'done') await this.tellAssignee(tx, user, t, 'أُعيدت إليك المهمة لتعديلها', 'Your task was sent back', body);
       return toTask(user, t);
     });
   }
@@ -274,8 +274,8 @@ export class TasksService {
       const t = await this.find(tx, user, id);
       await this.event(tx, user, id, 'comment', body);
       const text = `${t.title}: ${body.slice(0, 200)}`;
-      if (t.employee_id === user.employeeId) await this.tellLeads(tx, user, t, 'تعليق جديد على تاسك', 'New comment on a task', text);
-      else await this.tellAssignee(tx, user, t, 'تعليق جديد على تاسك', 'New comment on a task', text);
+      if (t.employee_id === user.employeeId) await this.tellLeads(tx, user, t, 'تعليق جديد على مهمة', 'New comment on a task', text);
+      else await this.tellAssignee(tx, user, t, 'تعليق جديد على مهمة', 'New comment on a task', text);
       return { ok: true as const };
     });
   }

@@ -74,7 +74,7 @@ describe('forgot password', () => {
     const r = await api.call('POST', '/auth/password/forgot', { body: { email: 'MONA@mail.test' } });
     assert.equal(r.status, 200, r.text);
     assert.deepEqual(r.body, { sent: true });
-    const token = tokenOf((await mailTo('MONA@mail.test', /كلمة السر/)).text);
+    const token = tokenOf((await mailTo('MONA@mail.test', /كلمة المرور/)).text);
 
     // Only a hash is stored.
     const rows = await sql('select token_hash from password_reset_tokens');
@@ -85,7 +85,7 @@ describe('forgot password', () => {
     assert.equal(done.status, 200, done.text);
     assert.equal(await login('mona@mail.test', PASSWORD), 401);
     assert.equal(await login('mona@mail.test', NEW_PASSWORD), 200);
-    await mailTo('mona@mail.test', /اتغيرت/);
+    await mailTo('mona@mail.test', /تم تغيير/);
 
     const again = await api.call('POST', '/auth/password/reset', { body: { token, password: 'yet-another-password' } });
     assert.equal(again.status, 400);
@@ -102,10 +102,10 @@ describe('forgot password', () => {
 
   test('a new link replaces the older one, and old links expire', async () => {
     await api.call('POST', '/auth/password/forgot', { body: { email: 'owner@mail.test' } });
-    const first = tokenOf((await mailTo('owner@mail.test', /كلمة السر/)).text);
+    const first = tokenOf((await mailTo('owner@mail.test', /كلمة المرور/)).text);
     sentMail.length = 0;
     await api.call('POST', '/auth/password/forgot', { body: { email: 'owner@mail.test' } });
-    const second = tokenOf((await mailTo('owner@mail.test', /كلمة السر/)).text);
+    const second = tokenOf((await mailTo('owner@mail.test', /كلمة المرور/)).text);
     assert.notEqual(first, second);
     assert.equal((await api.call('POST', '/auth/password/reset', { body: { token: first, password: NEW_PASSWORD } })).status, 400);
 
@@ -125,7 +125,7 @@ describe('forgot password', () => {
 
   test('a deactivated account gets no link, and its open link stops working', async () => {
     await api.call('POST', '/auth/password/forgot', { body: { email: 'mona@mail.test' } });
-    const token = tokenOf((await mailTo('mona@mail.test', /كلمة السر/)).text);
+    const token = tokenOf((await mailTo('mona@mail.test', /كلمة المرور/)).text);
     await sql(`update users set is_active = false where lower(email) = 'mona@mail.test'`);
     try {
       assert.equal((await api.call('POST', '/auth/password/reset', { body: { token, password: 'one-more-password' } })).status, 400);
@@ -140,7 +140,7 @@ describe('forgot password', () => {
 
   test('a short password or a made-up token is refused', async () => {
     await api.call('POST', '/auth/password/forgot', { body: { email: 'owner@mail.test' } });
-    const token = tokenOf((await mailTo('owner@mail.test', /كلمة السر/)).text);
+    const token = tokenOf((await mailTo('owner@mail.test', /كلمة المرور/)).text);
     assert.equal((await api.call('POST', '/auth/password/reset', { body: { token, password: 'short' } })).status, 400);
     assert.equal((await api.call('POST', '/auth/password/reset', { body: { token: 'x'.repeat(43), password: NEW_PASSWORD } })).status, 400);
   });
@@ -148,6 +148,6 @@ describe('forgot password', () => {
   test('changing the password while signed in sends a notice', async () => {
     const r = await api.call('POST', '/auth/change-password', { token: owner, body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD } });
     assert.equal(r.status, 200, r.text);
-    await mailTo('owner@mail.test', /اتغيرت/);
+    await mailTo('owner@mail.test', /تم تغيير/);
   });
 });

@@ -244,7 +244,7 @@ export class PayrollService {
         const net = Number(l.net).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         await this.notifications.notify(tx, user.companyId, [l.user_id], {
           category: 'pay',
-          titleAr: `كشف راتب ${run.period} نزل`,
+          titleAr: `صدر كشف راتب ${run.period}`,
           titleEn: `Your ${run.period} payslip is ready`,
           bodyAr: `الصافي ${net} ج.م`,
           bodyEn: `Net pay EGP ${net}`,
