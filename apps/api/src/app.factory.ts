@@ -10,6 +10,15 @@ import { checkProductionConfig } from './production-check.js';
 import { initMonitoring } from './monitoring/monitoring.js';
 
 /** Builds the configured Nest app (used by main.ts and the integration tests). */
+/** TRUST_PROXY as Express wants it: a hop count, true/false, or addresses (e.g. loopback, 10.0.0.0/8). */
+export function trustProxySetting(value: string): number | boolean | string {
+  const v = value.trim().toLowerCase();
+  if (/^\d+$/.test(v)) return Number(v);
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  return value.trim();
+}
+
 export async function createApp(options: { logger?: false } = {}): Promise<INestApplication> {
   checkProductionConfig();
   initMonitoring();
@@ -37,7 +46,7 @@ export async function createApp(options: { logger?: false } = {}): Promise<INest
   );
   // Behind a load balancer: how many proxy hops to trust (e.g. 1), so rate limits see the real IP.
   const trustProxy = process.env.TRUST_PROXY;
-  if (trustProxy) app.getHttpAdapter().getInstance().set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+  if (trustProxy) app.getHttpAdapter().getInstance().set('trust proxy', trustProxySetting(trustProxy));
   app.setGlobalPrefix('api/v1', { exclude: ['health', 'health/live'] });
   app.enableCors({ origin: config.corsOrigins, credentials: false });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));

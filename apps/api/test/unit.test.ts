@@ -123,3 +123,12 @@ test('production refuses to start with missing or example settings, and lists th
   const { DATABASE_URL: _left, ...render } = ready;
   assert.doesNotThrow(() => checkProductionConfig(render, { warn: () => {} } as never));
 });
+
+test('TRUST_PROXY accepts a hop count, true/false or addresses', async () => {
+  const { trustProxySetting } = await import('../dist/app.factory.js');
+  assert.equal(trustProxySetting('1'), 1);
+  assert.equal(trustProxySetting('true'), true);
+  assert.equal(trustProxySetting(' TRUE '), true);
+  assert.equal(trustProxySetting('false'), false);
+  assert.equal(trustProxySetting('loopback, 10.0.0.0/8'), 'loopback, 10.0.0.0/8');
+});

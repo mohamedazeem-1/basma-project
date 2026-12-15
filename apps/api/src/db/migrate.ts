@@ -51,7 +51,15 @@ async function ensureAppRole(client: pg.Client): Promise<void> {
   const exists = (await client.query(`select 1 from pg_roles where rolname = 'basma_app'`)).rowCount;
   const pw = password ? `login password ${client.escapeLiteral(password)}` : 'nologin';
   if (!exists) await client.query(`create role basma_app nosuperuser nobypassrls ${pw}`);
-  else if (password) await client.query(`alter role basma_app nosuperuser nobypassrls ${pw}`);
+  // Only the password: hosted databases (Neon) refuse to name SUPERUSER or BYPASSRLS in an ALTER
+  // unless you are a superuser. They are checked instead.
+  else if (password) await client.query(`alter role basma_app ${pw}`);
+  const r = await client.query<{ rolsuper: boolean; rolbypassrls: boolean }>(
+    `select rolsuper, rolbypassrls from pg_roles where rolname = 'basma_app'`,
+  );
+  if (r.rows[0]?.rolsuper || r.rows[0]?.rolbypassrls) {
+    throw new Error('The basma_app role must not be a superuser or bypass row-level security; fix it as a superuser.');
+  }
 }
 
 if (isMain(import.meta.filename)) {
