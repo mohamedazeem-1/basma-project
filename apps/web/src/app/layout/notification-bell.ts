@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Api } from '../core/api';
 import { DatePipe, I18n, TPipe } from '../core/i18n';
 import { Icon } from '../shared/icon';
+import { NotifySound } from '../core/notify-sound';
 
 interface AppNotification {
   id: string;
@@ -51,7 +52,12 @@ function route(link: string | null): string | null {
     <div #panel popover="manual" class="panel card" role="dialog" [attr.aria-label]="'الإشعارات' | t: 'Notifications'">
         <div class="head">
           <strong>{{ 'الإشعارات' | t: 'Notifications' }}</strong>
-          @if (unread()) { <button type="button" class="link" (click)="readAll()">{{ 'تحديد الكل كمقروء' | t: 'Mark all read' }}</button> }
+          <div class="actions">
+            <button type="button" class="link sound" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
+              {{ sound.enabled() ? ('الصوت: يعمل' | t: 'Sound: on') : ('الصوت: متوقف' | t: 'Sound: off') }}
+            </button>
+            @if (unread()) { <button type="button" class="link" (click)="readAll()">{{ 'تحديد الكل كمقروء' | t: 'Mark all read' }}</button> }
+          </div>
         </div>
         <ul>
           @for (n of items(); track n.id) {
@@ -84,6 +90,8 @@ function route(link: string | null): string | null {
     }
     .panel:not(:popover-open) { display: none; }
     .head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 10px; }
+    .actions { display: flex; gap: 14px; align-items: center; }
+    .sound { color: var(--ink-muted); }
     .link { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; }
     ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     li button { width: 100%; text-align: start; background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: inherit; font: inherit; }
@@ -100,6 +108,9 @@ export class NotificationBell {
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   protected readonly i18n = inject(I18n);
+  protected readonly sound = inject(NotifySound);
+  /** The count from the last check; null until the first one, so opening the site is silent. */
+  private lastCount: number | null = null;
 
   protected readonly open = signal(false);
   protected readonly unread = signal(0);
@@ -110,7 +121,7 @@ export class NotificationBell {
   constructor() {
     void this.refreshCount();
     // A light poll for the count; the list loads when the panel opens.
-    const id = setInterval(() => void this.refreshCount(), 60_000);
+    const id = setInterval(() => void this.refreshCount(), 30_000);
     inject(DestroyRef).onDestroy(() => clearInterval(id));
     effect(() => {
       const el = this.panel().nativeElement;
@@ -156,11 +167,21 @@ export class NotificationBell {
     const r = await this.api.get<{ unread: number; items: AppNotification[] }>('/notifications').catch(() => null);
     if (!r) return;
     this.items.set(r.items.slice(0, 30));
-    this.unread.set(r.unread);
+    this.setCount(r.unread);
   }
 
   private async refreshCount(): Promise<void> {
     const r = await this.api.get<{ unread: number }>('/notifications/unread').catch(() => null);
-    if (r) this.unread.set(r.unread);
+    if (r) this.setCount(r.unread);
+  }
+
+  /** Chimes when the unread count goes up, that is, when a new notification has arrived. */
+  private setCount(count: number): void {
+    if (this.lastCount !== null && count > this.lastCount) {
+      this.sound.play();
+      if (this.open()) void this.load();
+    }
+    this.lastCount = count;
+    this.unread.set(count);
   }
 }
