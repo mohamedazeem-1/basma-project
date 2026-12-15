@@ -241,14 +241,22 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     </section>
 
     <footer class="foot">
-      <app-copyright />
-      <span class="links">
-        <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
-        <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
-        @if (site.contactEmail(); as email) {
-          <a [href]="'mailto:' + email">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
-        }
-      </span>
+      <div class="foot-main">
+        <div class="foot-brand">
+          <a routerLink="/" class="brand"><app-logo [size]="30" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
+          <p>{{ 'الحضور والرواتب والإجازات للشركات المصرية، على قانون العمل والتأمينات والضرايب المصرية.' | t: 'Attendance, payroll and leave for Egyptian companies, on Egyptian labour, insurance and tax law.' }}</p>
+        </div>
+        <nav class="links" [attr.aria-label]="'روابط' | t: 'Links'">
+          <a routerLink="/login">{{ 'دخول' | t: 'Sign in' }}</a>
+          <a routerLink="/signup">{{ 'سجّل شركتك' | t: 'Register your company' }}</a>
+          <a routerLink="/privacy">{{ 'سياسة الخصوصية' | t: 'Privacy policy' }}</a>
+          <a routerLink="/terms">{{ 'شروط الاستخدام' | t: 'Terms of service' }}</a>
+          @if (site.contactEmail(); as email) {
+            <a [href]="'mailto:' + email">{{ 'تواصل معانا' | t: 'Contact us' }}</a>
+          }
+        </nav>
+      </div>
+      <div class="foot-bottom"><app-copyright /></div>
     </footer>
   `,
   styles: `
@@ -326,10 +334,17 @@ const FREE_FAQ: typeof PRODUCT_FAQ = [
     details p { color: var(--ink-muted); line-height: 1.7; margin: 10px 0 0; }
 
     .final { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: clamp(56px, 8vw, 96px) 16px; background: var(--nav-bg); color: #fff; }
-    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 20px clamp(16px, 5vw, 64px); color: var(--ink-muted); font-size: 13px; }
-    .foot .links { display: flex; gap: 18px; flex-wrap: wrap; }
-    .foot a { color: var(--ink-muted); text-decoration: none; }
-    .foot a:hover { color: var(--ink); text-decoration: underline; }
+    .foot { background: #142039; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--nav-ink); font-size: 14px; padding: 40px clamp(16px, 5vw, 64px) 20px; }
+    .foot-main { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 28px; padding-bottom: 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .foot-brand { display: flex; flex-direction: column; gap: 12px; max-width: 380px; }
+    .foot-brand p { margin: 0; line-height: 24px; }
+    .foot .links { display: flex; gap: 12px 24px; flex-wrap: wrap; align-items: center; }
+    .foot .links a { color: var(--nav-ink); }
+    .foot .links a:hover { color: #fff; }
+    .foot-bottom { padding-top: 18px; text-align: center; font-size: 13px; opacity: 0.85; }
+    @media (max-width: 640px) { .foot .links { flex-direction: column; align-items: flex-start; gap: 14px; } }
+    .foot a { text-decoration: none; }
+    .foot .links a:hover { text-decoration: underline; }
 
     @media (max-width: 860px) {
       .inner, .law-grid { grid-template-columns: minmax(0, 1fr); }

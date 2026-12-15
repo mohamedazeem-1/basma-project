@@ -97,7 +97,6 @@ const NAV: NavItem[] = [
             <app-icon name="logout" [size]="18" />
           </button>
         </div>
-        <app-copyright class="owner" />
       </nav>
       <div class="scrim" (click)="navOpen.set(false)"></div>
       <div class="content">
@@ -116,6 +115,7 @@ const NAV: NavItem[] = [
           </div>
         }
         <main><router-outlet /></main>
+        <footer class="app-foot"><app-copyright /></footer>
       </div>
     </div>
   `,
@@ -276,15 +276,21 @@ const NAV: NavItem[] = [
         }
       }
     }
-    .owner {
-      padding: 10px 8px 0;
-      font-size: 11px;
-      line-height: 16px;
-      color: var(--nav-ink);
-    }
     .content {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .content > main {
+      flex: 1;
+    }
+    .app-foot {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
     }
     .mobile-bar,
     .scrim {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { I18n, TPipe } from '../core/i18n';
 import { Copyright } from '../shared/copyright';
 import { Icon, Logo } from '../shared/icon';
@@ -6,7 +7,7 @@ import { Icon, Logo } from '../shared/icon';
 /** Two-column layout of the sign-in screens (02-web-hr/02-login): brand panel + form. */
 @Component({
   selector: 'app-auth-layout',
-  imports: [TPipe, Icon, Logo, Copyright],
+  imports: [RouterLink, TPipe, Icon, Logo, Copyright],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap">
@@ -22,11 +23,12 @@ import { Icon, Logo } from '../shared/icon';
             <path d="M120 300 A90 90 0 0 1 300 300" /><path d="M90 300 A120 120 0 0 1 330 300" />
           </g>
         </svg>
-        <app-copyright class="foot" />
       </section>
       <section class="form-side">
         <div class="inner">
-          <div class="lang">
+          <div class="top-row">
+            <a routerLink="/" class="mobile-logo" [attr.aria-label]="'بصمة' | t: 'Basma'"><app-logo [size]="30" /><span>{{ 'بصمة' | t: 'Basma' }}</span></a>
+            <div class="lang">
             <label>
               <app-icon name="globe" [size]="18" />
               <select [attr.aria-label]="'اللغة' | t: 'Language'" [value]="i18n.lang()" (change)="i18n.lang.set($any($event.target).value)">
@@ -34,9 +36,11 @@ import { Icon, Logo } from '../shared/icon';
                 <option value="en">English</option>
               </select>
             </label>
+            </div>
           </div>
           <ng-content />
         </div>
+        <footer class="page-foot"><app-copyright /></footer>
       </section>
     </div>
   `,
@@ -48,11 +52,14 @@ import { Icon, Logo } from '../shared/icon';
     h1 { font-size: 40px; line-height: 52px; font-weight: 700; }
     p { margin: 0; font-size: 17px; line-height: 28px; color: #c9d3e2; }
     .arcs { position: absolute; inset-inline-end: -40px; bottom: -60px; }
-    .foot { font-size: 13px; color: #c9d3e2; }
-    .form-side { flex: 1 1 50%; display: flex; align-items: center; justify-content: center; padding: 64px; }
+    .form-side { flex: 1 1 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 64px 64px 20px; }
+    .inner { margin-block: auto; }
+    .top-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .mobile-logo { display: none; align-items: center; gap: 10px; margin-inline-end: auto; color: var(--ink); text-decoration: none; span { font-size: 22px; font-weight: 700; } }
+    .page-foot { font-size: 12px; color: var(--ink-muted); text-align: center; }
     .inner { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px; }
     .lang { display: flex; justify-content: flex-end; label { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-strong); font-size: 14px; } select { border: 0; outline: 0; background: transparent; font: inherit; color: inherit; } }
-    @media (max-width: 900px) { .brand { display: none; } .form-side { padding: 24px 16px; } }
+    @media (max-width: 900px) { .brand { display: none; } .form-side { padding: 20px 16px 16px; } .mobile-logo { display: inline-flex; } }
   `,
 })
 export class AuthLayout {
