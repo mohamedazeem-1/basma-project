@@ -34,18 +34,18 @@ export default function Requests() {
       } catch (err) {
         const msg = errorText(err, t);
         if (Platform.OS === 'web') window.alert(msg);
-        else Alert.alert(t('ماتلغاش', 'Not cancelled'), msg);
+        else Alert.alert(t('لا تلغِه', 'Not cancelled'), msg);
       } finally {
         setBusyId(null);
       }
     };
-    const q = t('تلغي الطلب ده؟', 'Cancel this request?');
+    const q = t('إلغاء هذا الطلب؟', 'Cancel this request?');
     if (Platform.OS === 'web') {
       if (window.confirm(q)) void go();
     } else {
       Alert.alert(q, undefined, [
-        { text: t('لأ', 'No'), style: 'cancel' },
-        { text: t('ألغيه', 'Cancel it'), style: 'destructive', onPress: () => void go() },
+        { text: t('لا', 'No'), style: 'cancel' },
+        { text: t('ألغِه', 'Cancel it'), style: 'destructive', onPress: () => void go() },
       ]);
     }
   }
@@ -67,14 +67,14 @@ export default function Requests() {
             color={c.brandAmber}
             track={c.sunken}
           />
-          {b.pending ? <Text v="caption">{t(`${b.pending} يوم في طلبات مستنية موافقة`, `${b.pending} days in pending requests`)}</Text> : null}
-          {b.sickDaysUsed !== undefined ? <Text v="caption">{t(`أيام مرضي السنة دي: ${b.sickDaysUsed}`, `Sick days this year: ${b.sickDaysUsed}`)}</Text> : null}
+          {b.pending ? <Text v="caption">{t(`${b.pending} يوم في طلبات بانتظار الموافقة`, `${b.pending} days in pending requests`)}</Text> : null}
+          {b.sickDaysUsed !== undefined ? <Text v="caption">{t(`أيام المرضية هذه السنة: ${b.sickDaysUsed}`, `Sick days this year: ${b.sickDaysUsed}`)}</Text> : null}
         </Card>
       ) : null}
       <Button title={t('اطلب إجازة', 'Request leave')} onPress={() => router.push('/leave-new')} icon={<Icon name="plus" color={c.onPrimary} size={18} />} />
 
       <Text v="h3">{t('الطلبات', 'Requests')}</Text>
-      {data && !data.requests.length ? <Empty text={t('مفيش طلبات لسه', 'No requests yet')} /> : null}
+      {data && !data.requests.length ? <Empty text={t('لا توجد طلبات بعد', 'No requests yet')} /> : null}
       {data?.requests.map((r) => {
         const s = LEAVE_STATUS[r.status];
         const type = LEAVE_TYPE[r.type];
@@ -90,7 +90,7 @@ export default function Requests() {
               {s ? <Badge tone={s[2]} label={t(s[0], s[1])} /> : null}
             </Row>
             {r.reason ? <Text v="caption">{r.reason}</Text> : null}
-            {r.status === 'pending' && r.managerApprovedAt ? <Text v="caption" color="success">{t('مديرك وافق · مستنية الموارد البشرية', 'Your manager approved · waiting for HR')}</Text> : null}
+            {r.status === 'pending' && r.managerApprovedAt ? <Text v="caption" color="success">{t('وافق مديرك · بانتظار الموارد البشرية', 'Your manager approved · waiting for HR')}</Text> : null}
             {r.decisionNote ? <Text v="caption">{t(`رد المدير: ${r.decisionNote}`, `Manager's note: ${r.decisionNote}`)}</Text> : null}
             {r.status === 'pending' ? <Button kind="secondary" title={t('إلغاء الطلب', 'Cancel request')} busy={busyId === r.id} onPress={() => void cancel(r)} /> : null}
           </Card>

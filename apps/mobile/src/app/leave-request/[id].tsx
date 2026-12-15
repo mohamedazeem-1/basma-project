@@ -39,7 +39,7 @@ export default function LeaveRequestDetail() {
       setTimeout(() => (router.canGoBack() ? router.back() : router.replace('/approvals')), 900);
     } catch (err) {
       const text = errorText(err, t);
-      if (Platform.OS !== 'web') Alert.alert(t('ماتمّش', 'Not saved'), text);
+      if (Platform.OS !== 'web') Alert.alert(t('لم يتم', 'Not saved'), text);
       setError(text);
     } finally {
       setBusy(null);
@@ -86,7 +86,7 @@ export default function LeaveRequestDetail() {
       <FadeIn delay={120}>
         <Card>
           <Text v="label" color="muted">
-            {t('مين هيغطي', 'Cover')}
+            {t('من سيغطي', 'Cover')}
           </Text>
           {others ? (
             data.overlaps.map((o) => (
@@ -97,22 +97,22 @@ export default function LeaveRequestDetail() {
                 </Text>
                 <Text v="caption">
                   {o.startDate === o.endDate ? date(o.startDate) : `${date(o.startDate)} – ${date(o.endDate)}`}
-                  {o.status === 'pending' ? ` · ${t('لسه مستني', 'pending')}` : ''}
+                  {o.status === 'pending' ? ` · ${t('بانتظار الرد', 'pending')}` : ''}
                 </Text>
               </Row>
             ))
           ) : (
-            <Text v="body">{t('محدش تاني من الفريق في إجازة في نفس الأيام. الفريق مش هيتأثر.', 'Nobody else on the team is off on these days.')}</Text>
+            <Text v="body">{t('لا يوجد أحد آخر من الفريق في إجازة في نفس الأيام. لن يتأثر الفريق.', 'Nobody else on the team is off on these days.')}</Text>
           )}
           {others && data.teamSize > 1 && (others + 1) / data.teamSize >= 0.4 ? (
-            <Notice tone="warning" text={t(`${others + 1} من ${data.teamSize} هيبقوا في إجازة في نفس الفترة.`, `${others + 1} of ${data.teamSize} would be off at the same time.`)} />
+            <Notice tone="warning" text={t(`${others + 1} من ${data.teamSize} سيكونون في إجازة في نفس الفترة.`, `${others + 1} of ${data.teamSize} would be off at the same time.`)} />
           ) : null}
         </Card>
       </FadeIn>
 
       {done ? (
         <PopIn>
-          <Notice tone={done === 'approved' ? 'success' : 'warning'} text={done === 'approved' ? t('اتوافق عليها وبلّغناه.', 'Approved. They have been told.') : t('اترفضت وبلّغناه.', 'Declined. They have been told.')} />
+          <Notice tone={done === 'approved' ? 'success' : 'warning'} text={done === 'approved' ? t('تمت الموافقة عليها وأبلغناه.', 'Approved. They have been told.') : t('رُفضت وأبلغناه.', 'Declined. They have been told.')} />
         </PopIn>
       ) : data.canDecide ? (
         <FadeIn delay={180}>

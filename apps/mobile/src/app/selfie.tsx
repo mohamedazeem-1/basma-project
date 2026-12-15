@@ -51,7 +51,7 @@ export default function Selfie() {
       }
       setDone({ outcome, photo, photoSent });
     } catch (err) {
-      setError(err instanceof Error && err.message === 'no-photo' ? t('الصورة ماتصوّرتش. جرّب تاني.', 'The photo was not taken. Try again.') : errorText(err, t));
+      setError(err instanceof Error && err.message === 'no-photo' ? t('لم تُلتقط الصورة. حاول مرة أخرى.', 'The photo was not taken. Try again.') : errorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -72,18 +72,18 @@ export default function Selfie() {
           </View>
         </PopIn>
         <Text v="h2" center>
-          {offline ? t('اتسجّلت بصمتك وانت من غير نت', 'Saved without internet') : t('اتسجّل حضورك', 'Checked in')}
+          {offline ? t('سُجّلت بصمتك وأنت بدون إنترنت', 'Saved without internet') : t('تم تسجيل حضورك', 'Checked in')}
         </Text>
         <Text v="strong" center>
           {t('حضور', 'In')} {time(at)}
         </Text>
         {offline ? (
-          <Notice tone="warning" text={t('البصمة هتتبعت لوحدها أول ما النت يرجع. الصورة مش بتتحفظ على الموبايل، فالبصمة دي هتوصل من غير سيلفي.', 'The punch will be sent when you are back online. Photos are not stored on the phone, so this one arrives without a selfie.')} />
+          <Notice tone="warning" text={t('ستُرسل البصمة تلقائيًا فور عودة الإنترنت. الصورة لا تُحفظ على الموبايل، لذلك ستصل هذه البصمة بدون سيلفي.', 'The punch will be sent when you are back online. Photos are not stored on the phone, so this one arrives without a selfie.')} />
         ) : !done.photoSent ? (
-          <Notice tone="warning" text={t('الحضور اتسجّل بس الصورة ماوصلتش. مش محتاج تعمل حاجة.', 'You are checked in, but the photo did not upload. Nothing else to do.')} />
+          <Notice tone="warning" text={t('تم تسجيل الحضور لكن الصورة لم تصل. لا تحتاج إلى فعل شيء.', 'You are checked in, but the photo did not upload. Nothing else to do.')} />
         ) : null}
-        {outside ? <Notice tone="warning" text={t('انت برّه مكان المكتب. مديرك هيشوف ده.', 'You are outside the office. Your manager will see this.')} /> : null}
-        <Button title={t('تمام', 'Done')} onPress={close} />
+        {outside ? <Notice tone="warning" text={t('أنت خارج مكان المكتب. سيرى مديرك ذلك.', 'You are outside the office. Your manager will see this.')} /> : null}
+        <Button title={t('تم', 'Done')} onPress={close} />
       </SafeAreaView>
     );
   }
@@ -102,13 +102,13 @@ export default function Selfie() {
       {!permission ? null : !permission.granted ? (
         <View style={{ flex: 1, padding: space[4], gap: space[4], justifyContent: 'center' }}>
           <Text v="body" center style={{ color: '#E8EEF7' }}>
-            {t('محتاجين الكاميرا الأمامية عشان سيلفي الحضور.', 'We need the front camera for the check-in selfie.')}
+            {t('نحتاج الكاميرا الأمامية لسيلفي الحضور.', 'We need the front camera for the check-in selfie.')}
           </Text>
           <Button kind="accent" title={t('اسمح بالكاميرا', 'Allow camera')} onPress={requestPermission} disabled={!permission.canAskAgain} />
           <Link href={{ pathname: '/scan', params: { kind: 'in' } }} replace asChild>
             <Pressable accessibilityRole="link">
               <Text v="label" center style={{ color: '#5EEAD4', textDecorationLine: 'underline' }}>
-                {t('ابصم بـQR بداله', 'Use the QR code instead')}
+                {t('سجّل بـQR بدلًا من ذلك', 'Use the QR code instead')}
               </Text>
             </Pressable>
           </Link>
@@ -116,7 +116,7 @@ export default function Selfie() {
       ) : (
         <View style={{ flex: 1, padding: space[4], gap: space[4] }}>
           <Text v="caption" center style={{ color: '#9AA8BD' }}>
-            {t('خلّي وشّك جوّه الدايرة ودوس تحت. بيشوفها مديرك والموارد البشرية بس، وبتتمسح بعد 90 يوم.', 'Keep your face inside the circle and tap below. Only your manager and HR see it; it is deleted after 90 days.')}
+            {t('اجعل وجهك داخل الدائرة واضغط بالأسفل. يراها مديرك والموارد البشرية فقط، وتُحذف بعد 90 يومًا.', 'Keep your face inside the circle and tap below. Only your manager and HR see it; it is deleted after 90 days.')}
           </Text>
           <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden' }}>
             <CameraView ref={camera} style={{ flex: 1 }} facing="front" mirror onCameraReady={() => setReady(true)} />

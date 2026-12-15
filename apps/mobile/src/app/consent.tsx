@@ -42,18 +42,18 @@ export default function Consent() {
   const points: Array<{ icon: IconName; title: string; body: string }> = [
     {
       icon: 'pin',
-      title: t('موقعك لحظة البصمة بس', 'Your location only when you punch'),
-      body: t('مش بنتابع مكانك طول اليوم. بنشوف الموقع مرة وقت ما تدوس «سجّل حضورك».', 'We do not track you during the day. We read your location once, when you tap “Check in”.'),
+      title: t('موقعك لحظة البصمة فقط', 'Your location only when you punch'),
+      body: t('لا نتابع موقعك طوال اليوم. نرى الموقع مرة واحدة عند الضغط على «سجّل حضورك».', 'We do not track you during the day. We read your location once, when you tap “Check in”.'),
     },
     {
       icon: 'camera',
       title: t('سيلفي مع البصمة', 'A selfie with each check-in'),
-      body: t('بيشوفها مديرك والموارد البشرية بس، وبتتمسح لوحدها بعد 90 يوم.', 'Only your manager and HR can see it, and it is deleted automatically after 90 days.'),
+      body: t('يراها مديرك والموارد البشرية فقط، وتُحذف تلقائيًا بعد 90 يومًا.', 'Only your manager and HR can see it, and it is deleted automatically after 90 days.'),
     },
     {
       icon: 'shield',
       title: t('بياناتك من حقك', 'Your data is yours'),
-      body: t('تقدر تطلب نسخة من بياناتك أو تصحيحها، وتغيّر ردّك هنا من «حسابي» في أي وقت.', 'You can ask for a copy of your data or a correction, and change this answer from “My account” at any time.'),
+      body: t('يمكنك طلب نسخة من بياناتك أو تصحيحها، وتغيير ردّك هنا من «حسابي» في أي وقت.', 'You can ask for a copy of your data or a correction, and change this answer from “My account” at any time.'),
     },
   ];
 
@@ -70,7 +70,7 @@ export default function Consent() {
             <Text v="h1">{t('موافقة الموقع والسيلفي قبل أول بصمة', 'Location and selfie consent')}</Text>
             <Text v="body" style={{ color: c.muted }}>
               {t(
-                `${company?.name ?? 'شركتك'} بتستخدم بصمة عشان تسجّل حضورك. محتاجين موافقتك على الحاجات دي:`,
+                `${company?.name ?? 'شركتك'} تستخدم بصمة لتسجيل حضورك. نحتاج موافقتك على ما يلي:`,
                 `${company?.name ?? 'Your company'} uses Basma to record attendance. We need your consent to the following:`,
               )}
             </Text>
@@ -99,7 +99,7 @@ export default function Consent() {
             text={
               current.granted
                 ? t(`وافقت يوم ${date(current.decidedAt)}.`, `You agreed on ${date(current.decidedAt)}.`)
-                : t(`رفضت يوم ${date(current.decidedAt)}، فبتبصم بـQR بس.`, `You declined on ${date(current.decidedAt)}, so you check in by QR only.`)
+                : t(`رفضت يوم ${date(current.decidedAt)}، لذلك تسجّل حضورك بـQR فقط.`, `You declined on ${date(current.decidedAt)}, so you check in by QR only.`)
             }
           />
         ) : null}
@@ -108,7 +108,7 @@ export default function Consent() {
         <View style={{ flex: 1 }} />
         <View style={{ gap: space[2] }}>
           <Button kind="primary" title={t('موافق', 'I agree')} busy={busy === 'yes'} disabled={!!busy} onPress={() => void answer(true)} />
-          <Button kind="secondary" title={t('مش موافق على السيلفي · ابصم بـQR بس', 'No selfie · check in by QR only')} busy={busy === 'no'} disabled={!!busy} onPress={() => void answer(false)} />
+          <Button kind="secondary" title={t('لا أوافق على السيلفي · التسجيل بـQR فقط', 'No selfie · check in by QR only')} busy={busy === 'no'} disabled={!!busy} onPress={() => void answer(false)} />
         </View>
       </ScrollView>
     </SafeAreaView>

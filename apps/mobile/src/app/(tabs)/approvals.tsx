@@ -42,7 +42,7 @@ export default function Approvals() {
     <Screen onRefresh={reload}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text v="h2">{t('الموافقات', 'Approvals')}</Text>
-        {rows.length ? <Badge tone="warning" label={t(`${rows.length} مستني`, `${rows.length} waiting`)} /> : null}
+        {rows.length ? <Badge tone="warning" label={t(`${rows.length} بانتظار القرار`, `${rows.length} waiting`)} /> : null}
       </Row>
       <Row>
         <Pressable style={{ flex: 1 }} accessibilityRole="button" onPress={() => router.push('/team')}>
@@ -66,7 +66,7 @@ export default function Approvals() {
       </Row>
       {error ? <Notice tone="danger" text={error} /> : null}
       {loading ? <Loading /> : null}
-      {data && !rows.length ? <Empty text={t('مفيش حاجة مستنياك. كله تمام.', 'Nothing waiting for you.')} /> : null}
+      {data && !rows.length ? <Empty text={t('لا يوجد ما ينتظرك. كل شيء على ما يرام.', 'Nothing waiting for you.')} /> : null}
       {rows.map((r) => {
         const type = LEAVE_TYPE[r.type];
         const old = Date.now() - Date.parse(r.createdAt) > 2 * 86_400_000;
@@ -80,7 +80,7 @@ export default function Approvals() {
                   {type ? t(`إجازة ${type[0]}`, `${type[1]} leave`) : r.type} · {r.startDate === r.endDate ? date(r.startDate) : `${date(r.startDate)} – ${date(r.endDate)}`} · {r.days} {t('يوم', 'days')}
                 </Text>
               </View>
-              {old ? <Badge tone="danger" label={t('من أكتر من يومين', 'Over 2 days')} /> : null}
+              {old ? <Badge tone="danger" label={t('منذ أكثر من يومين', 'Over 2 days')} /> : null}
               <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} color={c.muted} />
             </Row>
             </Pressable>

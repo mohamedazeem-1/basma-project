@@ -48,13 +48,13 @@ export default function OnboardingScreen() {
     const file = await pickDocument().catch(() => null);
     if (!file) return;
     if (file.size && file.size > MAX_UPLOAD_BYTES) {
-      setMessage({ tone: 'danger', text: t('الملف أكبر من 8 ميجا.', 'The file is larger than 8 MB.') });
+      setMessage({ tone: 'danger', text: t('الملف أكبر من 8 ميجابايت.', 'The file is larger than 8 MB.') });
       return;
     }
     setBusy(task.id);
     try {
       await api.upload('/documents/me', formWith({ kind: task.code.slice(4) as DocumentKind }, 'file', file));
-      setMessage({ tone: 'success', text: t('اترفع. الموارد البشرية هتراجعه.', 'Uploaded. HR will review it.') });
+      setMessage({ tone: 'success', text: t('تم الرفع. ستراجعه الموارد البشرية.', 'Uploaded. HR will review it.') });
       await reload();
     } catch (err) {
       setMessage({ tone: 'danger', text: errorText(err, t) });
@@ -70,7 +70,7 @@ export default function OnboardingScreen() {
       await reload();
     } catch (err) {
       const text = errorText(err, t);
-      if (Platform.OS !== 'web') Alert.alert(t('ماتسجلش', 'Not saved'), text);
+      if (Platform.OS !== 'web') Alert.alert(t('لم يُسجَّل', 'Not saved'), text);
       setMessage({ tone: 'danger', text });
     } finally {
       setBusy(null);
@@ -81,16 +81,16 @@ export default function OnboardingScreen() {
     <Screen onRefresh={reload}>
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !o?.tasks.length ? <Empty text={t('مفيش قايمة تعيين ليك.', 'You have no onboarding checklist.')} /> : null}
+      {data && !o?.tasks.length ? <Empty text={t('لا توجد قائمة تعيين لك.', 'You have no onboarding checklist.')} /> : null}
 
       {o && o.tasks.length ? (
         <>
           <View style={{ backgroundColor: c.brandBlock, borderRadius: radius.lg, padding: space[4], gap: space[2] }}>
             <Text v="h3" style={{ color: '#FFFFFF' }}>
-              {t(`أهلًا بيك في ${company?.name ?? ''}`, `Welcome to ${company?.nameEn || company?.name || ''}`)}
+              {t(`مرحبًا بك في ${company?.name ?? ''}`, `Welcome to ${company?.nameEn || company?.name || ''}`)}
             </Text>
             <Text v="caption" style={{ color: '#C9D3E3' }}>
-              {t(`خلّصت ${done} من ${tasks.length}`, `${done} of ${tasks.length} done`)}
+              {t(`أنهيت ${done} من ${tasks.length}`, `${done} of ${tasks.length} done`)}
             </Text>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
               <GrowBar fraction={tasks.length ? done / tasks.length : 0} color={c.brandTeal} />
@@ -111,7 +111,7 @@ export default function OnboardingScreen() {
 
           <Card>
             <Text v="h3">{t('ارفع مستنداتك', 'Upload your documents')}</Text>
-            <Text v="caption">{t('PDF أو صورة واضحة، لحد 8 ميجا.', 'A PDF or a clear photo, up to 8 MB.')}</Text>
+            <Text v="caption">{t('PDF أو صورة واضحة، حتى 8 ميجابايت.', 'A PDF or a clear photo, up to 8 MB.')}</Text>
             {tasks
               .filter((x) => x.phase === 'documents')
               .map((x) => {
@@ -125,16 +125,16 @@ export default function OnboardingScreen() {
                         {x.dueDate && !x.doneAt ? <Text v="caption">{t(`مطلوب قبل ${date(x.dueDate)}`, `Due by ${date(x.dueDate)}`)}</Text> : null}
                       </View>
                       {status === 'approved' ? (
-                        <Badge tone="success" label={t('اتراجع', 'Accepted')} />
+                        <Badge tone="success" label={t('تمت المراجعة', 'Accepted')} />
                       ) : status === 'pending' ? (
-                        <Badge tone="warning" label={t('مستني المراجعة', 'In review')} />
+                        <Badge tone="warning" label={t('بانتظار المراجعة', 'In review')} />
                       ) : status === 'rejected' ? (
-                        <Badge tone="danger" label={t('محتاج يترفع تاني', 'Upload again')} />
+                        <Badge tone="danger" label={t('يحتاج إلى إعادة رفع', 'Upload again')} />
                       ) : null}
                     </Row>
                     {status === 'rejected' && doc?.reviewNote ? <Notice tone="danger" text={doc.reviewNote} /> : null}
                     {status !== 'approved' && status !== 'pending' ? (
-                      <Button kind="secondary" busy={busy === x.id} onPress={() => void upload(x)} icon={<Icon name="upload" color={c.ink} size={18} />} title={t('ارفع', 'Upload')} />
+                      <Button kind="secondary" busy={busy === x.id} onPress={() => void upload(x)} icon={<Icon name="upload" color={c.ink} size={18} />} title={t('رفع', 'Upload')} />
                     ) : null}
                   </View>
                 );
@@ -142,7 +142,7 @@ export default function OnboardingScreen() {
           </Card>
 
           <Card>
-            <Text v="h3">{t('أول أسبوع', 'Your first week')}</Text>
+            <Text v="h3">{t('الأسبوع الأول', 'Your first week')}</Text>
             {tasks
               .filter((x) => x.phase === 'first_week')
               .map((x) => {
@@ -177,7 +177,7 @@ export default function OnboardingScreen() {
                       </Text>
                       <Text v="caption">
                         {x.doneAt
-                          ? t(`اتعمل ${date(x.doneAt)}`, `Done ${date(x.doneAt)}`)
+                          ? t(`تم ${date(x.doneAt)}`, `Done ${date(x.doneAt)}`)
                           : x.owner === 'manager'
                             ? t(`مع مديرك${x.dueDate ? ` · ${date(x.dueDate)}` : ''}`, `With your manager${x.dueDate ? ` · ${date(x.dueDate)}` : ''}`)
                             : x.dueDate

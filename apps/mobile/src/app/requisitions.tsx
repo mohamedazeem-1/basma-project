@@ -10,10 +10,10 @@ import { useSession } from '@/lib/session';
 import { radius, space, useColors } from '@/lib/theme';
 
 const STATUS: Record<Requisition['status'], [string, string, 'warning' | 'success' | 'danger' | 'plain']> = {
-  pending: ['مستني موافقة', 'Waiting', 'warning'],
-  approved: ['اتوافق عليه', 'Approved', 'success'],
-  rejected: ['اترفض', 'Declined', 'danger'],
-  cancelled: ['اتلغى', 'Cancelled', 'plain'],
+  pending: ['بانتظار الموافقة', 'Waiting', 'warning'],
+  approved: ['تمت الموافقة عليه', 'Approved', 'success'],
+  rejected: ['مرفوض', 'Declined', 'danger'],
+  cancelled: ['ملغي', 'Cancelled', 'plain'],
 };
 
 /** Job requisitions: a manager asks for people for the team; owner and HR approve. */
@@ -40,14 +40,14 @@ export default function Requisitions() {
         headcount: Number(headcount) || 1,
         // A replacement names the person on the web; from the phone it is described in the reason.
         reason: 'new',
-        justification: (reason === 'replacement' ? t('بدل موظف: ', 'Replacement: ') : '') + justification.trim(),
+        justification: (reason === 'replacement' ? t('بديل موظف: ', 'Replacement: ') : '') + justification.trim(),
         ...(employee?.departmentId ? { departmentId: employee.departmentId } : {}),
       });
       setTitle('');
       setHeadcount('1');
       setJustification('');
       setOpen(false);
-      setMessage({ tone: 'success', text: t('الطلب وصل للموارد البشرية.', 'Sent to HR.') });
+      setMessage({ tone: 'success', text: t('وصل الطلب إلى الموارد البشرية.', 'Sent to HR.') });
       await reload();
     } catch (err) {
       setMessage({ tone: 'danger', text: errorText(err, t) });
@@ -76,18 +76,18 @@ export default function Requisitions() {
           <Text v="h3">{t('طلب احتياج وظيفي', 'Job requisition')}</Text>
           <Field label={t('المسمى الوظيفي', 'Job title')} value={title} onChangeText={setTitle} maxLength={150} />
           <Field label={t('العدد', 'How many')} value={headcount} onChangeText={setHeadcount} keyboardType="number-pad" maxLength={3} />
-          <Chips<'new' | 'replacement'> value={reason} onChange={setReason} options={[['new', t('وظيفة جديدة', 'New position')], ['replacement', t('بدل موظف', 'Replacement')]]} />
+          <Chips<'new' | 'replacement'> value={reason} onChange={setReason} options={[['new', t('وظيفة جديدة', 'New position')], ['replacement', t('بديل موظف', 'Replacement')]]} />
           <Field
-            label={t('ليه محتاجه؟', 'Why is it needed?')}
+            label={t('لماذا تحتاجه؟', 'Why is it needed?')}
             value={justification}
             onChangeText={setJustification}
             multiline
             maxLength={1900}
             style={{ minHeight: 80 }}
-            placeholder={reason === 'replacement' ? t('بدل مين، وإمتى هيسيب', 'Who is leaving, and when') : t('ضغط الشغل، مشروع جديد…', 'Workload, a new project…')}
+            placeholder={reason === 'replacement' ? t('بديلًا عن من، ومتى سيغادر', 'Who is leaving, and when') : t('ضغط العمل، مشروع جديد…', 'Workload, a new project…')}
           />
-          <Text v="caption">{t('المرتب والتفاصيل التانية تقدر تضيفها من الويب.', 'Add the pay range and other details on the web.')}</Text>
-          <Button busy={busy === 'new'} disabled={title.trim().length < 2 || justification.trim().length < 10} onPress={() => void send()} title={t('ابعت الطلب', 'Send')} />
+          <Text v="caption">{t('يمكنك إضافة الراتب والتفاصيل الأخرى من الموقع.', 'Add the pay range and other details on the web.')}</Text>
+          <Button busy={busy === 'new'} disabled={title.trim().length < 2 || justification.trim().length < 10} onPress={() => void send()} title={t('إرسال الطلب', 'Send')} />
         </Card>
       ) : (
         <Button kind="secondary" onPress={() => setOpen(true)} title={t('+ طلب احتياج', '+ New requisition')} />
@@ -100,7 +100,7 @@ export default function Requisitions() {
       ) : null}
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.length ? <Empty text={t('مفيش طلبات.', 'No requisitions yet.')} /> : null}
+      {data && !data.length ? <Empty text={t('لا توجد طلبات.', 'No requisitions yet.')} /> : null}
 
       {data?.map((r, i) => {
         const s = STATUS[r.status];
@@ -124,15 +124,15 @@ export default function Requisitions() {
                 </Text>
               ) : null}
               {r.decisionNote ? <Notice tone={r.status === 'rejected' ? 'danger' : 'accent'} text={r.decisionNote} /> : null}
-              {r.jobId ? <Text v="caption">{t('الوظيفة اتنزلت', 'The job is posted')}{r.hired ? t(` · اتعيّن ${r.hired}`, ` · ${r.hired} hired`) : ''}</Text> : null}
+              {r.jobId ? <Text v="caption">{t('نُشرت الوظيفة', 'The job is posted')}{r.hired ? t(` · اتعيّن ${r.hired}`, ` · ${r.hired} hired`) : ''}</Text> : null}
               {r.status === 'pending' && hr && (r.requestedBy !== user?.id || hasRole('owner')) ? (
                 <Button busy={busy === `${r.id}:approve`} disabled={!!busy} onPress={() => void act(r, 'approve')} title={t('وافق', 'Approve')} />
               ) : null}
-              {r.status === 'pending' && hr ? <Text v="caption">{t('للرفض اكتب السبب من الويب.', 'To decline, give the reason on the web.')}</Text> : null}
+              {r.status === 'pending' && hr ? <Text v="caption">{t('للرفض اكتب السبب من الموقع.', 'To decline, give the reason on the web.')}</Text> : null}
               {r.status === 'pending' && (r.requestedBy === user?.id || hr) ? (
                 <Pressable accessibilityRole="button" onPress={() => void act(r, 'cancel')} hitSlop={8}>
                   <Text v="label" color="danger">
-                    {t('الغي الطلب', 'Cancel request')}
+                    {t('إلغاء الطلب', 'Cancel request')}
                   </Text>
                 </Pressable>
               ) : null}

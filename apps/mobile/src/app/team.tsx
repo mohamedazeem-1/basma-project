@@ -59,7 +59,7 @@ export default function Team() {
       case 'leave':
         return <Badge tone="accent" label={t('إجازة', 'On leave')} />;
       case 'absent':
-        return <Badge tone="danger" label={t('غايب', 'Absent')} />;
+        return <Badge tone="danger" label={t('غائب', 'Absent')} />;
       default:
         return <Badge label={t('راحة', 'Rest day')} />;
     }
@@ -74,24 +74,24 @@ export default function Team() {
   return (
     <Screen onRefresh={reload}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('اليوم اللي قبله', 'Previous day')} onPress={() => setDay(addDays(day, -1))} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('اليوم السابق', 'Previous day')} onPress={() => setDay(addDays(day, -1))} hitSlop={12}>
           <Icon name={prev} color={c.ink} />
         </Pressable>
         <View style={{ alignItems: 'center' }}>
           <Text v="strong" center>
-            {day === today ? t('النهارده', 'Today') : date(day, 'long')}
+            {day === today ? t('اليوم', 'Today') : date(day, 'long')}
           </Text>
           {day !== today ? (
             <Pressable accessibilityRole="button" onPress={() => setDay(today)} hitSlop={8}>
               <Text v="caption" center style={{ color: c.accent }}>
-                {t('ارجع للنهارده', 'Back to today')}
+                {t('العودة إلى اليوم', 'Back to today')}
               </Text>
             </Pressable>
           ) : null}
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('اليوم اللي بعده', 'Next day')}
+          accessibilityLabel={t('اليوم التالي', 'Next day')}
           accessibilityState={{ disabled: day >= today }}
           disabled={day >= today}
           onPress={() => setDay(addDays(day, 1))}
@@ -112,14 +112,14 @@ export default function Team() {
               <Big label={t('حاضر', 'Present')} value={`${data.present}`} sub={t(`من ${data.total}`, `of ${data.total}`)} />
               <Big label={t('متأخر', 'Late')} value={`${data.late}`} tone={data.late ? 'warning' : undefined} />
               <Big label={t('إجازة', 'On leave')} value={`${data.onLeave}`} />
-              <Big label={t('غايب', 'Absent')} value={`${data.absent}`} tone={data.absent ? 'danger' : undefined} />
+              <Big label={t('غائب', 'Absent')} value={`${data.absent}`} tone={data.absent ? 'danger' : undefined} />
             </Row>
           </Card>
         </FadeIn>
       ) : null}
-      {data?.holiday ? <Notice text={t(`النهارده إجازة رسمية: ${data.holiday.nameAr}`, `Public holiday today: ${data.holiday.nameEn}`)} /> : null}
-      {!data?.holiday && data?.restDay ? <Notice text={t('اليوم ده إجازة أسبوعية.', 'This is a weekly rest day.')} /> : null}
-      {data && !members.length ? <Empty text={t('مفيش حد في فريقك لسه.', 'Nobody on your team yet.')} /> : null}
+      {data?.holiday ? <Notice text={t(`اليوم إجازة رسمية: ${data.holiday.nameAr}`, `Public holiday today: ${data.holiday.nameEn}`)} /> : null}
+      {!data?.holiday && data?.restDay ? <Notice text={t('هذا اليوم إجازة أسبوعية.', 'This is a weekly rest day.')} /> : null}
+      {data && !members.length ? <Empty text={t('لا يوجد أحد في فريقك بعد.', 'Nobody on your team yet.')} /> : null}
 
       {members.map((m, i) => (
         <FadeIn key={m.employeeId} delay={Math.min(i, 8) * 40}>
@@ -131,7 +131,7 @@ export default function Team() {
                 <Text v="caption">
                   {t('دخول', 'In')} {m.checkIn ? time(m.checkIn) : '—'}
                   {m.checkOut ? ` · ${t('خروج', 'Out')} ${time(m.checkOut)}` : ''}
-                  {m.withinGeofence === false ? ` · ${t('برّه المكتب', 'outside office')}` : ''}
+                  {m.withinGeofence === false ? ` · ${t('خارج المكتب', 'outside office')}` : ''}
                 </Text>
               </View>
               {badge(m)}
@@ -144,7 +144,7 @@ export default function Team() {
               >
                 <Icon name="phone" size={18} color={c.accent} />
                 <Text v="label" style={{ color: c.accent }}>
-                  {t(`كلّم ${m.fullName.split(' ')[0]}`, `Call ${m.fullName.split(' ')[0]}`)}
+                  {t(`اتصل بـ${m.fullName.split(' ')[0]}`, `Call ${m.fullName.split(' ')[0]}`)}
                 </Text>
               </Pressable>
             ) : null}

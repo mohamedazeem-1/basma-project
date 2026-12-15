@@ -19,7 +19,7 @@ const DOC_KIND: Record<DocumentKind, [string, string]> = {
   photos: ['صور شخصية', 'Photos'],
   bank: ['الحساب البنكي', 'Bank account'],
   contract: ['العقد', 'Contract'],
-  other: ['مستند تاني', 'Other'],
+  other: ['مستند آخر', 'Other'],
 };
 
 const UPLOADABLE: DocumentKind[] = ['national_id', 'qualification', 'criminal_record', 'military', 'birth', 'photos', 'bank', 'other'];
@@ -39,13 +39,13 @@ export default function Documents() {
     const file = await pickDocument().catch(() => null);
     if (!file) return;
     if (file.size && file.size > MAX_UPLOAD_BYTES) {
-      setMessage({ tone: 'danger', text: t('الملف أكبر من 8 ميجا.', 'The file is larger than 8 MB.') });
+      setMessage({ tone: 'danger', text: t('الملف أكبر من 8 ميجابايت.', 'The file is larger than 8 MB.') });
       return;
     }
     setBusy(true);
     try {
       await api.upload('/documents/me', formWith({ kind }, 'file', file));
-      setMessage({ tone: 'success', text: t('اترفع. الموارد البشرية هتراجعه.', 'Uploaded. HR will review it.') });
+      setMessage({ tone: 'success', text: t('تم الرفع. ستراجعه الموارد البشرية.', 'Uploaded. HR will review it.') });
       await reload();
     } catch (err) {
       setMessage({ tone: 'danger', text: errorText(err, t) });
@@ -68,8 +68,8 @@ export default function Documents() {
       <Card>
         <Text v="h3">{t('ارفع مستند', 'Upload a document')}</Text>
         <Chips<DocumentKind> value={kind} onChange={setKind} options={UPLOADABLE.map((k) => [k, label(k)] as [DocumentKind, string])} />
-        <Button busy={busy} onPress={() => void upload()} icon={<Icon name="upload" color={c.onPrimary} size={18} />} title={t(`اختار ملف ${label(kind)}`, `Choose the ${label(kind).toLowerCase()} file`)} />
-        <Text v="caption">{t('PDF أو JPG أو PNG، لحد 8 ميجا. الموارد البشرية بس اللي بتشوف مستنداتك.', 'PDF, JPG or PNG, up to 8 MB. Only HR sees your documents.')}</Text>
+        <Button busy={busy} onPress={() => void upload()} icon={<Icon name="upload" color={c.onPrimary} size={18} />} title={t(`اختر ملف ${label(kind)}`, `Choose the ${label(kind).toLowerCase()} file`)} />
+        <Text v="caption">{t('PDF أو JPG أو PNG، حتى 8 ميجابايت. الموارد البشرية فقط ترى مستنداتك.', 'PDF, JPG or PNG, up to 8 MB. Only HR sees your documents.')}</Text>
       </Card>
 
       {message ? (
@@ -81,7 +81,7 @@ export default function Documents() {
       <Text v="h3">{t('ملفي', 'My file')}</Text>
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.length ? <Empty text={t('لسه مارفعتش مستندات.', 'No documents yet.')} /> : null}
+      {data && !data.length ? <Empty text={t('لم ترفع مستندات بعد.', 'No documents yet.')} /> : null}
       {data?.map((d, i) => (
         <FadeIn key={d.id} delay={Math.min(i, 8) * 40}>
           <View style={{ backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1, borderColor: c.line, padding: space[3], gap: space[2] }}>
@@ -95,14 +95,14 @@ export default function Documents() {
               </View>
               <Badge
                 tone={d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'danger' : 'warning'}
-                label={d.status === 'approved' ? t('اتراجع', 'Accepted') : d.status === 'rejected' ? t('اترفض', 'Rejected') : t('مستني المراجعة', 'In review')}
+                label={d.status === 'approved' ? t('تمت المراجعة', 'Accepted') : d.status === 'rejected' ? t('مرفوض', 'Rejected') : t('بانتظار المراجعة', 'In review')}
               />
             </Row>
             {d.status === 'rejected' && d.reviewNote ? <Notice tone="danger" text={d.reviewNote} /> : null}
             {d.status === 'pending' ? (
               <Pressable accessibilityRole="button" onPress={() => void remove(d)} hitSlop={8}>
                 <Text v="label" color="danger">
-                  {t('امسحه', 'Remove')}
+                  {t('حذف', 'Remove')}
                 </Text>
               </Pressable>
             ) : null}

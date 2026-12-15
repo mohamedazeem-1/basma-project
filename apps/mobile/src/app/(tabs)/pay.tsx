@@ -48,14 +48,14 @@ export default function Pay() {
       <Text v="h2">{t('راتبي', 'My pay')}</Text>
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.length ? <Empty text={t('لسه مفيش قسائم. القسيمة بتظهر هنا بعد ما الشركة تعتمد كشف رواتب الشهر.', 'No payslips yet. A payslip appears here once the company approves the month.')} /> : null}
+      {data && !data.length ? <Empty text={t('لا توجد قسائم بعد. تظهر القسيمة هنا بعد أن تعتمد الشركة كشف رواتب الشهر.', 'No payslips yet. A payslip appears here once the company approves the month.')} /> : null}
       {data && data.length > 1 ? <Chips value={runId ?? ''} onChange={setRunId} options={data.slice(0, 6).map((s) => [s.runId, date(s.period, 'month')] as [string, string])} /> : null}
 
       {slip ? (
         <>
           <View style={{ backgroundColor: c.brandBlock, borderRadius: radius.lg, padding: space[4], gap: 4 }}>
             <Text v="caption" style={{ color: '#C9D3E3' }}>
-              {t(`صافي مرتبك · ${date(slip.period, 'month')}`, `Your net pay · ${date(slip.period, 'month')}`)}
+              {t(`صافي راتبك · ${date(slip.period, 'month')}`, `Your net pay · ${date(slip.period, 'month')}`)}
             </Text>
             <Text v="h1" style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>
               {money(slip.net)} <Text v="caption" style={{ color: '#C9D3E3' }}>{t('ج.م', 'EGP')}</Text>
@@ -84,12 +84,12 @@ export default function Pay() {
 
           <Notice
             text={t(
-              `الشركة كمان بتدفع عنك ${money(slip.employerInsurance)} ج تأمينات على أجر اشتراك ${money(slip.insurableWage)} ج. ده مش بيتخصم من مرتبك.`,
+              `تدفع الشركة أيضًا عنك ${money(slip.employerInsurance)} ج تأمينات على أجر اشتراك ${money(slip.insurableWage)} ج. هذا المبلغ لا يُخصم من راتبك.`,
               `Your company also pays ${money(slip.employerInsurance)} EGP social insurance for you on an insurable wage of ${money(slip.insurableWage)} EGP. This is not deducted from your pay.`,
             )}
           />
           {pdfError ? <Notice tone="danger" text={pdfError} /> : null}
-          <Button kind="secondary" busy={pdfBusy} onPress={() => void pdf(slip)} icon={<Icon name="download" color={c.ink} size={18} />} title={t('نزّل القسيمة PDF', 'Download PDF')} />
+          <Button kind="secondary" busy={pdfBusy} onPress={() => void pdf(slip)} icon={<Icon name="download" color={c.ink} size={18} />} title={t('تنزيل القسيمة PDF', 'Download PDF')} />
         </>
       ) : null}
     </Screen>

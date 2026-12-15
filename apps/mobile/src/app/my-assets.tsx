@@ -11,9 +11,9 @@ import { radius, space, useColors } from '@/lib/theme';
 const CATEGORY: Record<AssetHolding['category'], [string, string]> = {
   laptop: ['لابتوب', 'Laptop'],
   phone: ['موبايل', 'Phone'],
-  car: ['عربية', 'Car'],
+  car: ['سيارة', 'Car'],
   keys: ['مفاتيح', 'Keys'],
-  sim: ['خط', 'SIM card'],
+  sim: ['شريحة اتصال', 'SIM card'],
   tools: ['أدوات', 'Tools'],
   other: ['أخرى', 'Other'],
 };
@@ -31,7 +31,7 @@ export default function MyAssets() {
     setMessage(null);
     try {
       await api.post(`/assets/assignments/${h.assignmentId}/acknowledge`);
-      setMessage({ tone: 'success', text: t('اتسجّل إنك استلمتها.', 'Receipt confirmed.') });
+      setMessage({ tone: 'success', text: t('تم تسجيل استلامك لها.', 'Receipt confirmed.') });
       await reload();
     } catch (err) {
       setMessage({ tone: 'danger', text: errorText(err, t) });
@@ -52,7 +52,7 @@ export default function MyAssets() {
       ) : null}
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !held.length ? <Empty text={t('مفيش عهدة معاك دلوقتي.', 'You are not holding any company assets.')} /> : null}
+      {data && !held.length ? <Empty text={t('لا توجد عهدة معك حاليًا.', 'You are not holding any company assets.')} /> : null}
 
       {held.map((h, i) => (
         <FadeIn key={h.assignmentId} delay={Math.min(i, 8) * 40}>
@@ -65,24 +65,24 @@ export default function MyAssets() {
                 </Text>
                 {h.conditionOut ? <Text v="caption">{t('الحالة وقت التسليم: ', 'Condition at hand-over: ') + h.conditionOut}</Text> : null}
               </View>
-              {h.acknowledgedAt ? <Badge tone="success" label={t('أكّدت الاستلام', 'Confirmed')} /> : <Badge tone="warning" label={t('مستني تأكيدك', 'Please confirm')} />}
+              {h.acknowledgedAt ? <Badge tone="success" label={t('أكّدت الاستلام', 'Confirmed')} /> : <Badge tone="warning" label={t('بانتظار تأكيدك', 'Please confirm')} />}
             </Row>
             {!h.acknowledgedAt ? (
               <>
                 <Text v="caption">
                   {t(
-                    'بالتأكيد إنت بتقر إنك استلمت العهدة دي بالحالة المكتوبة وهتحافظ عليها وترجّعها لما الشركة تطلبها أو لما تسيب الشغل.',
+                    'بالتأكيد تُقر بأنك استلمت هذه العهدة بالحالة المكتوبة، وستحافظ عليها وتعيدها عندما تطلبها الشركة أو عند ترك العمل.',
                     'By confirming, you acknowledge receiving this item in the stated condition, and agree to look after it and return it when asked or when you leave.',
                   )}
                 </Text>
-                <Button busy={busy === h.assignmentId} onPress={() => void acknowledge(h)} title={t('أكّد إني استلمتها', 'I confirm I received it')} />
+                <Button busy={busy === h.assignmentId} onPress={() => void acknowledge(h)} title={t('أؤكد أنني استلمتها', 'I confirm I received it')} />
               </>
             ) : null}
           </View>
         </FadeIn>
       ))}
 
-      {returned.length ? <Text v="h3">{t('رجّعتها قبل كده', 'Returned')}</Text> : null}
+      {returned.length ? <Text v="h3">{t('أُعيدت من قبل', 'Returned')}</Text> : null}
       {returned.map((h) => (
         <Row key={h.assignmentId} style={{ paddingVertical: space[2] }}>
           <View style={{ flex: 1 }}>

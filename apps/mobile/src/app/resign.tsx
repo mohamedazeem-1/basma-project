@@ -43,13 +43,13 @@ export default function Resign() {
       return;
     }
     Alert.alert(q, body, [
-      { text: t('لأ', 'No'), style: 'cancel' },
-      { text: t('أيوه', 'Yes'), style: 'destructive', onPress: ok },
+      { text: t('لا', 'No'), style: 'cancel' },
+      { text: t('نعم', 'Yes'), style: 'destructive', onPress: ok },
     ]);
   }
 
   function submit() {
-    confirm(t('تبعت الاستقالة؟', 'Send your resignation?'), t(`آخر يوم: ${date(lastDay, 'long')}`, `Last day: ${date(lastDay, 'long')}`), async () => {
+    confirm(t('إرسال الاستقالة؟', 'Send your resignation?'), t(`آخر يوم: ${date(lastDay, 'long')}`, `Last day: ${date(lastDay, 'long')}`), async () => {
       setBusy(true);
       setError(null);
       try {
@@ -64,7 +64,7 @@ export default function Resign() {
   }
 
   function withdraw(r: Resignation) {
-    confirm(t('تسحب الاستقالة؟', 'Withdraw your resignation?'), t('مديرك والموارد البشرية هيعرفوا.', 'Your manager and HR will be told.'), async () => {
+    confirm(t('سحب الاستقالة؟', 'Withdraw your resignation?'), t('سيعلم مديرك والموارد البشرية.', 'Your manager and HR will be told.'), async () => {
       setBusy(true);
       try {
         await api.post(`/resignations/${r.id}/withdraw`);
@@ -93,18 +93,18 @@ export default function Resign() {
           <Card style={{ gap: space[2] }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text v="h3">{t('استقالتك', 'Your resignation')}</Text>
-              <Badge tone={pending ? 'warning' : 'success'} label={pending ? t('مستنية الموارد البشرية', 'With HR') : t('اتقبلت', 'Accepted')} />
+              <Badge tone={pending ? 'warning' : 'success'} label={pending ? t('بانتظار الموارد البشرية', 'With HR') : t('مقبولة', 'Accepted')} />
             </Row>
             <KV label={t('آخر يوم عمل', 'Last working day')} value={date(current.lastDay, 'long')} />
-            <KV label={t('اتبعتت', 'Sent')} value={date(current.createdAt)} />
+            <KV label={t('مُرسلة', 'Sent')} value={date(current.createdAt)} />
             {current.note ? <Text v="caption">{current.note}</Text> : null}
           </Card>
         </PopIn>
         <Notice
           text={
             pending
-              ? t('تقدر تسحبها طول ما الموارد البشرية لسه ماقبلتهاش.', 'You can withdraw it until HR accepts it.')
-              : t('الموارد البشرية هتتواصل معاك بخصوص المستحقات وتسليم العهدة.', 'HR will contact you about your final pay and returning equipment.')
+              ? t('يمكنك سحبها ما دامت الموارد البشرية لم تقبلها بعد.', 'You can withdraw it until HR accepts it.')
+              : t('ستتواصل معك الموارد البشرية بخصوص المستحقات وتسليم العهدة.', 'HR will contact you about your final pay and returning equipment.')
           }
         />
         {error ? <Notice tone="danger" text={error} /> : null}
@@ -115,7 +115,7 @@ export default function Resign() {
 
   return (
     <Screen>
-      <Notice text={t('الطلب هيروح لمديرك المباشر وبعدين للموارد البشرية. تقدر تسحبه طول ما لسه محدش وافق عليه.', 'It goes to your manager and then HR. You can withdraw it until it is accepted.')} />
+      <Notice text={t('سيذهب الطلب إلى مديرك المباشر ثم إلى الموارد البشرية. يمكنك سحبه ما دام لم يوافق عليه أحد بعد.', 'It goes to your manager and then HR. You can withdraw it until it is accepted.')} />
 
       <Card>
         <Text v="label">{t('آخر يوم عمل متوقع', 'Proposed last working day')}</Text>
@@ -139,7 +139,7 @@ export default function Resign() {
             </Text>
           </Pressable>
         </Row>
-        <Text v="caption">{t('مدة الإخطار في عقدك. الموارد البشرية هتأكد التاريخ.', 'Your contract sets the notice period. HR will confirm the date.')}</Text>
+        <Text v="caption">{t('مدة الإخطار في عقدك. ستؤكد الموارد البشرية التاريخ.', 'Your contract sets the notice period. HR will confirm the date.')}</Text>
       </Card>
 
       <Text v="label">{t('سبب الاستقالة (اختياري)', 'Reason (optional)')}</Text>
@@ -150,7 +150,7 @@ export default function Resign() {
           ['better_offer', t('فرصة أفضل', 'Better offer')],
           ['personal', t('ظروف شخصية', 'Personal')],
           ['travel_study', t('سفر أو دراسة', 'Travel or study')],
-          ['other', t('سبب تاني', 'Other')],
+          ['other', t('سبب آخر', 'Other')],
         ]}
       />
       <Field label={t('كلمة لمديرك (اختياري)', 'A note for your manager (optional)')} value={note} onChangeText={setNote} multiline maxLength={1000} style={{ minHeight: 80 }} />
@@ -158,13 +158,13 @@ export default function Resign() {
       {data?.balance ? (
         <Card>
           <Text v="h3">{t('تقدير مستحقاتك', 'Your final pay, roughly')}</Text>
-          <KV label={t('رصيد إجازات هيتصرف مقابله', 'Leave days paid out')} value={t(`${data.balance.available} يوم`, `${data.balance.available} days`)} />
-          <Text v="caption">{t('الرقم النهائي بيتحسب بعد موافقة الموارد البشرية.', 'The final figure is worked out after HR accepts.')}</Text>
+          <KV label={t('رصيد إجازات سيُصرف مقابله', 'Leave days paid out')} value={t(`${data.balance.available} يوم`, `${data.balance.available} days`)} />
+          <Text v="caption">{t('يُحسب الرقم النهائي بعد موافقة الموارد البشرية.', 'The final figure is worked out after HR accepts.')}</Text>
         </Card>
       ) : null}
 
       {error ? <Notice tone="danger" text={error} /> : null}
-      <Button kind="danger" busy={busy} onPress={submit} title={t('ابعت الاستقالة', 'Send resignation')} />
+      <Button kind="danger" busy={busy} onPress={submit} title={t('إرسال الاستقالة', 'Send resignation')} />
       <Button kind="secondary" onPress={() => router.back()} title={t('رجوع', 'Back')} />
     </Screen>
   );

@@ -67,7 +67,7 @@ export default function TeamLeaves() {
       />
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
       {loading && !data ? <Loading /> : null}
-      {data && !total ? <Empty text={t('مفيش حد في فريقك لسه.', 'Nobody on your team yet.')} /> : null}
+      {data && !total ? <Empty text={t('لا يوجد أحد في فريقك بعد.', 'Nobody on your team yet.')} /> : null}
 
       {data && total ? (
         <FadeIn key={start}>
@@ -102,7 +102,7 @@ export default function TeamLeaves() {
                           key={d}
                           disabled={!l}
                           onPress={() => l && router.push({ pathname: '/leave-request/[id]', params: { id: l.id } })}
-                          accessibilityLabel={l ? `${m.fullName} · ${date(d)} · ${l.status === 'pending' ? t('مستني الموافقة', 'pending') : t('إجازة', 'on leave')}` : undefined}
+                          accessibilityLabel={l ? `${m.fullName} · ${date(d)} · ${l.status === 'pending' ? t('بانتظار الموافقة', 'pending') : t('إجازة', 'on leave')}` : undefined}
                           style={{
                             width: 36,
                             height: 28,
@@ -121,7 +121,7 @@ export default function TeamLeaves() {
             </ScrollView>
             <Row style={{ gap: space[4], marginTop: space[2], paddingHorizontal: space[2] }}>
               <Legend color={c.accent} label={t('إجازة', 'On leave')} />
-              <Legend color={c.warningSoft} border={c.warning} label={t('مستني موافقتك', 'Waiting for you')} />
+              <Legend color={c.warningSoft} border={c.warning} label={t('بانتظار موافقتك', 'Waiting for you')} />
             </Row>
           </Card>
         </FadeIn>
@@ -131,7 +131,7 @@ export default function TeamLeaves() {
         <Notice
           tone="warning"
           text={t(
-            `${busy.map((d) => date(d, 'weekday')).join(' و')}: فيه ${Math.max(...busy.map(offCount))} من ${total} في إجازة. اتأكد إن الشغل مغطّى.`,
+            `${busy.map((d) => date(d, 'weekday')).join(' و')}: يوجد ${Math.max(...busy.map(offCount))} من ${total} في إجازة. تأكد من تغطية العمل.`,
             `${busy.map((d) => date(d, 'weekday')).join(', ')}: up to ${Math.max(...busy.map(offCount))} of ${total} are off. Make sure the work is covered.`,
           )}
         />
@@ -156,7 +156,7 @@ export default function TeamLeaves() {
           ))}
         </View>
       ) : data && total ? (
-        <Empty text={t('مفيش إجازات في الأسبوع ده.', 'No leave this week.')} />
+        <Empty text={t('لا توجد إجازات في هذا الأسبوع.', 'No leave this week.')} />
       ) : null}
     </Screen>
   );

@@ -44,11 +44,11 @@ export default function AttendanceHistory() {
     <Screen onRefresh={reload}>
       <Text v="h2">{t('سجل الحضور', 'Attendance history')}</Text>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('الشهر اللي فات', 'Previous month')} onPress={() => shift(-1)} hitSlop={10} >
+        <Pressable accessibilityRole="button" accessibilityLabel={t('الشهر السابق', 'Previous month')} onPress={() => shift(-1)} hitSlop={10} >
           <Icon name={rtl ? "chevronRight" : "chevronLeft"} color={c.ink} />
         </Pressable>
         <Text v="h3">{date(month, 'month')}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('الشهر اللي بعده', 'Next month')} onPress={() => shift(1)} hitSlop={10} disabled={month >= thisMonth} style={{ opacity: month >= thisMonth ? 0.3 : 1 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('الشهر التالي', 'Next month')} onPress={() => shift(1)} hitSlop={10} disabled={month >= thisMonth} style={{ opacity: month >= thisMonth ? 0.3 : 1 }}>
           <Icon name={rtl ? "chevronLeft" : "chevronRight"} color={c.ink} />
         </Pressable>
       </Row>
@@ -81,7 +81,7 @@ export default function AttendanceHistory() {
               {r.lateMinutes > 0 ? (
                 <Badge tone="warning" label={t(`متأخر ${r.lateMinutes} د`, `Late ${r.lateMinutes} min`)} />
               ) : r.withinGeofence === false ? (
-                <Badge tone="warning" label={t('برّه المكتب', 'Off-site')} />
+                <Badge tone="warning" label={t('خارج المكتب', 'Off-site')} />
               ) : (
                 <Badge tone="success" label={t('في الموعد', 'On time')} />
               )}
@@ -89,10 +89,10 @@ export default function AttendanceHistory() {
           ))}
         </Card>
       ) : (
-        <Empty text={t('مفيش بصمات في الشهر ده', 'No check-ins this month')} />
+        <Empty text={t('لا توجد بصمات في هذا الشهر', 'No check-ins this month')} />
       )}
       <Text v="caption" center>
-        {t('لو نسيت تبصم، كلّم الموارد البشرية يصححوا اليوم.', 'If you missed a punch, ask HR to correct the day.')}
+        {t('إذا نسيت تسجيل البصمة، تواصل مع الموارد البشرية لتصحيح اليوم.', 'If you missed a punch, ask HR to correct the day.')}
       </Text>
     </Screen>
   );

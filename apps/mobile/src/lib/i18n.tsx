@@ -76,8 +76,8 @@ export const LEAVE_TYPE: Record<string, [string, string]> = {
 };
 
 export const LEAVE_STATUS: Record<string, [string, string, 'warning' | 'success' | 'danger' | 'plain']> = {
-  pending: ['مستني الموافقة', 'Pending', 'warning'],
-  approved: ['اتوافق عليها', 'Approved', 'success'],
-  rejected: ['اترفضت', 'Rejected', 'danger'],
-  cancelled: ['اتلغت', 'Cancelled', 'plain'],
+  pending: ['بانتظار الموافقة', 'Pending', 'warning'],
+  approved: ['تمت الموافقة عليها', 'Approved', 'success'],
+  rejected: ['مرفوضة', 'Rejected', 'danger'],
+  cancelled: ['ملغاة', 'Cancelled', 'plain'],
 };

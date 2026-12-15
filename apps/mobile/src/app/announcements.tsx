@@ -22,7 +22,7 @@ export default function Announcements() {
     <Screen onRefresh={reload}>
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.length ? <Empty text={t('مفيش إعلانات.', 'No announcements yet.')} /> : null}
+      {data && !data.length ? <Empty text={t('لا توجد إعلانات.', 'No announcements yet.')} /> : null}
       {data?.map((a, i) => (
         <FadeIn key={a.id} delay={Math.min(i, 8) * 40}>
           <View

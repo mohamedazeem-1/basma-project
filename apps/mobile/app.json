@@ -48,7 +48,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "بصمة بتستخدم الكاميرا عشان تمسح كود الحضور في الفرع.",
+          "cameraPermission": "تستخدم بصمة الكاميرا لمسح كود الحضور في الفرع.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -56,7 +56,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "بصمة بتشوف موقعك لحظة البصمة بس، عشان تتأكد إنك في المكتب."
+          "locationWhenInUsePermission": "ترى بصمة موقعك لحظة البصمة فقط، للتأكد من أنك في المكتب."
         }
       ],
       "expo-sharing",

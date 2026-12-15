@@ -77,9 +77,9 @@ export default function LeaveNew() {
       />
       <Card>
         <DateStepper label={t('من', 'From')} value={from} onMove={moveFrom} />
-        <DateStepper label={t('لـ', 'To')} value={to} onMove={moveTo} />
+        <DateStepper label={t('إلى', 'To')} value={to} onMove={moveTo} />
         <Text v="caption">
-          {t(`${span} يوم في التقويم. أيام الراحة والإجازات الرسمية مش بتتحسب من رصيدك.`, `${span} calendar day(s). Rest days and public holidays are not taken from your balance.`)}
+          {t(`${span} يوم في التقويم. أيام الراحة والإجازات الرسمية لا تُحسب من رصيدك.`, `${span} calendar day(s). Rest days and public holidays are not taken from your balance.`)}
         </Text>
         {balance && (type === 'annual' || type === 'casual') ? (
           <Text v="strong">{t(`رصيدك المتاح: ${balance.available} يوم`, `Available balance: ${balance.available} days`)}</Text>
@@ -88,18 +88,18 @@ export default function LeaveNew() {
       {type === 'casual' && balance ? (
         <Notice
           text={t(
-            `العارضة بتتخصم من رصيد السنوية. فاضلك ${Math.max(0, balance.casualLimit - balance.casualUsed)} من ${balance.casualLimit} أيام في السنة.`,
+            `تُخصم العارضة من رصيد السنوية. المتبقي لك ${Math.max(0, balance.casualLimit - balance.casualUsed)} من ${balance.casualLimit} أيام في السنة.`,
             `Casual leave comes out of the annual balance. ${Math.max(0, balance.casualLimit - balance.casualUsed)} of ${balance.casualLimit} days left this year.`,
           )}
         />
       ) : null}
-      {type === 'sick' ? <Notice text={t('ابعت الشهادة الطبية للموارد البشرية.', 'Send the medical certificate to HR.')} /> : null}
+      {type === 'sick' ? <Notice text={t('أرسل الشهادة الطبية إلى الموارد البشرية.', 'Send the medical certificate to HR.')} /> : null}
       <Field label={t('ملاحظة', 'Note')} value={reason} onChangeText={setReason} maxLength={500} multiline style={{ minHeight: 80, textAlignVertical: 'top', paddingTop: 12 }} />
       {error ? <Notice tone="danger" text={error} /> : null}
-      <Button title={t('ابعت الطلب', 'Send request')} onPress={submit} busy={busy} />
+      <Button title={t('إرسال الطلب', 'Send request')} onPress={submit} busy={busy} />
       {employee?.managerName ? (
         <Text v="caption" center>
-          {t(`الطلب هيروح لـ${employee.managerName} وبعده للموارد البشرية.`, `The request goes to ${employee.managerName}, then HR.`)}
+          {t(`سيذهب الطلب إلى ${employee.managerName} ثم إلى الموارد البشرية.`, `The request goes to ${employee.managerName}, then HR.`)}
         </Text>
       ) : null}
     </Screen>

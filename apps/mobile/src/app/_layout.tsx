@@ -77,10 +77,10 @@ function Navigator() {
             options={{ presentation: 'modal', headerShown: true, title: t('طلب إجازة', 'Leave request'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }}
           />
           <Stack.Screen name="notifications" options={{ headerShown: true, title: t('الإشعارات', 'Notifications'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
-          <Stack.Screen name="onboarding" options={{ headerShown: true, title: t('أول أسبوع', 'Your first week'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: true, title: t('الأسبوع الأول', 'Your first week'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="documents" options={{ headerShown: true, title: t('مستنداتي', 'My documents'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="letters" options={{ headerShown: true, title: t('الخطابات والشهادات', 'Letters and certificates'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
-          <Stack.Screen name="tasks" options={{ headerShown: true, title: t('تاسكاتي', 'My tasks'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
+          <Stack.Screen name="tasks" options={{ headerShown: true, title: t('مهامي', 'My tasks'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="daily-report" options={{ headerShown: true, title: t('التقرير اليومي', 'Daily report'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="security" options={{ headerShown: true, title: t('الأمان', 'Security'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />
           <Stack.Screen name="reviews" options={{ headerShown: true, title: t('تقييم الأداء', 'Performance reviews'), headerStyle: { backgroundColor: c.card }, headerTintColor: c.ink }} />

@@ -25,7 +25,7 @@ export default function Scan() {
     if (handling.current || outcome) return;
     const token = readQrPayload(data);
     if (!token) {
-      setError(t('ده مش كود الحضور بتاع بصمة.', 'This is not a Basma attendance code.'));
+      setError(t('هذا ليس كود الحضور الخاص ببصمة.', 'This is not a Basma attendance code.'));
       return;
     }
     handling.current = true;
@@ -51,17 +51,17 @@ export default function Scan() {
           <Icon name={offline ? 'wifiOff' : 'check'} size={36} color={offline ? c.warning : c.success} weight={2.2} />
         </View>
         <Text v="h2" center>
-          {offline ? t('اتسجّلت بصمتك وانت من غير نت', 'Saved without internet') : kind === 'in' ? t('اتسجّل حضورك', 'Checked in') : t('اتسجّل انصرافك', 'Checked out')}
+          {offline ? t('سُجّلت بصمتك وأنت بدون إنترنت', 'Saved without internet') : kind === 'in' ? t('تم تسجيل حضورك', 'Checked in') : t('تم تسجيل انصرافك', 'Checked out')}
         </Text>
         <Text v="strong" center>
           {kind === 'in' ? t('حضور', 'In') : t('انصراف', 'Out')} {time(at)}
         </Text>
         {offline ? (
           <Text v="caption" center>
-            {t('البصمة محفوظة على موبايلك بوقتها الحقيقي، وهتتبعت لوحدها أول ما النت يرجع. مش محتاج تعمل حاجة.', 'The punch is saved on your phone with its real time and will be sent when you are back online. Nothing else to do.')}
+            {t('البصمة محفوظة على موبايلك بوقتها الحقيقي، وستُرسل تلقائيًا فور عودة الإنترنت. لا تحتاج إلى فعل شيء.', 'The punch is saved on your phone with its real time and will be sent when you are back online. Nothing else to do.')}
           </Text>
         ) : null}
-        <Button title={t('تمام', 'Done')} onPress={close} />
+        <Button title={t('تم', 'Done')} onPress={close} />
       </SafeAreaView>
     );
   }
@@ -80,12 +80,12 @@ export default function Scan() {
       {!permission ? null : !permission.granted ? (
         <View style={{ flex: 1, padding: space[4], gap: space[4], justifyContent: 'center' }}>
           <Text v="body" center style={{ color: '#E8EEF7' }}>
-            {t('محتاجين الكاميرا عشان تمسح كود الفرع. مش بنصوّر حاجة ولا بنحفظ صور.', 'We need the camera to scan the office code. Nothing is recorded or saved.')}
+            {t('نحتاج الكاميرا لمسح كود الفرع. لا نلتقط أو نحفظ أي صور.', 'We need the camera to scan the office code. Nothing is recorded or saved.')}
           </Text>
           <Button kind="accent" title={t('اسمح بالكاميرا', 'Allow camera')} onPress={requestPermission} disabled={!permission.canAskAgain} />
           {!permission.canAskAgain ? (
             <Text v="caption" center style={{ color: '#9AA8BD' }}>
-              {t('افتح إعدادات الموبايل واسمح لبصمة بالكاميرا.', 'Open your phone settings and allow camera access for Basma.')}
+              {t('افتح إعدادات الموبايل واسمح لبصمة باستخدام الكاميرا.', 'Open your phone settings and allow camera access for Basma.')}
             </Text>
           ) : null}
         </View>
@@ -95,7 +95,7 @@ export default function Scan() {
             {t('امسح كود الفرع', 'Scan the office code')}
           </Text>
           <Text v="caption" center style={{ color: '#9AA8BD' }}>
-            {t('وجّه الكاميرا على الشاشة اللي جنب باب الفرع. الكود بيتغيّر كل 30 ثانية عشان محدش يصوّره ويبصم من بيته.', 'Point the camera at the screen by the office door. The code changes every 30 seconds so nobody can check in from home.')}
+            {t('وجّه الكاميرا إلى الشاشة بجوار باب الفرع. يتغيّر الكود كل 30 ثانية حتى لا يصوّره أحد ويسجّل من بيته.', 'Point the camera at the screen by the office door. The code changes every 30 seconds so nobody can check in from home.')}
           </Text>
           <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 2, borderColor: '#2DD4BF' }}>
             <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={(r) => void onScanned(r.data)} />

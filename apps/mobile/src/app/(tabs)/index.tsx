@@ -86,22 +86,22 @@ export default function Home() {
       const pos = remote ? {} : await currentPosition();
       const r = await punch(kind, { method: 'gps', ...pos });
       if (r.status === 'queued') {
-        setMessage({ tone: 'warning', text: t(`اتسجّلت بصمتك وانت من غير نت (${time(r.at)}). هتتبعت لوحدها أول ما النت يرجع.`, `Saved offline at ${time(r.at)}. It will be sent when you are back online.`) });
+        setMessage({ tone: 'warning', text: t(`سُجّلت بصمتك وأنت بدون إنترنت (${time(r.at)}). ستُرسل تلقائيًا فور عودة الاتصال.`, `Saved offline at ${time(r.at)}. It will be sent when you are back online.`) });
       } else {
         const outside = r.result.record.withinGeofence === false;
         setMessage({
           tone: outside ? 'warning' : 'success',
           text: outside
-            ? t('اتسجّلت، بس انت برّه مكان المكتب. مديرك هيشوف ده.', 'Recorded, but you are outside the office. Your manager will see this.')
+            ? t('تم التسجيل، لكنك خارج مكان المكتب. سيرى مديرك ذلك.', 'Recorded, but you are outside the office. Your manager will see this.')
             : kind === 'in'
-              ? t('اتسجّل حضورك. يومك سعيد!', 'Checked in. Have a good day!')
-              : t('اتسجّل انصرافك. تتعوض!', 'Checked out. See you tomorrow!'),
+              ? t('تم تسجيل حضورك. يومك سعيد!', 'Checked in. Have a good day!')
+              : t('تم تسجيل انصرافك. شكرًا لمجهودك!', 'Checked out. See you tomorrow!'),
         });
       }
       await reload();
     } catch (err) {
       const text = errorText(err, t);
-      if (Platform.OS !== 'web') Alert.alert(t('البصمة ماتسجلتش', 'Not recorded'), text);
+      if (Platform.OS !== 'web') Alert.alert(t('لم تُسجَّل البصمة', 'Not recorded'), text);
       setMessage({ tone: 'danger', text });
     } finally {
       setBusy(false);
@@ -152,7 +152,7 @@ export default function Home() {
             {today?.checkIn ? <Badge tone="accent" label={`${t('دخول', 'In')} ${time(today.checkIn)}`} /> : null}
           </Row>
           {done ? (
-            <Notice tone="success" text={t(`خلّصت يومك: ${time(today?.checkIn)} – ${time(today?.checkOut)}`, `Day done: ${time(today?.checkIn)} – ${time(today?.checkOut)}`)} />
+            <Notice tone="success" text={t(`أنهيت يومك: ${time(today?.checkIn)} – ${time(today?.checkOut)}`, `Day done: ${time(today?.checkIn)} – ${time(today?.checkOut)}`)} />
           ) : (
             // The ring invites the first tap of the day; it stops while busy and after check-in.
             <Pulse color={c.brandTeal} active={kind === 'in' && !busy}>
@@ -168,14 +168,14 @@ export default function Home() {
           <Row style={{ justifyContent: 'space-between' }}>
             {settings ? (
               <Text v="caption" style={{ color: '#C9D3E3' }}>
-                {t(`الدوام من ${hhmm(settings.workStart, lang)} لـ ${hhmm(settings.workEnd, lang)}`, `Hours ${hhmm(settings.workStart, lang)} – ${hhmm(settings.workEnd, lang)}`)}
+                {t(`الدوام من ${hhmm(settings.workStart, lang)} إلى ${hhmm(settings.workEnd, lang)}`, `Hours ${hhmm(settings.workStart, lang)} – ${hhmm(settings.workEnd, lang)}`)}
               </Text>
             ) : null}
             {!done && data && !data.remote ? (
               <Link href={{ pathname: '/scan', params: { kind } }} asChild>
                 <Pressable accessibilityRole="link">
                   <Text v="label" style={{ color: '#5EEAD4', textDecorationLine: 'underline' }}>
-                    {t('مفيش GPS؟ امسح QR', 'No GPS? Scan QR')}
+                    {t('لا يوجد GPS؟ امسح QR', 'No GPS? Scan QR')}
                   </Text>
                 </Pressable>
               </Link>
@@ -207,8 +207,8 @@ export default function Home() {
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <Icon name="list" color={c.accent} />
             <View style={{ flex: 1 }}>
-              <Text v="strong">{t('قايمة أول أسبوع', 'Your first-week checklist')}</Text>
-              <Text v="caption">{t(`خلّصت ${data.onboarding.done} من ${data.onboarding.total}. فيه مستندات محتاجة تترفع.`, `${data.onboarding.done} of ${data.onboarding.total} done. Some documents are still needed.`)}</Text>
+              <Text v="strong">{t('قائمة الأسبوع الأول', 'Your first-week checklist')}</Text>
+              <Text v="caption">{t(`أنهيت ${data.onboarding.done} من ${data.onboarding.total}. توجد مستندات تحتاج إلى رفع.`, `${data.onboarding.done} of ${data.onboarding.total} done. Some documents are still needed.`)}</Text>
             </View>
             <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
           </Card>
@@ -219,8 +219,8 @@ export default function Home() {
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <Icon name="list" color={c.accent} />
             <View style={{ flex: 1 }}>
-              <Text v="strong">{t('تاسكاتي', 'My tasks')}</Text>
-              <Text v="caption">{t('المطلوب منك ووصل لفين', 'What you were asked to do')}</Text>
+              <Text v="strong">{t('مهامي', 'My tasks')}</Text>
+              <Text v="caption">{t('المطلوب منك وإلى أين وصل', 'What you were asked to do')}</Text>
             </View>
             <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
           </Card>
@@ -232,20 +232,20 @@ export default function Home() {
             <Icon name="file" color={c.accent} />
             <View style={{ flex: 1 }}>
               <Text v="strong">{t('التقرير اليومي', 'Daily report')}</Text>
-              <Text v="caption">{t('اكتب عملت إيه النهارده', 'Write what you did today')}</Text>
+              <Text v="caption">{t('اكتب ما أنجزته اليوم', 'Write what you did today')}</Text>
             </View>
             <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} color={c.muted} size={18} />
           </Card>
         </PressScale>
       ) : null}
-      {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل ومستنية النت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
+      {data?.queued ? <Notice tone="warning" text={t(`${data.queued} بصمة محفوظة على الموبايل بانتظار الإنترنت.`, `${data.queued} punch(es) saved on the phone, waiting for a connection.`)} /> : null}
 
       {data?.team ? (
         <PressScale onPress={() => router.push('/team')} accessibilityRole="button" accessibilityLabel={t('حضور الفريق', 'Team attendance')}>
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text v="label" color="muted">
-                {t('فريقك النهارده', 'Your team today')}
+                {t('فريقك اليوم', 'Your team today')}
               </Text>
               <Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} color={c.muted} />
             </Row>
@@ -270,7 +270,7 @@ export default function Home() {
           </PressScale>
           <PressScale style={{ flex: 1 }} onPress={() => router.navigate('/pay')}>
             <Card style={{ flex: 1 }}>
-              <Text v="caption">{data?.slip ? t(`مرتب ${date(data.slip.period, 'month')}`, `${date(data.slip.period, 'month')} pay`) : t('آخر مرتب', 'Last pay')}</Text>
+              <Text v="caption">{data?.slip ? t(`راتب ${date(data.slip.period, 'month')}`, `${date(data.slip.period, 'month')} pay`) : t('آخر راتب', 'Last pay')}</Text>
               <Text v="h2" style={{ fontVariant: ['tabular-nums'] }}>
                 {data?.slip ? money(data.slip.net) : '—'}
               </Text>
@@ -305,7 +305,7 @@ export default function Home() {
               );
             })
           ) : (
-            <Empty text={t('مفيش طلبات لسه', 'No requests yet')} />
+            <Empty text={t('لا توجد طلبات بعد', 'No requests yet')} />
           )}
         </View>
       ) : null}

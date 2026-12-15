@@ -114,7 +114,7 @@ export default function Login() {
     setError(null);
     setResetSent(false);
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setError(t('اكتب إيميلك الأول، وبعدين دوس "نسيت كلمة السر".', 'Type your email first, then tap "Forgot password".'));
+      setError(t('اكتب بريدك الإلكتروني أولًا، ثم اضغط "نسيت كلمة المرور".', 'Type your email first, then tap "Forgot password".'));
       return;
     }
     setBusy(true);
@@ -132,7 +132,7 @@ export default function Login() {
     <FadeIn>
       <Field
         label={t('كود تطبيق المصادقة', 'Authenticator code')}
-        hint={t('حسابك عليه تحقق بخطوتين: اكتب الكود اللي في التطبيق (6 أرقام)', 'Your account uses two-step sign-in: the 6-digit code from your authenticator app')}
+        hint={t('حسابك عليه تحقق بخطوتين: اكتب الكود الظاهر في التطبيق (6 أرقام)', 'Your account uses two-step sign-in: the 6-digit code from your authenticator app')}
         value={totp}
         onChangeText={(v) => setTotp(digits(v).slice(0, 6))}
         keyboardType="number-pad"
@@ -168,7 +168,7 @@ export default function Login() {
           <FadeIn key="phone" style={{ gap: space[4] }}>
             <Field
               label={t('رقم الموبايل', 'Mobile number')}
-              hint={codeSent ? undefined : t('هيوصلك كود تأكيد في رسالة', 'We will text you a code')}
+              hint={codeSent ? undefined : t('سيصلك كود تأكيد في رسالة', 'We will text you a code')}
               value={phone}
               onChangeText={(v) => {
                 setPhone(digits(v).slice(0, 14));
@@ -185,8 +185,8 @@ export default function Login() {
             {codeSent ? (
               <FadeIn style={{ gap: space[2] }}>
                 <Field
-                  label={t('الكود اللي وصلك', 'The code we sent')}
-                  hint={t('6 أرقام، صالح 5 دقايق', '6 digits, valid for 5 minutes')}
+                  label={t('الكود الذي وصلك', 'The code we sent')}
+                  hint={t('6 أرقام، صالح 5 دقائق', '6 digits, valid for 5 minutes')}
                   value={smsCode}
                   onChangeText={(v) => setSmsCode(digits(v).slice(0, 6))}
                   keyboardType="number-pad"
@@ -199,12 +199,12 @@ export default function Login() {
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Pressable accessibilityRole="button" onPress={() => setCodeSent(false)} hitSlop={8}>
                     <Text v="label" style={{ color: c.accent }}>
-                      {t('غيّر الرقم', 'Change number')}
+                      {t('تغيير الرقم', 'Change number')}
                     </Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" disabled={resendIn > 0 || busy} onPress={() => void sendCode()} hitSlop={8}>
                     <Text v="label" style={{ color: resendIn > 0 ? c.muted : c.accent }}>
-                      {resendIn > 0 ? t(`ابعت تاني بعد ${resendIn} ث`, `Resend in ${resendIn}s`) : t('ابعت الكود تاني', 'Resend code')}
+                      {resendIn > 0 ? t(`إعادة الإرسال بعد ${resendIn} ث`, `Resend in ${resendIn}s`) : t('أعد إرسال الكود', 'Resend code')}
                     </Text>
                   </Pressable>
                 </Row>
@@ -215,13 +215,13 @@ export default function Login() {
             {codeSent ? (
               <Button title={t('دخول', 'Sign in')} onPress={() => void submit()} busy={busy} disabled={smsCode.length !== 6 || (needTotp && totp.length !== 6)} />
             ) : (
-              <Button title={t('ابعت الكود', 'Send code')} onPress={() => void sendCode()} busy={busy} disabled={!validPhone(phone)} />
+              <Button title={t('أرسل الكود', 'Send code')} onPress={() => void sendCode()} busy={busy} disabled={!validPhone(phone)} />
             )}
           </FadeIn>
         ) : (
           <FadeIn key="email" style={{ gap: space[4] }}>
             <Field
-              label={t('الإيميل', 'Email')}
+              label={t('البريد الإلكتروني', 'Email')}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -230,20 +230,20 @@ export default function Login() {
               textContentType="username"
               style={{ textAlign: 'left' }}
             />
-            <Field label={t('كلمة السر', 'Password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
+            <Field label={t('كلمة المرور', 'Password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
             {totpField}
             {error ? <Notice tone="danger" text={error} /> : null}
             {resetSent ? (
               <Notice
                 tone="success"
-                text={t('لو الإيميل ده عليه حساب، هيوصلك لينك تختار بيه كلمة سر جديدة. صالح 30 دقيقة. بص في الـ Spam لو مالقيتوش.', 'If this email has an account, a link to choose a new password is on its way. It works for 30 minutes; look in spam if it is not there.')}
+                text={t('إذا كان هذا البريد مسجّلًا لدينا، سيصلك رابط لاختيار كلمة مرور جديدة. صالح 30 دقيقة. راجع مجلد الـ Spam إذا لم تجده.', 'If this email has an account, a link to choose a new password is on its way. It works for 30 minutes; look in spam if it is not there.')}
               />
             ) : null}
             <Button title={t('دخول', 'Sign in')} onPress={() => void submit()} busy={busy} disabled={!email || !password || (needTotp && totp.length !== 6)} />
             {resetOn ? (
               <Pressable accessibilityRole="button" onPress={() => void forgot()} disabled={busy} hitSlop={8} style={{ alignSelf: 'center' }}>
                 <Text v="label" style={{ color: c.accent }}>
-                  {t('نسيت كلمة السر؟', 'Forgot your password?')}
+                  {t('نسيت كلمة المرور؟', 'Forgot your password?')}
                 </Text>
               </Pressable>
             ) : null}
@@ -253,12 +253,12 @@ export default function Login() {
         {phoneOn ? (
           <Pressable accessibilityRole="button" onPress={() => switchMode(mode === 'phone' ? 'email' : 'phone')} hitSlop={8} style={{ alignSelf: 'center' }}>
             <Text v="label" style={{ color: c.accent }}>
-              {mode === 'phone' ? t('ادخل بالإيميل وكلمة السر', 'Sign in with email instead') : t('ادخل برقم الموبايل', 'Sign in with your mobile number')}
+              {mode === 'phone' ? t('الدخول بالبريد الإلكتروني وكلمة المرور', 'Sign in with email instead') : t('الدخول برقم الموبايل', 'Sign in with your mobile number')}
             </Text>
           </Pressable>
         ) : null}
         <Text v="caption" center>
-          {t('شركتك لازم تكون ضافتك الأول. اسأل الموارد البشرية لو مش قادر تدخل.', 'Your company has to add you first. Ask HR if you cannot sign in.')}
+          {t('يجب أن تكون شركتك قد أضافتك أولًا. اسأل الموارد البشرية إذا لم تستطع الدخول.', 'Your company has to add you first. Ask HR if you cannot sign in.')}
         </Text>
         <Pressable accessibilityRole="link" onPress={() => openLegal('privacy')} hitSlop={8} style={{ alignSelf: 'center' }}>
           <Text v="caption" style={{ textDecorationLine: 'underline' }}>{t('سياسة الخصوصية', 'Privacy policy')}</Text>

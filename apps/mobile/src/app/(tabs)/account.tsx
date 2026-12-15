@@ -40,20 +40,20 @@ export default function Account() {
     } catch (err) {
       const msg = errorText(err, t);
       if (Platform.OS === 'web') window.alert(msg);
-      else Alert.alert(t('ماقدرناش نجهّز الملف', 'Could not prepare the file'), msg);
+      else Alert.alert(t('تعذّر تجهيز الملف', 'Could not prepare the file'), msg);
     } finally {
       setExporting(false);
     }
   }
 
   function confirmLogout() {
-    const q = t('تسجّل خروج؟', 'Sign out?');
+    const q = t('تسجيل الخروج؟', 'Sign out?');
     if (Platform.OS === 'web') {
       if (window.confirm(q)) void logout();
       return;
     }
-    Alert.alert(q, t('البصمات اللي لسه ماتبعتتش هتتمسح.', 'Punches not yet sent will be removed.'), [
-      { text: t('لأ', 'No'), style: 'cancel' },
+    Alert.alert(q, t('ستُحذف البصمات التي لم تُرسل بعد.', 'Punches not yet sent will be removed.'), [
+      { text: t('لا', 'No'), style: 'cancel' },
       { text: t('خروج', 'Sign out'), style: 'destructive', onPress: () => void logout() },
     ]);
   }
@@ -85,7 +85,7 @@ export default function Account() {
         {employee ? <Item icon="calendar" label={t('أرصدة الإجازات', 'Leave balances')} onPress={() => router.navigate('/requests')} border /> : null}
         {employee ? <Item icon="file" label={t('مستنداتي', 'My documents')} onPress={() => router.push('/documents')} border /> : null}
         {employee ? <Item icon="inbox" label={t('الخطابات والشهادات', 'Letters and certificates')} onPress={() => router.push('/letters')} border /> : null}
-        {employee ? <Item icon="list" label={t('تاسكاتي', 'My tasks')} onPress={() => router.push('/tasks')} border /> : null}
+        {employee ? <Item icon="list" label={t('مهامي', 'My tasks')} onPress={() => router.push('/tasks')} border /> : null}
         {employee ? <Item icon="file" label={t('التقرير اليومي', 'Daily report')} onPress={() => router.push('/daily-report')} border /> : null}
         {employee ? <Item icon="star" label={t('تقييم الأداء', 'Performance reviews')} onPress={() => router.push('/reviews')} border /> : null}
         {employee ? <Item icon="list" label={t('عهدتي', 'My assets')} onPress={() => router.push('/my-assets')} border /> : null}
@@ -95,13 +95,13 @@ export default function Account() {
           <Item
             icon="download"
             label={t('نسخة من بياناتي', 'A copy of my data')}
-            value={exporting ? t('بنجهّزها…', 'Preparing…') : undefined}
+            value={exporting ? t('جارٍ تجهيزها…', 'Preparing…') : undefined}
             onPress={() => void downloadData()}
             border
           />
         ) : null}
         <Item icon="bell" label={t('الإشعارات', 'Notifications')} onPress={() => router.push('/notifications')} border={!!employee} />
-        <Item icon="shield" label={t('كلمة السر والأمان', 'Password and security')} onPress={() => router.push('/security')} border />
+        <Item icon="shield" label={t('كلمة المرور والأمان', 'Password and security')} onPress={() => router.push('/security')} border />
         <Item icon="globe" label={t('اللغة · Language', 'Language · اللغة')} value={lang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/language')} border />
       </Card>
 

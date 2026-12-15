@@ -10,8 +10,8 @@ import { radius, space, useColors } from '@/lib/theme';
 
 const SCALE: Array<[number, string, string]> = [
   [1, 'ضعيف', 'Poor'],
-  [2, 'محتاج تحسين', 'Needs improvement'],
-  [3, 'كويس', 'Meets expectations'],
+  [2, 'يحتاج تحسين', 'Needs improvement'],
+  [3, 'جيد', 'Meets expectations'],
   [4, 'جيد جدًا', 'Very good'],
   [5, 'ممتاز', 'Excellent'],
 ];
@@ -43,11 +43,11 @@ export default function ReviewsScreen() {
   const scoreText = (s: number | null) => (s == null ? '—' : t(SCALE[Math.min(4, Math.max(0, Math.round(s) - 1))]![1], SCALE[Math.min(4, Math.max(0, Math.round(s) - 1))]![2]));
   const statusOf = (x: PerformanceReview): [string, 'warning' | 'accent' | 'success' | 'plain'] => {
     switch (x.status) {
-      case 'self': return x.cycleStatus === 'open' ? [t('قيّم نفسك', 'Rate yourself'), 'warning'] : [t('الدورة اتقفلت', 'Closed'), 'plain'];
+      case 'self': return x.cycleStatus === 'open' ? [t('قيّم نفسك', 'Rate yourself'), 'warning'] : [t('أُغلقت الدورة', 'Closed'), 'plain'];
       case 'manager': return [t('عند مديرك', 'With your manager'), 'accent'];
-      case 'hr': return [t('بيتراجع', 'Being finalised'), 'accent'];
-      case 'shared': return [t('جاهز، اقراه', 'Ready to read'), 'success'];
-      default: return [t('اطلعت عليه', 'Acknowledged'), 'plain'];
+      case 'hr': return [t('قيد المراجعة', 'Being finalised'), 'accent'];
+      case 'shared': return [t('جاهز، اقرأه', 'Ready to read'), 'success'];
+      default: return [t('اطّلعت عليه', 'Acknowledged'), 'plain'];
     }
   };
 
@@ -68,13 +68,13 @@ export default function ReviewsScreen() {
   const saveSelf = (submit: boolean) =>
     run(submit ? 'send' : 'draft', async () => {
       await api.put(`/reviews/${r!.id}/self`, { ratings: scores, comment: comment.trim(), submit });
-      return submit ? t('تقييمك اتبعت لمديرك.', 'Sent to your manager.') : t('المسودة اتحفظت.', 'Draft saved.');
+      return submit ? t('تم إرسال تقييمك إلى مديرك.', 'Sent to your manager.') : t('تم حفظ المسودة.', 'Draft saved.');
     });
 
   const acknowledge = () =>
     run('ack', async () => {
       await api.post(`/reviews/${r!.id}/acknowledge`, { comment: ack.trim() });
-      return t('شكرًا، مديرك عرف إنك اطلعت عليه.', 'Thanks; your manager knows you read it.');
+      return t('شكرًا، علم مديرك أنك اطّلعت عليه.', 'Thanks; your manager knows you read it.');
     });
 
   if (!r) {
@@ -82,7 +82,7 @@ export default function ReviewsScreen() {
       <Screen onRefresh={list.reload}>
         {list.loading && !list.data ? <Loading /> : null}
         {list.error ? <Notice tone="danger" text={errorText(list.error, t)} /> : null}
-        {list.data && !reviews.length ? <Empty text={t('مفيش تقييمات ليك لحد دلوقتي.', 'No reviews for you yet.')} /> : null}
+        {list.data && !reviews.length ? <Empty text={t('لا توجد تقييمات لك حتى الآن.', 'No reviews for you yet.')} /> : null}
         {reviews.map((x, i) => {
           const [s, tone] = statusOf(x);
           return (
@@ -93,7 +93,7 @@ export default function ReviewsScreen() {
                     <Text v="strong" style={{ flex: 1 }}>{x.cycleName}</Text>
                     <Badge tone={tone} label={s} />
                   </Row>
-                  <Text v="caption">{date(x.periodStart)} – {date(x.periodEnd)} · {t('آخر ميعاد', 'due')} {date(x.dueDate)}</Text>
+                  <Text v="caption">{date(x.periodStart)} – {date(x.periodEnd)} · {t('آخر موعد', 'due')} {date(x.dueDate)}</Text>
                   {x.overall != null ? <Text v="h3">{x.overall} / 5 · {scoreText(x.overall)}</Text> : null}
                 </Card>
               </Pressable>
@@ -122,7 +122,7 @@ export default function ReviewsScreen() {
         </PopIn>
       ) : null}
       {r.status === 'manager' || r.status === 'hr' ? (
-        <Notice text={t('تقييمك لنفسك اتبعت. هتشوف تقييم مديرك لما الـ HR يشاركه.', 'Your self review was sent. You will see your manager’s review once HR shares it.')} />
+        <Notice text={t('تم إرسال تقييمك لنفسك. سترى تقييم مديرك عندما تشاركه الموارد البشرية.', 'Your self review was sent. You will see your manager’s review once HR shares it.')} />
       ) : null}
 
       {r.criteria.map((k) => (
@@ -164,9 +164,9 @@ export default function ReviewsScreen() {
       {canSelf ? (
         <Card>
           <Field label={t('كلمة منك (اختياري)', 'Your comment (optional)')} value={comment} onChangeText={setComment} multiline maxLength={3000} style={{ minHeight: 90 }} />
-          <Button busy={busy === 'send'} disabled={!complete || !!busy} onPress={() => void saveSelf(true)} title={t('ابعت تقييمي', 'Send my review')} />
-          <Button kind="secondary" busy={busy === 'draft'} disabled={!!busy} onPress={() => void saveSelf(false)} title={t('احفظ مسودة', 'Save draft')} />
-          {!complete ? <Text v="caption">{t('قيّم كل المعايير عشان تبعت.', 'Rate every criterion to send.')}</Text> : null}
+          <Button busy={busy === 'send'} disabled={!complete || !!busy} onPress={() => void saveSelf(true)} title={t('إرسال تقييمي', 'Send my review')} />
+          <Button kind="secondary" busy={busy === 'draft'} disabled={!!busy} onPress={() => void saveSelf(false)} title={t('حفظ المسودة', 'Save draft')} />
+          {!complete ? <Text v="caption">{t('قيّم كل المعايير لتتمكن من الإرسال.', 'Rate every criterion to send.')}</Text> : null}
         </Card>
       ) : r.selfComment ? (
         <Card>
@@ -179,8 +179,8 @@ export default function ReviewsScreen() {
         <Card>
           <Text v="strong">{t('رأي مديرك', "Your manager's assessment")}</Text>
           {r.strengths ? <Text v="body">{t('نقاط القوة: ', 'Strengths: ')}{r.strengths}</Text> : null}
-          {r.improvements ? <Text v="body">{t('محتاج تتحسن في: ', 'To improve: ')}{r.improvements}</Text> : null}
-          {r.goals ? <Text v="body">{t('أهداف الفترة الجاية: ', 'Goals: ')}{r.goals}</Text> : null}
+          {r.improvements ? <Text v="body">{t('يحتاج إلى تحسين في: ', 'To improve: ')}{r.improvements}</Text> : null}
+          {r.goals ? <Text v="body">{t('أهداف الفترة القادمة: ', 'Goals: ')}{r.goals}</Text> : null}
           {r.managerComment ? <Text v="body">{r.managerComment}</Text> : null}
         </Card>
       ) : null}
@@ -188,13 +188,13 @@ export default function ReviewsScreen() {
       {r.status === 'shared' ? (
         <Card>
           <Field label={t('تعليق (اختياري)', 'Comment (optional)')} value={ack} onChangeText={setAck} multiline maxLength={3000} style={{ minHeight: 80 }} />
-          <Button busy={busy === 'ack'} disabled={!!busy} onPress={() => void acknowledge()} title={t('اطلعت عليه', 'I have read it')} />
-          <Text v="caption">{t('ده معناه إنك قريته، مش لازم إنك موافق.', 'This confirms you read it, not that you agree.')}</Text>
+          <Button busy={busy === 'ack'} disabled={!!busy} onPress={() => void acknowledge()} title={t('اطّلعت عليه', 'I have read it')} />
+          <Text v="caption">{t('هذا يعني أنك قرأته، وليس بالضرورة أنك موافق.', 'This confirms you read it, not that you agree.')}</Text>
         </Card>
       ) : null}
       {r.acknowledgedAt ? (
         <Card>
-          <Text v="caption">{t('اطلعت عليه', 'Read on')} {date(r.acknowledgedAt)}</Text>
+          <Text v="caption">{t('اطّلعت عليه', 'Read on')} {date(r.acknowledgedAt)}</Text>
           {r.employeeComment ? <Text v="body">{r.employeeComment}</Text> : null}
         </Card>
       ) : null}

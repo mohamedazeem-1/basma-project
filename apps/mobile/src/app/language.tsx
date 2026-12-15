@@ -10,14 +10,14 @@ export default function Language() {
   const { lang, setLang, t, money, date, time } = useI18n();
   const c = useColors();
   const options: Array<[Lang, string, string]> = [
-    ['ar', 'العربية', 'من اليمين للشمال'],
+    ['ar', 'العربية', 'من اليمين إلى اليسار'],
     ['en', 'English', 'Left to right'],
   ];
   const now = new Date().toISOString();
   return (
     <Screen>
       <Text v="caption">
-        {t('اختار لغة التطبيق. الشاشات بتتقلب من اليمين للشمال لوحدها، وإدارة شركتك ممكن تفضل شغالة بلغة تانية عادي.', 'Choose the app language. Screens flip direction on their own; your company can keep using another language.')}
+        {t('اختر لغة التطبيق. تنقلب الشاشات من اليمين إلى اليسار تلقائيًا، ويمكن أن تستمر إدارة شركتك بلغة أخرى بشكل عادي.', 'Choose the app language. Screens flip direction on their own; your company can keep using another language.')}
       </Text>
       <Card style={{ gap: 0, paddingVertical: space[1] }}>
         {options.map(([k, label, sub], i) => (
@@ -41,7 +41,7 @@ export default function Language() {
       <Notice text={`${t('معاينة', 'Preview')}: ${money(7946.75)} ${t('ج.م', 'EGP')} · ${date(now, 'long')} · ${time(now)}`} />
       <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ alignSelf: 'center', padding: space[3] }}>
         <Text v="strong" color="accent">
-          {t('تمام', 'Done')}
+          {t('تم', 'Done')}
         </Text>
       </Pressable>
     </Screen>

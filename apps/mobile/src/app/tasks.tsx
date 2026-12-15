@@ -57,7 +57,7 @@ export default function TasksScreen() {
         {list.loading && !list.data ? <Loading /> : null}
         {list.error ? <Notice tone="danger" text={errorText(list.error, t)} /> : null}
         {error ? <Notice tone="danger" text={error} /> : null}
-        {list.data && !tasks.length ? <Empty text={t('مفيش تاسكات عندك دلوقتي.', 'You have no tasks right now.')} /> : null}
+        {list.data && !tasks.length ? <Empty text={t('لا توجد مهام لديك حاليًا.', 'You have no tasks right now.')} /> : null}
         {tasks.map((x, i) => (
           <FadeIn key={x.id} delay={Math.min(i, 8) * 40}>
             <Pressable onPress={() => void show(x.id)} disabled={!!busy} accessibilityRole="button">
@@ -77,13 +77,13 @@ export default function TasksScreen() {
   }
 
   const facts = [
-    open.createdByName ? t('طلبه ', 'Given by ') + open.createdByName : null,
+    open.createdByName ? t('طلبها ', 'Given by ') + open.createdByName : null,
     open.dueDate ? t('التسليم ', 'Due ') + date(open.dueDate) : null,
-    open.priority === 'high' ? t('مستعجل', 'Urgent') : null,
+    open.priority === 'high' ? t('عاجل', 'Urgent') : null,
   ].filter(Boolean);
   return (
     <Screen onRefresh={() => show(open.id)}>
-      <Button kind="secondary" title={t('← كل التاسكات', '← All tasks')} onPress={() => { setOpen(null); setError(null); setNote(''); }} />
+      <Button kind="secondary" title={t('← كل المهام', '← All tasks')} onPress={() => { setOpen(null); setError(null); setNote(''); }} />
       <Card>
         <Row>
           <Text v="h3" style={{ flex: 1 }}>{open.title}</Text>
@@ -92,7 +92,7 @@ export default function TasksScreen() {
         {open.project ? <Text v="strong">{open.project}</Text> : null}
         {facts.length ? <Text v="caption">{facts.join(' · ')}</Text> : null}
         {open.details ? <Text v="body">{open.details}</Text> : null}
-        {open.link ? <Button kind="secondary" title={t('افتح اللينك', 'Open the link')} onPress={() => void Linking.openURL(open.link!)} /> : null}
+        {open.link ? <Button kind="secondary" title={t('افتح الرابط', 'Open the link')} onPress={() => void Linking.openURL(open.link!)} /> : null}
       </Card>
       {error ? (
         <PopIn>
@@ -101,10 +101,10 @@ export default function TasksScreen() {
       ) : null}
       <Card>
         <Field label={t('تعليق أو ملاحظة', 'Comment or note')} value={note} onChangeText={setNote} multiline maxLength={2000} style={{ minHeight: 70 }} />
-        {open.status === 'todo' ? <Button busy={busy === 'doing'} disabled={!!busy} onPress={() => void move('doing')} title={t('ابدأ الشغل', 'Start')} /> : null}
-        {open.status === 'doing' && open.canManage ? <Button busy={busy === 'done'} disabled={!!busy} onPress={() => void move('done')} title={t('خلص', 'Mark done')} /> : null}
-        {open.status === 'doing' && !open.canManage ? <Button busy={busy === 'review'} disabled={!!busy} onPress={() => void move('review')} title={t('خلّصته، سلّمه للمراجعة', 'Hand in for review')} /> : null}
-        <Button kind="secondary" busy={busy === 'comment'} disabled={!!busy || !note.trim()} onPress={() => void send('comment', 'comments', { body: note.trim() })} title={t('ابعت تعليق', 'Send comment')} />
+        {open.status === 'todo' ? <Button busy={busy === 'doing'} disabled={!!busy} onPress={() => void move('doing')} title={t('ابدأ العمل', 'Start')} /> : null}
+        {open.status === 'doing' && open.canManage ? <Button busy={busy === 'done'} disabled={!!busy} onPress={() => void move('done')} title={t('انتهى', 'Mark done')} /> : null}
+        {open.status === 'doing' && !open.canManage ? <Button busy={busy === 'review'} disabled={!!busy} onPress={() => void move('review')} title={t('أنهيتها، سلّمها للمراجعة', 'Hand in for review')} /> : null}
+        <Button kind="secondary" busy={busy === 'comment'} disabled={!!busy || !note.trim()} onPress={() => void send('comment', 'comments', { body: note.trim() })} title={t('إرسال تعليق', 'Send comment')} />
       </Card>
       <Card>
         {open.events.map((e) => (

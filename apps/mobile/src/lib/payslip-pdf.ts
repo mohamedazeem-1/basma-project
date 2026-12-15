@@ -33,7 +33,7 @@ export function payslipHtml(s: Payslip, l: Labels): string {
   const dir = l.lang === 'ar' ? 'rtl' : 'ltr';
   return `<!doctype html>
 <html lang="${l.lang}" dir="${dir}"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${esc(t('قسيمة مرتب', 'Payslip'))} ${esc(s.period)}</title>
+<title>${esc(t('قسيمة راتب', 'Payslip'))} ${esc(s.period)}</title>
 <style>
   @page { margin: 18mm; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', Tahoma, sans-serif; color: #0e1626; font-size: 13px; }
@@ -51,17 +51,17 @@ export function payslipHtml(s: Payslip, l: Labels): string {
 </style></head>
 <body>
   <header>
-    <div><h1>${esc(t('قسيمة مرتب', 'Payslip'))}</h1><div class="muted">${esc(l.month)}</div></div>
+    <div><h1>${esc(t('قسيمة راتب', 'Payslip'))}</h1><div class="muted">${esc(l.month)}</div></div>
     <div style="text-align:end"><b>${esc(l.company)}</b><div class="muted">${esc(s.employeeName)}${l.code ? ` · ${esc(l.code)}` : ''}</div></div>
   </header>
-  <div class="net"><span>${esc(t('صافي المرتب', 'Net pay'))}</span><b dir="ltr">${money(s.net)} ${esc(t('ج.م', 'EGP'))}</b></div>
+  <div class="net"><span>${esc(t('صافي الراتب', 'Net pay'))}</span><b dir="ltr">${money(s.net)} ${esc(t('ج.م', 'EGP'))}</b></div>
   <h2>${esc(t('المستحقات', 'Earnings'))}</h2>
   <table>${earnings}<tr class="total"><td>${esc(t('الإجمالي', 'Gross'))}</td><td class="n">${money(s.gross)}</td></tr></table>
   <h2>${esc(t('الاستقطاعات', 'Deductions'))}</h2>
   <table>${deductions}<tr class="total"><td>${esc(t('إجمالي الاستقطاعات', 'Total deductions'))}</td><td class="n">${money(s.totalDeductions)}</td></tr></table>
   <footer>${esc(
     t(
-      `الشركة بتدفع كمان ${money(s.employerInsurance)} ج تأمينات (حصة صاحب العمل) على أجر اشتراك ${money(s.insurableWage)} ج. اتعملت من تطبيق بصمة.`,
+      `تدفع الشركة أيضًا ${money(s.employerInsurance)} ج تأمينات (حصة صاحب العمل) على أجر اشتراك ${money(s.insurableWage)} ج. صادرة من تطبيق بصمة.`,
       `The company also pays EGP ${money(s.employerInsurance)} employer social insurance on an insurable wage of EGP ${money(s.insurableWage)}. Made with Basma.`,
     ),
   )}</footer>

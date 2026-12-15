@@ -58,7 +58,7 @@ export default function Notifications() {
         <Row style={{ justifyContent: 'flex-end' }}>
           <Pressable accessibilityRole="button" onPress={readAll} hitSlop={8}>
             <Text v="label" color="accent">
-              {t('علّم الكل مقروء', 'Mark all read')}
+              {t('تحديد الكل كمقروء', 'Mark all read')}
             </Text>
           </Pressable>
         </Row>
@@ -76,7 +76,7 @@ export default function Notifications() {
       />
       {loading ? <Loading /> : null}
       {error ? <Notice tone="danger" text={errorText(error, t)} /> : null}
-      {data && !data.items.length ? <Empty text={t('مفيش إشعارات هنا.', 'Nothing here.')} /> : null}
+      {data && !data.items.length ? <Empty text={t('لا توجد إشعارات هنا.', 'Nothing here.')} /> : null}
       {data?.items.map((n, i) => (
         <FadeIn key={n.id} delay={Math.min(i, 8) * 40}>
           <Pressable
@@ -102,10 +102,10 @@ export default function Notifications() {
 
 function ago(iso: string, t: (ar: string, en: string) => string): string {
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (min < 1) return t('دلوقتي', 'Just now');
-  if (min < 60) return t(`من ${min} دقيقة`, `${min} min ago`);
+  if (min < 1) return t('الآن', 'Just now');
+  if (min < 60) return t(`منذ ${min} دقيقة`, `${min} min ago`);
   const h = Math.round(min / 60);
-  if (h < 24) return t(`من ${h} ساعة`, `${h} h ago`);
+  if (h < 24) return t(`منذ ${h} ساعة`, `${h} h ago`);
   const d = Math.round(h / 24);
-  return d === 1 ? t('امبارح', 'Yesterday') : t(`من ${d} يوم`, `${d} days ago`);
+  return d === 1 ? t('أمس', 'Yesterday') : t(`منذ ${d} يوم`, `${d} days ago`);
 }

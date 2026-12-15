@@ -20,8 +20,8 @@ export default function SecurityScreen() {
   const [outMsg, setOutMsg] = useState<Msg>(null);
 
   async function changePassword() {
-    if (next.length < 10) return setPwMsg({ tone: 'danger', text: t('كلمة السر لازم تكون 10 حروف على الأقل.', 'The password needs at least 10 characters.') });
-    if (next !== confirm) return setPwMsg({ tone: 'danger', text: t('كلمتين السر مش زي بعض.', 'The two passwords do not match.') });
+    if (next.length < 10) return setPwMsg({ tone: 'danger', text: t('يجب أن تكون كلمة المرور 10 أحرف على الأقل.', 'The password needs at least 10 characters.') });
+    if (next !== confirm) return setPwMsg({ tone: 'danger', text: t('كلمتا المرور غير متطابقتين.', 'The two passwords do not match.') });
     setBusy('pw');
     setPwMsg(null);
     try {
@@ -30,7 +30,7 @@ export default function SecurityScreen() {
       setCurrent('');
       setNext('');
       setConfirm('');
-      setPwMsg({ tone: 'success', text: t('كلمة السر اتغيرت، وكل الأجهزة التانية خرجت.', 'Password changed; other devices are signed out.') });
+      setPwMsg({ tone: 'success', text: t('تم تغيير كلمة المرور، وتم تسجيل خروج كل الأجهزة الأخرى.', 'Password changed; other devices are signed out.') });
     } catch (err) {
       setPwMsg({ tone: 'danger', text: errorText(err, t) });
     } finally {
@@ -44,7 +44,7 @@ export default function SecurityScreen() {
     try {
       const r = await api.post<{ accessToken: string }>('/auth/sign-out-others');
       await adopt(r.accessToken);
-      setOutMsg({ tone: 'success', text: t('خرّجنا كل الأجهزة التانية.', 'Every other device is signed out.') });
+      setOutMsg({ tone: 'success', text: t('تم تسجيل خروج كل الأجهزة الأخرى.', 'Every other device is signed out.') });
     } catch (err) {
       setOutMsg({ tone: 'danger', text: errorText(err, t) });
     } finally {
@@ -55,37 +55,37 @@ export default function SecurityScreen() {
   return (
     <Screen>
       <Card>
-        <Text v="h3">{t('غيّر كلمة السر', 'Change password')}</Text>
+        <Text v="h3">{t('تغيير كلمة المرور', 'Change password')}</Text>
         <Text v="caption">{user?.email}</Text>
-        <Field label={t('كلمة السر الحالية', 'Current password')} value={current} onChangeText={setCurrent} secureTextEntry autoComplete="password" textContentType="password" />
-        <Field label={t('كلمة السر الجديدة', 'New password')} hint={t('10 حروف على الأقل', 'At least 10 characters')} value={next} onChangeText={setNext} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
-        <Field label={t('اكتبها تاني', 'Type it again')} value={confirm} onChangeText={setConfirm} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+        <Field label={t('كلمة المرور الحالية', 'Current password')} value={current} onChangeText={setCurrent} secureTextEntry autoComplete="password" textContentType="password" />
+        <Field label={t('كلمة المرور الجديدة', 'New password')} hint={t('10 أحرف على الأقل', 'At least 10 characters')} value={next} onChangeText={setNext} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+        <Field label={t('أعد كتابتها', 'Type it again')} value={confirm} onChangeText={setConfirm} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
         {pwMsg ? (
           <PopIn>
             <Notice tone={pwMsg.tone} text={pwMsg.text} />
           </PopIn>
         ) : null}
-        <Button title={t('احفظ كلمة السر', 'Save password')} busy={busy === 'pw'} disabled={!!busy || !current || !next} onPress={() => void changePassword()} />
-        <Text v="caption">{t('هتفضل داخل هنا، وأي جهاز تاني هيخرج.', 'You stay signed in here; other devices are signed out.')}</Text>
+        <Button title={t('حفظ كلمة المرور', 'Save password')} busy={busy === 'pw'} disabled={!!busy || !current || !next} onPress={() => void changePassword()} />
+        <Text v="caption">{t('ستبقى مسجّلًا هنا، وسيخرج أي جهاز آخر.', 'You stay signed in here; other devices are signed out.')}</Text>
       </Card>
 
       <Card>
-        <Text v="h3">{t('الأجهزة التانية', 'Other devices')}</Text>
-        <Text v="body">{t('لو دخلت من جهاز مش بتاعك، اخرج من كل الأجهزة التانية. هتفضل داخل هنا بس.', 'Signed in on a device that is not yours? Sign out everywhere else; you stay signed in here.')}</Text>
+        <Text v="h3">{t('الأجهزة الأخرى', 'Other devices')}</Text>
+        <Text v="body">{t('إذا سجّلت الدخول من جهاز ليس لك، فاخرج من كل الأجهزة الأخرى. ستبقى مسجّلًا هنا فقط.', 'Signed in on a device that is not yours? Sign out everywhere else; you stay signed in here.')}</Text>
         {outMsg ? (
           <PopIn>
             <Notice tone={outMsg.tone} text={outMsg.text} />
           </PopIn>
         ) : null}
-        <Button kind="secondary" title={t('اخرج من كل الأجهزة التانية', 'Sign out of other devices')} busy={busy === 'out'} disabled={!!busy} onPress={() => void signOutOthers()} />
+        <Button kind="secondary" title={t('اخرج من كل الأجهزة الأخرى', 'Sign out of other devices')} busy={busy === 'out'} disabled={!!busy} onPress={() => void signOutOthers()} />
       </Card>
 
       <Card>
         <Text v="h3">{t('التحقق بخطوتين', 'Two-step sign-in')}</Text>
         <Text v="body">
           {user?.twoFactorEnabled
-            ? t('شغّال على حسابك. بتتحكم فيه من موقع بصمة: حسابي والأمان.', 'On for your account. Manage it on the Basma website: Account and security.')
-            : t('تقدر تفعّله من موقع بصمة: اضغط على اسمك تحت القائمة، وبعدين حسابي والأمان.', 'Turn it on from the Basma website: select your name under the menu, then Account and security.')}
+            ? t('مفعّل على حسابك. يمكنك التحكم فيه من موقع بصمة: حسابي والأمان.', 'On for your account. Manage it on the Basma website: Account and security.')
+            : t('يمكنك تفعيله من موقع بصمة: اضغط على اسمك أسفل القائمة، ثم حسابي والأمان.', 'Turn it on from the Basma website: select your name under the menu, then Account and security.')}
         </Text>
       </Card>
     </Screen>

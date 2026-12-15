@@ -63,7 +63,7 @@ export default function DailyReportScreen() {
         ...(tomorrow.trim() ? { tomorrow: tomorrow.trim() } : {}),
         ...(hours.trim() ? { hours: Number(hours) } : {}),
       });
-      setMessage({ tone: 'success', text: t('التقرير اتبعت.', 'Report sent.') });
+      setMessage({ tone: 'success', text: t('تم إرسال التقرير.', 'Report sent.') });
       await mine.reload();
     } catch (err) {
       setMessage({ tone: 'danger', text: errorText(err, t) });
@@ -107,13 +107,13 @@ export default function DailyReportScreen() {
               <Chips<string>
                 value={day}
                 onChange={(d) => { setMessage(null); setDay(d); }}
-                options={days.map((d, i) => [d, i === 0 ? t('النهارده', 'Today') : i === 1 ? t('امبارح', 'Yesterday') : date(d)] as [string, string])}
+                options={days.map((d, i) => [d, i === 0 ? t('اليوم', 'Today') : i === 1 ? t('أمس', 'Yesterday') : date(d)] as [string, string])}
               />
               <Card>
                 {current?.reviewedAt ? (
                   <Notice tone="success" text={t(`مديرك قرأه${current.reviewNote ? `: «${current.reviewNote}»` : ''}`, `Reviewed${current.reviewNote ? `: “${current.reviewNote}”` : ''}`)} />
                 ) : null}
-                <Field label={t('عملت إيه؟ *', 'What did you do? *')} value={summary} onChangeText={setSummary} multiline maxLength={5000} style={{ minHeight: 100 }} editable={!locked} />
+                <Field label={t('ماذا أنجزت؟ *', 'What did you do? *')} value={summary} onChangeText={setSummary} multiline maxLength={5000} style={{ minHeight: 100 }} editable={!locked} />
                 {m.template.map((f) => (
                   <Field
                     key={f.id}
@@ -125,15 +125,15 @@ export default function DailyReportScreen() {
                     editable={!locked}
                   />
                 ))}
-                <Field label={t('في حاجة واقفة قدامك؟', 'Anything blocking you?')} value={blockers} onChangeText={setBlockers} multiline maxLength={2000} editable={!locked} />
-                <Field label={t('هتعمل إيه بكرة؟', 'What is next?')} value={tomorrow} onChangeText={setTomorrow} multiline maxLength={2000} editable={!locked} />
+                <Field label={t('هل يوجد ما يعيقك؟', 'Anything blocking you?')} value={blockers} onChangeText={setBlockers} multiline maxLength={2000} editable={!locked} />
+                <Field label={t('ماذا ستفعل غدًا؟', 'What is next?')} value={tomorrow} onChangeText={setTomorrow} multiline maxLength={2000} editable={!locked} />
                 <Field label={t('عدد الساعات', 'Hours')} value={hours} onChangeText={setHours} keyboardType="decimal-pad" maxLength={4} editable={!locked} />
                 {!locked ? (
-                  <Button busy={busy === 'save'} disabled={summary.trim().length < 3} onPress={() => void save()} title={current ? t('حدّث التقرير', 'Update report') : t('ابعت التقرير', 'Send report')} />
+                  <Button busy={busy === 'save'} disabled={summary.trim().length < 3} onPress={() => void save()} title={current ? t('حدّث التقرير', 'Update report') : t('إرسال التقرير', 'Send report')} />
                 ) : null}
               </Card>
-              <Text v="h3">{t('تقاريري اللي فاتت', 'Past reports')}</Text>
-              {m.reports.length ? null : <Empty text={t('لسه مكتبتش تقارير.', 'No reports yet.')} />}
+              <Text v="h3">{t('تقاريري السابقة', 'Past reports')}</Text>
+              {m.reports.length ? null : <Empty text={t('لم تكتب تقارير بعد.', 'No reports yet.')} />}
               {m.reports.map((r, i) => (
                 <FadeIn key={r.id} delay={Math.min(i, 8) * 40}>
                   <ReportCard r={r} own />
@@ -148,16 +148,16 @@ export default function DailyReportScreen() {
           {team.error ? <Notice tone="danger" text={errorText(team.error, t)} /> : null}
           {team.data ? (
             <>
-              <Text v="caption">{t(`${team.data.reports.length} كتبوا · ${team.data.missing.length} لسه`, `${team.data.reports.length} written · ${team.data.missing.length} not yet`)}</Text>
+              <Text v="caption">{t(`${team.data.reports.length} كتبوا · ${team.data.missing.length} لم يكتبوا بعد`, `${team.data.reports.length} written · ${team.data.missing.length} not yet`)}</Text>
               {team.data.reports.map((r) => (
                 <View key={r.id} style={{ gap: space[1] }}>
                   <ReportCard r={r} />
-                  {!r.reviewedAt ? <Button kind="secondary" busy={busy === r.id} disabled={!!busy} onPress={() => void review(r)} title={t('قريته', 'Mark as read')} /> : null}
+                  {!r.reviewedAt ? <Button kind="secondary" busy={busy === r.id} disabled={!!busy} onPress={() => void review(r)} title={t('قرأته', 'Mark as read')} /> : null}
                 </View>
               ))}
               {team.data.missing.length ? (
                 <Card>
-                  <Text v="strong">{t('لسه ماكتبوش', 'Not written yet')}</Text>
+                  <Text v="strong">{t('لم يكتبوا بعد', 'Not written yet')}</Text>
                   {team.data.missing.map((x) => (
                     <Row key={x.employeeId}>
                       <Text v="body" style={{ flex: 1 }}>{x.fullName}</Text>
@@ -178,7 +178,7 @@ export default function DailyReportScreen() {
       <View style={{ backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1, borderColor: c.line, padding: space[3], gap: space[1] }}>
         <Row>
           <Text v="strong" style={{ flex: 1 }}>{own ? date(r.date) : r.employeeName}</Text>
-          <Badge tone={r.reviewedAt ? 'success' : 'warning'} label={r.reviewedAt ? t('اتقرا', 'Reviewed') : t('لسه', 'Not read')} />
+          <Badge tone={r.reviewedAt ? 'success' : 'warning'} label={r.reviewedAt ? t('مقروء', 'Reviewed') : t('ليس بعد', 'Not read')} />
         </Row>
         <Text v="body">{r.summary}</Text>
         {r.answers.map((a) => (
@@ -186,7 +186,7 @@ export default function DailyReportScreen() {
             {a.label}: {String(a.value)}
           </Text>
         ))}
-        {r.blockers ? <Text v="caption" color="warning">{t(`واقف قدامه: ${r.blockers}`, `Blocked by: ${r.blockers}`)}</Text> : null}
+        {r.blockers ? <Text v="caption" color="warning">{t(`ما يعيقه: ${r.blockers}`, `Blocked by: ${r.blockers}`)}</Text> : null}
         {r.reviewNote ? <Text v="caption">💬 {r.reviewNote}</Text> : null}
       </View>
     );
